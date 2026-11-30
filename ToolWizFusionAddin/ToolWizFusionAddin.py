@@ -1845,13 +1845,18 @@ def apply_passes_tab_params(op, strategy, doc_in, woc_in, calc_result=None, geo_
         return False
 
     strat = str(strategy or "").strip().lower()
-    is_rough_or_semi = ("rough" in strat and "adaptive" not in strat) or ("semi" in strat)
+    is_adaptive = "adaptive" in strat
+    is_rough_or_semi = ("rough" in strat and not is_adaptive) or ("semi" in strat)
     is_slot = "slot" in strat
     is_finish = "finish" in strat and "semi" not in strat
 
     fg = (calc_result or {}).get("feature_geometry") or {}
     feat_depth = fg.get("feature_depth_in")
+    # 2D Adaptive Clearing has doMultipleDepths=false by default and ignores maximumStepdown unless enabled
+    # (3D Adaptive has no doMultipleDepths parameter so the loop below is a no-op for 3D Adaptive).
     needs_multi_depths = is_rough_or_semi or is_slot or (
+        is_adaptive and (feat_depth is None or (doc_in and float(feat_depth) > float(doc_in) + 1e-4))
+    ) or (
         is_finish and feat_depth is not None and doc_in and float(feat_depth) > float(doc_in) + 1e-4
     )
 
@@ -3949,7 +3954,7 @@ def get_cam_document_units():
                 return "mm"
             if any(m in u for m in ['in', 'inch']):
                 return "in"
-    except:
+    except Exception:
         pass
     try:
         prod = app.activeProduct
@@ -3959,7 +3964,7 @@ def get_cam_document_units():
                 return "mm"
             if any(m in u for m in ['in', 'inch']):
                 return "in"
-    except:
+    except Exception:
         pass
     try:
         camObj = app.activeDocument.products.itemByProductType('CAMProductType')
@@ -3969,7 +3974,7 @@ def get_cam_document_units():
                 return "mm"
             if any(m in u for m in ['in', 'inch']):
                 return "in"
-    except:
+    except Exception:
         pass
     try:
         doc = app.activeDocument
@@ -3979,7 +3984,7 @@ def get_cam_document_units():
                 return "mm"
             if any(m in u for m in ['in', 'inch']):
                 return "in"
-    except:
+    except Exception:
         pass
     return "in"
 
@@ -4048,7 +4053,7 @@ def is_op_stock_to_leave_active(op):
                     if hasattr(v, 'value'):
                         return bool(v.value)
                     return bool(v)
-            except:
+            except Exception:
                 pass
                 
     # 3. Fallback: check if radial parameter exists and is enabled
@@ -4480,7 +4485,7 @@ def add_cell_text(parent_inputs, item_id, text, num_rows=1, is_read_only=True, b
     formatted = format_cell_html(text, bg_color, align) if bg_color else text
     try:
         return parent_inputs.addTextBoxCommandInput(item_id, '', formatted, num_rows, is_read_only)
-    except:
+    except Exception:
         plain_text = text.replace('<b>', '').replace('</b>', '').replace('<br>', ' ').replace('<br/>', ' ')
         inp = parent_inputs.addStringValueInput(item_id, '', plain_text)
         inp.isReadOnly = is_read_only
@@ -4677,7 +4682,7 @@ class ToolWizStockInputChangedHandler(adsk.core.InputChangedEventHandler):
                             for cell in op_info.get("cells", []):
                                 try:
                                     cell.isVisible = is_master_active
-                                except:
+                                except Exception:
                                     pass
                 finally:
                     _is_updating_ui = False
@@ -4713,7 +4718,7 @@ class ToolWizStockInputChangedHandler(adsk.core.InputChangedEventHandler):
                             for cell in op_info.get("cells", []):
                                 try:
                                     cell.isVisible = is_active
-                                except:
+                                except Exception:
                                     pass
 
                         # Sync master toggle checkbox state

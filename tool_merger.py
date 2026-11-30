@@ -219,7 +219,7 @@ def deduplicate_tools(tools_list: List[Any], preserve_presets: bool = True) -> T
             try:
                 val = int(post.get("number"))
                 return val if val > 0 else 0
-            except:
+            except Exception:
                 pass
         return 0
 

@@ -242,6 +242,14 @@ def parse_tool(t: Any) -> Dict[str, Any]:
     out["vendor"] = str(v).strip() if isinstance(v, str) and v.strip() else None
     from toolwiz_common import brand as _brand
     out["grade_hp"] = bool(out.get("grade_hp") or _brand.is_name_brand(out["vendor"]))     # a name-brand tool is HP (owner, 2026-11-16)
+    if isinstance(t.get("is_carbide"), bool):
+        out["is_carbide"] = t["is_carbide"]
+    else:
+        mat_txt = f"{t.get('BMC') or ''} {t.get('material') or ''} {desc}".lower()
+        if "carbide" in mat_txt:
+            out["is_carbide"] = True
+        elif re.search(r"\b(hss|hss-e|hsse|hss-co|cobalt|high[\s-]?speed(?:\s+steel)?)\b", mat_txt):
+            out["is_carbide"] = False
     return out
 
 
@@ -712,7 +720,9 @@ def _run_endmill(physics, machine, ctx, tool, operation, depth, width):
         max_hp=machine["max_hp"], runout=ctx["runout"], cut_depth=depth, cut_width=width,
         fusion_tool=_fusion_tool_dict(tool, tool["stickout_in"]), model=ctx["model"], brand=tool.get("vendor"),
         is_carbide=tool.get("is_carbide") is not False, finish_mode=ctx.get("finish_mode"),
-        tool="HP Carbide Endmill" if (tool.get("grade_hp") and tool.get("is_carbide") is not False) else "Carbide Endmill",
+        tool=(("HP Carbide Endmill" if tool.get("grade_hp") else "Carbide Endmill")
+              if tool.get("is_carbide") is not False
+              else ("HP HSS Endmill" if tool.get("grade_hp") else "HSS Endmill")),
         machine_profile=machine["profile"] if machine.get("profile", {}).get("spindle_options") else None)
     return run_cut(physics, req)
 

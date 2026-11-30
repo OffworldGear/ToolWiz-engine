@@ -13,11 +13,11 @@ from .tool_types import ToolKind, is_hole_kind
 
 END_MILL_STRATEGIES = ("Adaptive Roughing", "Roughing", "Finishing", "Slotting")
 
-# Tool kinds that take the end-mill strategies as they are.
-END_MILL_KINDS = frozenset({ToolKind.FLAT, ToolKind.BULL, ToolKind.BALL, ToolKind.RADIUS, ToolKind.TAPERED})
-# Form tools that get no end-mill strategy at all.
+# Tool kinds that take the end-mill strategies as they are (flat & bull-nose solid end mills).
+END_MILL_KINDS = frozenset({ToolKind.FLAT, ToolKind.BULL})
+# Form tools that get no end-mill strategy at all (including corner-rounding radius mills and tapered/V-bits).
 FORM_KINDS = frozenset({ToolKind.DOVETAIL, ToolKind.LOLLIPOP, ToolKind.CHAMFER, ToolKind.THREAD_MILL,
-                        ToolKind.FORM})
+                        ToolKind.FORM, ToolKind.RADIUS, ToolKind.TAPERED})
 
 T_SLOT_FULL = "T-Slot Full Slot"
 T_SLOT_AXIAL = "T-Slot Axial Step"
@@ -74,8 +74,13 @@ def plan_strategies(kind: ToolKind, tool_dict: dict, requested: List[str]) -> Tu
         return jobs, reasons
     if kind in END_MILL_KINDS:
         return [{"label": s, "operation": s, "tslot_operation": ""} for s in requested], []
+    if kind is ToolKind.BALL:
+        keep = [s for s in requested if "finish" in s.lower() or "scallop" in s.lower() or "3d" in s.lower()]
+        dropped = [s for s in requested if s not in keep]
+        return ([{"label": s, "operation": s, "tslot_operation": ""} for s in keep],
+                [f"{s!r} does not apply to a ball end mill (use finishing / 3D contour strategies)" for s in dropped])
     if kind is ToolKind.FACE:
-        keep = [s for s in requested if s in ("Roughing", "Finishing")]
+        keep = [s for s in requested if s in ("Facing", "Roughing", "Finishing")]
         dropped = [s for s in requested if s not in keep]
         return ([{"label": s, "operation": s, "tslot_operation": ""} for s in keep],
                 [f"{s!r} does not apply to a face mill" for s in dropped])

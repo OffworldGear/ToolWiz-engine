@@ -311,7 +311,10 @@ def already_running(host="127.0.0.1", port=5000, timeout=1.0):
         return "another program, or an older ToolWiz"
 
 
-BUILD_INFO = build_info()     # read once at start: restart the server after a pull to see the new one
+APP_VERSION = "5.0.0"
+BUILD_INFO = {"version": APP_VERSION, **build_info()}     # read once at start: restart the server after a pull to see the new one
+if BUILD_INFO.get("label") and not str(BUILD_INFO["label"]).startswith("v5"):
+    BUILD_INFO["label"] = f"v{APP_VERSION} \u00b7 {BUILD_INFO['label']}"
 
 
 @app.route("/api/version")

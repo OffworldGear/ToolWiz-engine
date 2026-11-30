@@ -33,12 +33,20 @@ OPERATION_MAP = {
     "pocket clearing": "rough", "pocket": "rough", "2d pocket": "rough", "3d pocket": "rough",
     "standard roughing": "rough", "roughing": "rough", "contour (roughing)": "rough", "2d contour (roughing)": "rough",
     "roughing contour": "rough", "contour roughing": "rough", "3d roughing": "rough", "rest roughing": "rough",
-    # slots
+    "facing": "rough",
+    # slots & full-engagement corner/bore roughing (docs/STRATEGY_DEFINITIONS.md)
     "slotting / tab milling": "slot", "slotting": "slot", "slot": "slot", "slot milling": "slot",
-    # finishing
+    "rest roughing (corner cleanup)": "slot",
+    "bore roughing": "slot", "bore roughing (helical, no predrill)": "slot",
+    # semi-finishing & finishing (docs/STRATEGY_DEFINITIONS.md)
+    "semi-finishing": "finish", "semi-finishing (wall)": "finish", "semi-finishing (floor)": "finish",
+    "semi-finishing (3d contour)": "finish",
     "wall finishing (deep doc)": "finish", "wall finishing": "finish", "finishing": "finish",
+    "floor finishing (skim)": "finish", "floor finishing": "finish",
+    "bore finishing": "finish",
     "3d finishing": "finish", "finishing (3d)": "finish", "scallop": "finish", "3d scallop": "finish", "parallel": "finish",
     "contour finishing": "finish", "3d contour": "finish", "3d contouring": "finish", "pencil": "finish",
+    "3d contouring / scallop finishing": "finish", "3d contour finishing (scallop)": "finish", "3d contour finishing": "finish",
 }
 # High-feed end mills (physics_v2/highfeed.py): an operation named for high-feed milling maps to a slot when it says so, else
 # to roughing (pocket / facing-style passes); only a high-feed tool runs it on v2 (a square or bull-nose tool keeps v1's rule).

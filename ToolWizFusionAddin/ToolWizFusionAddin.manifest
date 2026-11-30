@@ -6,7 +6,7 @@
 	"description":	{
 		"":	"ToolWiz trusted advisor for Fusion: Speeds & Feeds (v1/v2 model, runout, finish modes), Stock to Leave, Setup Advisor, Strategy Planner (tab milling, T-slots), Master Library Builder, Library Audit, Digital Twin Export/Import, Cut Log and Snapshot Compare"
 	},
-	"version":	"2.0.0",
+	"version":	"5.0.0",
 	"runOnStartup":	false,
 	"supportedOS":	"windows|mac",
 	"editEnabled":	true

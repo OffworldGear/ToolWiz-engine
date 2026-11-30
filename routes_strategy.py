@@ -21,6 +21,14 @@ def strategy_compare():
         return jsonify({"success": False, "error": "JSON object body required"}), 400
     try:
         import app as _app   # late import: app registers this blueprint
+        body = dict(body)
+        body["model"] = _app._request_model(body)
+        limits = _app.machine_limits()
+        if body.get("runout") in (None, "") and limits.get("runout_set"):
+            body["runout"] = limits.get("runout")
+        for key in ("max_rpm", "max_hp"):
+            if body.get(key) in (None, "") and limits.get(key) is not None:
+                body[key] = limits[key]
         out = strategy_planner.compare(body, physics=_app.physics, machine_profile=_app.active_machine())
     except ValueError as e:
         return jsonify({"success": False, "error": str(e)}), 400

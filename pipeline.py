@@ -568,8 +568,10 @@ def run_cut(physics, req: CutRequest) -> CutResult:
             res.mrr = (res.mrr or 0.0) * k
             if res.corner_feed_ipm is not None:
                 res.corner_feed_ipm = round(res.corner_feed_ipm * k, 2)
-            res.ramp_feed = min(res.ramp_feed or 0.0, res.feed_ipm)
-            res.plunge_feed = min(res.plunge_feed or 0.0, res.feed_ipm)
+            if res.ramp_feed is not None:
+                res.ramp_feed = min(res.ramp_feed, res.feed_ipm)
+            if res.plunge_feed is not None:
+                res.plunge_feed = min(res.plunge_feed, res.feed_ipm)
             res.limited_by = ", ".join(x for x in (str(res.limited_by or ""), "vendor chart cap") if x)
             res.model_note = "; ".join(x for x in (str(getattr(res, "model_note", "") or ""), SCALLOP_CAP_NOTE) if x)
     except Exception:           # the cap must never break a calculation: the uncapped result stands

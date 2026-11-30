@@ -33,12 +33,15 @@ def runout_sensitivity_run():
     if runouts is not None and (not isinstance(runouts, list) or any(
             isinstance(r, bool) or not isinstance(r, (int, float)) for r in runouts)):
         return jsonify({"success": False, "error": "runouts must be a list of numbers (inches)"}), 400
-    body.setdefault("model", "v2")
     try:
+        import app as _app
+        body["model"] = _app._request_model(body)
         if current not in (None, ""):
             current = float(current)
         if body.get("runout") in (None, ""):
-            body["runout"] = _call_view("api_machine_limits", "GET")[0].get("runout", 0.0002)
+            limits = _app.machine_limits()
+            if limits.get("runout_set"):
+                body["runout"] = limits.get("runout")
 
         def run(b):
             data, status = _call_view("calculate", "POST", b)

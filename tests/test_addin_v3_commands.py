@@ -682,7 +682,7 @@ class TestCommandRegistration(AuditBase):
     def test_manifest_version_bumped(self):
         with open(os.path.join(os.path.dirname(__file__), "..", "ToolWizFusionAddin", "ToolWizFusionAddin.manifest")) as f:
             m = json.load(f)
-        self.assertEqual(m["version"], "2.0.0")
+        self.assertEqual(m["version"], "5.0.0")
         self.assertIn("Setup Advisor", m["description"][""])
 
 

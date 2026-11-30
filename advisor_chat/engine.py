@@ -41,8 +41,6 @@ def guard(conv: Dict[str, Any], text: str, upto: Optional[int] = None) -> Dict[s
             grounding.extend(_loads(r.get("content")) for r in m.get("results") or [])
         elif m["role"] in ("user", "system"):
             extra.append(str(m.get("content") or ""))
-        elif m["role"] == "assistant" and m.get("source") == "advisor_summary":
-            pass
     grounding.append([a.get("value") for a in conv.get("assumptions", [])])
     r = numeric_guard.check_numbers(text, grounding, extra)
     return {"ok": r["ok"], "rejected_numbers": r["rejected_numbers"], "checked": r["checked"]}
@@ -158,6 +156,8 @@ class ChatEngine:
             if turn.stop == "pause_turn":
                 continue
             return
+        conv["messages"].append({"role": "notice", "kind": "max_rounds", "content":
+                                 f"Stopped after {MAX_ROUNDS} tool rounds without a final answer. Ask a narrower follow-up (one operation at a time)."})
         conv["messages"].append({"role": "notice", "kind": "loop_limit", "content":
                                  "Stopped after many tool rounds without a final answer. Ask again, more specifically."})
 

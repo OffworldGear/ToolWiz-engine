@@ -68,7 +68,11 @@ def resolve(text):
 
 # Name brands that have no chart here but count as name-brand tools for the tool grade (owner, 2026-11-16: "any name brand
 # tools could be considered HP ... if there is no name brand then it would be generic"). A marketplace is never a brand.
-NAME_BRANDS_WITHOUT_CHARTS = ("haas", "haas automation")
+NAME_BRANDS_WITHOUT_CHARTS = (
+    "haas", "haas automation", "m a ford", "ma ford", "guhring", "gühring",
+    "mitsubishi", "iscar", "walter", "micro 100", "lakeshore", "maritool",
+    "destiny", "dormer", "accupro", "keo", "blum", "hertel",
+)
 MARKETPLACE_WORDS = ("amazon", "ebay", "aliexpress", "temu", "alibaba", "banggood", "generic", "import", "unbranded", "unknown")
 
 

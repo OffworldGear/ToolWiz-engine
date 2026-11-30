@@ -1035,8 +1035,8 @@ _COATING_WORD_RE = re.compile(r"(?<![A-Za-z0-9])(AlTiN|TiAlN|AlCrN|ZrN|DLC|Diamo
 _KEYWORD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ./+\-]{0,39}$")
 
 
-def coating_in_text(text):
-    """The coating named in a text (canonical spelling), or None."""
+def _coating_field_in_text(text):
+    """The coating named in a text (canonical spelling from _COATING_CANON, keeping DLC distinct from Diamond), or None."""
     m = _COATING_WORD_RE.search(str(text or ""))
     if not m:
         return None
@@ -1087,8 +1087,8 @@ def apply_tool_field_changes(tool, fields):
         if not re.search(r"(?<![A-Za-z0-9])" + re.escape(w) + r"(?![A-Za-z0-9])", desc, flags=re.I):
             desc = (desc + " " + w).strip()
     if "coating" in fields:
-        old_coat = coating_in_text(" ".join(str(x) for x in (old_desc, t.get("BMC"), t.get("GRADE")) if x))
-        if coating_in_text(desc) != fields["coating"] or len(_COATING_WORD_RE.findall(desc)) != 1:
+        old_coat = _coating_field_in_text(" ".join(str(x) for x in (old_desc, t.get("BMC"), t.get("GRADE")) if x))
+        if _coating_field_in_text(desc) != fields["coating"] or len(_COATING_WORD_RE.findall(desc)) != 1:
             desc = re.sub(r"\s{2,}", " ", _COATING_WORD_RE.sub(" ", desc)).strip()
             desc = (desc + " " + fields["coating"]).strip()
         if old_coat != fields["coating"]:

@@ -94,8 +94,14 @@ SRC = {
 
 ALPHA_MIN_DEG = 0.25
 ALPHA_MAX_DEG = 30.0
-DH_MAX_OVER_D = 1.0          # bore ≤ 2·D: no standing core (R6)
+DH_MAX_OVER_D = 0.90         # Fusion default helicalRampDiameter <= 0.90*D fits tighter pockets with no standing core (R6)
 DH_MIN_OVER_D = 0.1          # fallback floor when no vendor minimum is available (R6)
+# Hard superalloys (Ti / High-Temp Ni): cap unbranded/consensus helical ramp angle so a single aggressive plunging catalog
+# row (e.g. 9 deg) cannot push Titanium helical entries above standard 2-3 deg shop practice (v5 safety cap).
+HARD_ALLOY_RAMP_CAP_DEG = {
+    "Titanium Alloy": (1.5, 2.5, 3.5),          # (0%, 50%, 100% aggressiveness)
+    "High Temp Nickel Alloy": (1.0, 2.0, 3.0),
+}
 RAMP_WIDENING = ("exact bucket", "+ neighbouring diameter band", "+ neighbouring hardness bin", "family-wide")
 RAMP_FIELDS = ("angle_deg", "hole_min_over_D", "hole_max_over_D", "ramp_feed_factor", "plunge_feed_factor")
 
@@ -425,8 +431,14 @@ def angle_cap(basis, aggressiveness):
     rows for larger tools than this one's diameter band exist, the bottom at every aggressiveness (no vendor gives a
     smaller-tool value, and smaller tools do not take more); likewise when no chart covers the tool's flutes or reach."""
     if basis["larger_only"] or basis.get("uncovered"):
-        return basis["range"][0]
-    return o.range_at(basis["range"], aggressiveness)
+        cap = basis["range"][0]
+    else:
+        cap = o.range_at(basis["range"], aggressiveness)
+    if basis.get("mode") != "brand":
+        hard = HARD_ALLOY_RAMP_CAP_DEG.get(basis.get("family"))
+        if hard is not None:
+            cap = min(cap, o.range_at(hard, aggressiveness))
+    return cap
 
 
 def angle_text(basis, aggressiveness, brand=None):
