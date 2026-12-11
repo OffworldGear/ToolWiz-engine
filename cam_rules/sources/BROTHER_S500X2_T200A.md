@@ -82,3 +82,10 @@ machine's own backup) or **proposed** (from shop notes or post comments, not OEM
 4. A Fusion machine definition (.mch) for S500X2 + T-200A. Programs on the control (O1001/O1006/O1007) were posted from **"Generic 3-axis"**; the `Brother Simulation Models - Fusion 360.zip` holds only M200Xd1, M300Xd1, U500Xd1 models and a TCPC post. Machine-simulation awareness needs one built.
 5. Autodesk's Fusion post processor manual: not in this folder. The "post review" exists only as the OWG patch notes / flow .docx files and the Gemini-written `PostProcessorChangeLog_05-17-2026.md` (treat the latter as proposed; e.g. it says G54.1 P1-P48 while the post allows P1-300).
 6. A-axis soft limits; T-200A install manual is the T-200Ad (D00) version.
+
+## 9. Owner's answers (2026-12-11)
+- Rotary mounted on the **right side** of the table facing the machine; correct in the owner's Fusion machine model (closes gaps 1 and 4: a machine model exists; the older programs were posted from Generic 3-axis).
+- Blum laser tool setter in the **back-left corner** is not in the machine model.
+- Spindle: **16k, non-dual-contact** (closes gap 2). A dual-contact spindle may come later.
+- Installed options: **G54.2**, **High Accuracy**, **Sub-micron**. Simultaneous 4-axis: still unconfirmed.
+- Current post: **v3_8_6** (Blum laser tool settings still being tuned). Section 7 was read from v3_3.

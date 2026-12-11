@@ -1,7 +1,8 @@
 # 30 Machine awareness
 
 The shop's machine is a Brother Speedio S500X2 (BT30, non-dual-contact on the 16k spindle option) with a CNC-C00
-controller and a Brother T-200A rotary table on the A axis (owner, 2026-12-11). Facts from the shop's Brother manuals,
+controller (High Accuracy, Sub-micron and G54.2 options installed), a 16k non-dual-contact spindle, and a Brother
+T-200A rotary table on the A axis, right side of the table (owner, 2026-12-11). Facts from the shop's Brother manuals,
 machine backup and post are in `sources/BROTHER_S500X2_T200A.md`. Its ToolWiz profile is `machines/speedio_s500x2.json`;
 read limits from there, not from memory.
 
@@ -56,10 +57,10 @@ read limits from there, not from memory.
 - **Check:** Posted simultaneous sections contain no G02/G03 under G93; the owner has confirmed the option or air-cut it.
 
 ### CAM-MACH-008: Rotary work offsets (G54.2)
-- **Status:** proposed
-- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (C00 Rotary Fixture Offset Function ch.12-14; Calibration_Macros README; post lines 522-531, 2212-2217)
+- **Status:** provisional
+- **Source:** owner:2026-12-11 (G54.2 is on); repo:cam_rules/sources/BROTHER_S500X2_T200A.md (C00 Rotary Fixture Offset Function ch.12-14; Calibration_Macros README; post lines 522-531, 2212-2217)
 - **Applies when:** rotary setups whose work zero must follow the A rotation
-- **Rule:** Use the shop convention: centre of rotation stored in G58, `G54.2 Pn` (P1 to P8) on its own line after the work offset, cancelled with `G54.2 P0` at the end of each section (the post does this). Choose the WCS option "G5x + G54.2 Pn" in the post. The rotary fixture offset is a control option; confirm it is enabled.
+- **Rule:** The G54.2 rotary fixture offset option is installed (owner, 2026-12-11). Use the shop convention: centre of rotation stored in G58, `G54.2 Pn` (P1 to P8) on its own line after the work offset, cancelled with `G54.2 P0` at the end of each section (the post does this). Choose the WCS option "G5x + G54.2 Pn" in the post.
 - **Check:** Posted code shows the G5x / G54.2 Pn pair and the P0 cancel.
 
 ### CAM-MACH-010: Simulate with the machine when a model exists
@@ -69,18 +70,25 @@ read limits from there, not from memory.
 - **Rule:** Run "Simulate with Machine": it uses the machine's kinematics and post and checks machine against stock and fixture, internal collisions, axis over-travel and rapids into stock. Clear "Skip Collision Detection for Visual Stock Simulation", or collisions are not checked during the animation. Read the issues (timeline red / orange, Process Issues). If the machine has no kinematic model, use stock simulation with the fixture modelled and "Stock Simulation Improvements" on, and say so.
 - **Check:** The simulation report is in the hand-off with collisions = 0.
 
-### CAM-MACH-011: A machine definition for the Speedio and T-200A is still needed
+### CAM-MACH-011: Use the shop's Speedio machine model, not Generic 3-axis
 - **Status:** vetted
-- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (gap 4: programs on the control were posted from "Generic 3-axis"; no S500X2 model in the Brother simulation-model zip)
-- **Applies when:** any rotary or tight-clearance setup
-- **Rule:** Until an S500X2 + T-200A machine definition exists in Fusion, machine simulation (CAM-MACH-010) cannot run: use stock simulation with the table and fixture modelled, and say so in the hand-off. Building the definition (kinematics, travel, A axis on X, table model from the T-200A STEP files) is open work for the owner to schedule.
-- **Check:** Hand-off states which simulation was possible.
+- **Source:** owner:2026-12-11 ("Rotary is on the right side of the table ... It is correct in the machine model in Fusion"); repo:cam_rules/sources/BROTHER_S500X2_T200A.md (older programs posted from "Generic 3-axis")
+- **Applies when:** every setup for the Speedio
+- **Rule:** Assign the owner's Fusion machine model for the S500X2 with the T-200A (rotary on the right side of the table, facing the machine) to the setup, so machine simulation, travel checks and the post's axis settings apply. Do not post from "Generic 3-axis".
+- **Check:** Setup > Machine names the Speedio model.
+
+### CAM-MACH-012: The laser tool setter is not in the model
+- **Status:** vetted
+- **Source:** owner:2026-12-11 ("I have not modeled the laser tool setter in the machine model which is in the back left corner")
+- **Applies when:** any setup with fixtures, stock or moves near the back-left corner of the table, and every rapid at low Z there
+- **Rule:** Machine simulation cannot see the Blum laser tool setter in the back-left corner. Keep the part, fixtures and tool moves clear of that corner, or model the setter as a fixture body in the setup until it is added to the machine model. Say in the hand-off whether any move comes near it.
+- **Check:** The hand-off states the minimum distance of fixtures and moves from the back-left corner, or that the setter was modelled as a fixture.
 
 ### CAM-MACH-020: Post with the shop's post and read the code
 - **Status:** provisional
 - **Source:** practice; repo:cam_rules/sources/BROTHER_S500X2_T200A.md (post section 7)
 - **Applies when:** the owner asks for NC code, or a substitution is used
-- **Rule:** Post with the shop's Brother post (`OWGMods-...-v3_3.cps` in "LatestOWGPost-USE THIS" on the shop PC; a newer v3_8_6 is referenced but not there: ask which is current). It needs user parameters 0039 and 0053 on; tool change is one `G100 T.. X Y G43 Z H D S M3` block; G49 is only output after a `G91 G28 Z0` retract (else alarm SM4054); M298 smoothing level is chosen from stock to leave. Read the start of the program and every tool change: tool number, H and D offset numbers, spindle speed and direction, coolant, work offset, first move (a safe Z before XY). For substituted tools, check the comment names the real tool.
+- **Rule:** Post with the shop's current Brother post, v3_8_6 (owner, 2026-12-11; its Blum laser tool-setting part is still being tuned, so check tool-setting blocks by eye). The facts below were read from the older v3_3 in "LatestOWGPost-USE THIS" on the shop PC; recheck them against v3_8_6. It needs user parameters 0039 and 0053 on; tool change is one `G100 T.. X Y G43 Z H D S M3` block; G49 is only output after a `G91 G28 Z0` retract (else alarm SM4054); M298 smoothing level is chosen from stock to leave. Read the start of the program and every tool change: tool number, H and D offset numbers, spindle speed and direction, coolant, work offset, first move (a safe Z before XY). For substituted tools, check the comment names the real tool.
 - **Check:** The hand-off quotes the tool-change blocks for any substituted or new tool.
 
 ## Slots for imported techniques

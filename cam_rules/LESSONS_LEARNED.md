@@ -79,3 +79,9 @@ Format:
 - **What happened:** Facts collected with file and manual section: A axis parallel to X, C00 limits for simultaneous 4-axis and G93, M442 / M443 clamp codes, G54.2 rotary offsets, travels and magazine limits, post requirements. Gaps: rotary mounting side, spindle option (ToolWiz assumes the 16k option per docs/HANDOFF.md), whether the simultaneous and G54.2 options are enabled, no Fusion machine definition. Clamp torque disagrees between Brother's web page (280 N m) and the catalog PDF (480 N m).
 - **Rule change:** CAM-MACH-004 rewritten (provisional), CAM-MACH-005 updated, CAM-MACH-006, 007, 008, 011 and CAM-TOOL-009 added, CAM-MACH-020 and CAM-EXT-004 updated; machine profile extended.
 - **Evidence:** cam_rules/sources/BROTHER_S500X2_T200A.md.
+
+### LESSONS-011 (2026-12-11): Owner's answers on the Speedio
+- **Where:** owner's answers in the project thread
+- **What happened:** Current post is v3_8_6 (Blum laser settings still being tuned). Rotary is on the right side of the table facing the machine, and correct in the owner's Fusion machine model. The Blum laser tool setter in the back-left corner is not modelled. Spindle is 16k non-dual-contact (dual contact may come later). G54.2, High Accuracy and Sub-micron are installed. Simultaneous 4-axis still unconfirmed.
+- **Rule change:** CAM-MACH-011 rewritten (use the shop model, vetted), CAM-MACH-012 added (laser setter not modelled), CAM-MACH-008 to provisional, CAM-MACH-020 and CAM-EXT-004 updated; machine profile and SHOP_ENTITLEMENTS updated.
+- **Evidence:** owner:2026-12-11.
