@@ -67,3 +67,9 @@ Format:
 - **What happened:** The owner asked that the rules know which Fusion extensions (Manufacturing, Design, Simulation and others, possibly renamed under new plans) are available, and use their features (toolpath trimming, Probe Geometry, Deburr, 4-axis continuous, ...) only when present. He also confirmed: ToolWiz outside the maker's min / max needs deeper analysis; in range but at an extreme needs an explanation and a notice.
 - **Rule change:** CAM-EXT-001 to 005 added; CAM-FEED-011 bands revised (extreme = outer 10 %).
 - **Evidence:** owner:2026-12-11.
+
+### LESSONS-009 (2026-12-11): The Speedio has a rotary table
+- **Where:** owner's answer in the project thread
+- **What happened:** The owner confirmed the Speedio S500X2 has a Brother T-200A rotary table and a CNC-C00 controller (the controller name was an open question in docs/HANDOFF.md).
+- **Rule change:** CAM-EXT-004 rewritten; CAM-MACH-005 added; `machines/speedio_s500x2.json` gains `rotary_axes` and `controller_status`. The Fusion docs sweep's EXT entries were promoted into the 05 table and CAM-EXT-001, CAM-EXT-005.
+- **Evidence:** owner:2026-12-11; Brother T-200A specification page.

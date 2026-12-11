@@ -44,8 +44,8 @@
       "power_kw_peak": 18.9,
       "torque_curve": {
         "source": "User-supplied 2026-10-15 (pasted summary of the 16k spindle's power/torque characteristics). Not yet checked against the Brother spindle output chart.",
-        "format": "Per duty rating: [rpm, torque N·m] points. Interpolate POWER (T·omega) linearly in rpm between points; that is exact for both constant-torque and constant-power segments (interpolating torque linearly overstates it by up to ~8% in a constant-power segment). 'derived': true means the points were computed from the stated power (T = P/omega) rather than quoted.",
-        "quoted": "Rated at 5.1 kW (6.8 HP) continuous and 7.4 kW (9.9 HP) for 10-minute/15% ED; peak instantaneous 18.9 kW (25.3 HP). Maximum instantaneous torque 40 N·m from 0 up to base speed (~4,500 RPM). From base speed to 16,000 RPM power remains flat while torque decays inversely with speed (~8.8 N·m at 8,000 RPM, ~5.9 N·m at 12,000 RPM, ~4.4 N·m at 16,000 RPM).",
+        "format": "Per duty rating: [rpm, torque N\u00b7m] points. Interpolate POWER (T\u00b7omega) linearly in rpm between points; that is exact for both constant-torque and constant-power segments (interpolating torque linearly overstates it by up to ~8% in a constant-power segment). 'derived': true means the points were computed from the stated power (T = P/omega) rather than quoted.",
+        "quoted": "Rated at 5.1 kW (6.8 HP) continuous and 7.4 kW (9.9 HP) for 10-minute/15% ED; peak instantaneous 18.9 kW (25.3 HP). Maximum instantaneous torque 40 N\u00b7m from 0 up to base speed (~4,500 RPM). From base speed to 16,000 RPM power remains flat while torque decays inversely with speed (~8.8 N\u00b7m at 8,000 RPM, ~5.9 N\u00b7m at 12,000 RPM, ~4.4 N\u00b7m at 16,000 RPM).",
         "ratings": {
           "continuous": {
             "power_kw": 5.1,
@@ -129,5 +129,23 @@
     }
   },
   "active_spindle": "optional_16k",
-  "notes": "The 16k torque curve is user-supplied (2026-10-15); confirm against the Brother spindle output chart. Torque for the 27k option is not published on the product page. active_spindle confirmed by the owner (16k non-dual-contact). Brand/model/controller: Brother product page above; controller name CNC-C00 is from Brother's SX2 series documentation as remembered by the author, confirm on the machine. Taper class BT30, non-dual-contact on the 16k option (owner confirmed)."
+  "notes": "The 16k torque curve is user-supplied (2026-10-15); confirm against the Brother spindle output chart. Torque for the 27k option is not published on the product page. active_spindle confirmed by the owner (16k non-dual-contact). Brand/model/controller: Brother product page above; controller name CNC-C00 is from Brother's SX2 series documentation as remembered by the author, confirm on the machine. Taper class BT30, non-dual-contact on the 16k option (owner confirmed).",
+  "controller_status": "Confirmed by the owner 2026-12-11 (CNC-C00).",
+  "rotary_axes": [
+    {
+      "model": "Brother T-200A NC rotary table",
+      "status": "Installed (owner, 2026-12-11). Axis letter, mounting orientation and whether simultaneous 4-axis is enabled on this controller are not yet confirmed.",
+      "source": "https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad (retrieved 2026-12-11)",
+      "type": "single rotary axis (4th axis), right- or left-hand mounting",
+      "max_rpm": 100,
+      "max_rpm_high_inertia": 50,
+      "clamp_torque_nm": 280,
+      "clamp_torque_nm_with_clamped_support_table": 330,
+      "max_workpiece_kg": 100,
+      "max_workpiece_kg_with_support_table": 200,
+      "indexing_accuracy_arcsec": 10,
+      "center_height_mm": 170,
+      "through_hole_mm": 70
+    }
+  ]
 }

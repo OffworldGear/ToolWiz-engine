@@ -19,4 +19,4 @@ Last checked: _not yet_ (Fusion version: _unknown_)
 | Model-Based Definition | unknown | | |
 | Design Extension features (AutoTimeline, configurations) | unknown | | |
 | Simulation Extension studies | unknown | | |
-| Machine with rotary axis on the Speedio | unknown | | |
+| Machine with rotary axis on the Speedio | yes: Brother T-200A (axis letter, mounting and simultaneous 4-axis on the C00 not yet confirmed) | owner | 2026-12-11 |

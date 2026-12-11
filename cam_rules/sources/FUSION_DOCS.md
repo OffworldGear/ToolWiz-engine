@@ -141,3 +141,45 @@ So the rule book ends up exhaustive, the sweep should fill each of these areas:
 - **Technique:** Operations created with `setup.operations.createInput('<strategy>')`; strategy availability from `compatibleStrategies`/`isGenerationAllowed`; parameters by name (Shift-hover to find), set `.expression` with units rather than `.value` (internal length unit is cm); generation is async (`GenerateToolpathFuture`); post via NC programs. Fusion Compute MCP (cloud beta) exposes setups, templates, toolpaths and posting with 1 h sessions.
 - **Applies to:** MCP
 - **Promoted to:** CAM-API-009 (catalogue `API-01`..`API-10`, `MCP-01`)
+
+### DOC-EXT-001: Features gated by the Manufacturing Extension
+- **URL:** SRC-100
+- **Retrieved:** 2026-12-11, v.2707.1.23
+- **Technique:** Extension-only: Hole Recognition, Steep and Shallow, Corner, Deburr, 3+2 Clearing; all simultaneous 4/5-axis and rotary strategies (Rotary Pocket/Parallel/Contour, Multi-Axis Clearing/Contour/Finishing, Swarf, Advanced Swarf), multi-axis modes of 3D Contour/Blend/Flow/Deburr, Inclined Flat, 5-axis collision avoidance; toolpath modifications (trim, delete passes/segments, replace tool, move entry, edit leads/links); Probe Geometry, Inspect Surface, Part Alignment, Live Part Alignment, Live Connection; PMI Hole/Thread authoring; advanced additive and nesting.
+- **Applies to:** EXT, all areas
+- **Promoted to:** cam_rules/05 table (catalogue `EXT-01`, `EXT-03`)
+
+### DOC-EXT-002: What base Fusion keeps
+- **URL:** SRC-104, SRC-109, SRC-49
+- **Retrieved:** 2026-12-11
+- **Technique:** Base: 2D through 3-axis milling, 3-axis drilling, machine simulation (Simulate with Machine), turning and turn-mill, posting, Probe WCS, and (since Mar 2022) 3+1/3+2 tool-axis orientation on operations. Geodesic and Blend are base in 3-axis, extension for 4/5-axis. Fallbacks: Steep and Shallow → Contour + Parallel/Scallop with slope limits; Hole Recognition → manual Drill/Bore/Thread with Select Same Diameter; 3+2 Clearing → separate Adaptive ops with Tool Orientation; Probe Geometry → control probing cycle via Drill "Probing" or Probe WCS.
+- **Applies to:** EXT
+- **Promoted to:** cam_rules/05 table (base list, fallbacks) (catalogue `EXT-02`, `EXT-03`)
+
+### DOC-EXT-003: Design Extension and configurations for CAD-for-CAM
+- **URL:** SRC-101, SRC-102
+- **Retrieved:** 2026-12-11
+- **Technique:** CAM-relevant Design Extension features: PMI Authoring (drives automated hole machining and inspection), Design Advice (manufacturability checks), Configuration Rules. Setups/toolpaths can be made per Configuration with cached toolpaths; no extension requirement stated for that. Simulation Extension has no CAM-prep features found.
+- **Applies to:** EXT, CAD
+- **Promoted to:** cam_rules/05 table (catalogue `EXT-04`)
+
+### DOC-EXT-004: January 2027 plans
+- **URL:** SRC-105, SRC-106, SRC-107, SRC-108
+- **Retrieved:** 2026-12-11
+- **Technique:** From 28 Jan 2027 extensions go away; plans Starter (free, non-commercial), Standard ($680, CAM), Professional ($1,150, adds 3+2, turn-mill, nesting), Enterprise ($2,250, adds 5-axis, advanced inspection). Manufacturing/Simulation Extension and Fusion for Manufacturing map to Enterprise; plain Fusion to Professional; Design Extension to Professional; monthly to Standard. Full feature matrix not published: treat current extension features as Enterprise until it is.
+- **Applies to:** EXT
+- **Promoted to:** cam_rules/05 (January 2027 plans), CAM-EXT-002 (catalogue `EXT-05`)
+
+### DOC-EXT-005: Detecting availability via the API
+- **URL:** SRC-103, SRC-62, SRC-111
+- **Retrieved:** 2026-12-11
+- **Technique:** `OperationStrategy.isGenerationAllowed` is true only if licensing and preview features allow generating that strategy; strategies come from `Operations.compatibleStrategies`. Autodesk's sample checks it before `steep_and_shallow`, implying gated strategies are listed with false (inferred). It does not cover gated features inside an op (tool orientation, tilting), so also check generation results for license errors.
+- **Applies to:** EXT, MCP
+- **Promoted to:** CAM-EXT-001 (catalogue `EXT-06`)
+
+### DOC-EXT-006: Extension operations on a seat without the extension
+- **URL:** SRC-109, SRC-110, SRC-111, SRC-112
+- **Retrieved:** 2026-12-11
+- **Technique:** File opens; extension operations cannot be edited or regenerated; existing toolpaths can still be posted; protect them so model changes don't mark them out of date. Known bug (staff-confirmed again Feb 2026): ops edited during an extension session can fail on a base seat with "Your license does not allow generating operations using 'Tool Orientation'"; staff fix was Compare and Edit → Tool Orientation = No → set as default; otherwise recreate. Regenerate shared files/templates on the lowest seat before relying on them.
+- **Applies to:** EXT, SETUP, POST
+- **Promoted to:** CAM-EXT-005 (catalogue `EXT-07`, `EXT-08`)

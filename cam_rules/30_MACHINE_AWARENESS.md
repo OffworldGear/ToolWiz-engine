@@ -1,7 +1,8 @@
 # 30 Machine awareness
 
-The shop's machine is a Brother Speedio S500X2 (BT30, non-dual-contact on the 16k spindle option). Its ToolWiz profile is
-`machines/speedio_s500x2.json`; read limits from there, not from memory.
+The shop's machine is a Brother Speedio S500X2 (BT30, non-dual-contact on the 16k spindle option) with a CNC-C00
+controller and a Brother T-200A rotary table (owner, 2026-12-11). Its ToolWiz profile is `machines/speedio_s500x2.json`;
+read limits from there, not from memory.
 
 ### CAM-MACH-001: Every setup names its machine
 - **Status:** provisional
@@ -31,6 +32,13 @@ The shop's machine is a Brother Speedio S500X2 (BT30, non-dual-contact on the 16
 - **Applies when:** tall parts, long tools, or fixtures near the table edge
 - **Rule:** Check that the longest tool plus holder clears the part, fixture and the spindle's Z travel at the clearance height, and that every move stays within X, Y and Z travel. Add the travel limits to `machines/speedio_s500x2.json` (not there yet) once the owner confirms them.
 - **Check:** Machine simulation reports no over-travel; or, without a machine model, the hand-off states the highest Z needed and the longest tool gauge length.
+
+### CAM-MACH-005: Rotary table limits and clearance
+- **Status:** provisional
+- **Source:** vendor:Brother T-200A specification (https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad, retrieved 2026-12-11); owner:2026-12-11
+- **Applies when:** any setup on the T-200A
+- **Rule:** Respect the table's limits from `machines/speedio_s500x2.json` (`rotary_axes`): 100 rpm (50 in high-inertia mode), 100 kg workpiece (200 kg with a support table), 280 N m clamp torque, 170 mm centre height. Cut heavy indexed operations clamped; model the table, chuck or fixture and tailstock so simulation sees them; check tool reach over the centre height with the longest tool (CAM-MACH-004).
+- **Check:** Fixture on the table is modelled; Simulate with Machine (or stock simulation with the table modelled) shows no collision.
 
 ### CAM-MACH-010: Simulate with the machine when a model exists
 - **Status:** provisional
