@@ -29,6 +29,7 @@ When Claude starts any Fusion CAM or CAD task, read in this order and stop at wh
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Dated log of what happened on real parts; the feed for new and changed rules |
 | [sources/FUSION_DOCS.md](sources/FUSION_DOCS.md) | Techniques from Autodesk's manuals, blog and AskFusion videos (CAD and CAM), with links |
 | [sources/ANTIGRAVITY_IMPORT.md](sources/ANTIGRAVITY_IMPORT.md) | Rules reviewed from the owner's Antigravity (Gemini) skills, with keep / fix / drop |
+| [UPDATE_RUNBOOK.md](UPDATE_RUNBOOK.md) | The weekly scheduled check of official Fusion updates and how it changes this book |
 | [MCP_SETUP.md](MCP_SETUP.md) | How to connect Claude Code to the Fusion MCP server and the ToolWiz MCP server |
 
 Higher-numbered files never override `00_PROCESS.md`. Where two rules conflict, the one with the stronger status wins
