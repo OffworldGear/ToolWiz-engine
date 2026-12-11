@@ -61,3 +61,9 @@ Format:
 - **What happened:** The owner set the order: the maker's published data first when the part number is known, ToolWiz to say where in the maker's range the setup belongs, and a diagnosis whenever the two disagree significantly.
 - **Rule change:** CAM-FEED-001 retired; CAM-FEED-010, 011, 012 added (vetted).
 - **Evidence:** owner:2026-12-11.
+
+### LESSONS-008 (2026-12-11): Extensions and feed bands
+- **Where:** owner's instructions in the project thread
+- **What happened:** The owner asked that the rules know which Fusion extensions (Manufacturing, Design, Simulation and others, possibly renamed under new plans) are available, and use their features (toolpath trimming, Probe Geometry, Deburr, 4-axis continuous, ...) only when present. He also confirmed: ToolWiz outside the maker's min / max needs deeper analysis; in range but at an extreme needs an explanation and a notice.
+- **Rule change:** CAM-EXT-001 to 005 added; CAM-FEED-011 bands revised (extreme = outer 10 %).
+- **Evidence:** owner:2026-12-11.

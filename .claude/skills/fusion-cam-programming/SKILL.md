@@ -5,7 +5,7 @@ description: Use when creating, changing or checking CAM setups, toolpaths, tool
 
 # Fusion CAM programming
 
-1. Read `cam_rules/README.md` and `cam_rules/00_PROCESS.md`, then the numbered rule files the task touches.
+1. Read `cam_rules/README.md`, `cam_rules/00_PROCESS.md` and `cam_rules/05_EXTENSIONS_AND_ENTITLEMENTS.md`, then the numbered rule files the task touches.
 2. Follow the process: understand, inventory, plan (template in `00_PROCESS.md`), build, numbers from the maker's data checked with ToolWiz (CAM-FEED-010 to 012),
    verify (`80_VERIFICATION.md`), hand off (template in `80_VERIFICATION.md`).
 3. A tool declared as another type is a substitution: apply every general rule in `50_TOOL_SUBSTITUTION.md` and

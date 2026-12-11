@@ -20,12 +20,13 @@ checked against ToolWiz (the shop's calibrated engine); from ToolWiz alone when 
 
 ### CAM-FEED-011: Where ToolWiz sits in the maker's range
 - **Status:** vetted
-- **Source:** owner:2026-12-11; repo:docs/HANDOFF.md (0 / 50 / 100 % aggressiveness = bottom / middle / top of the vendor range)
+- **Source:** owner:2026-12-11 ("outside of the Min/Max ... requires a deeper analysis. If it is in range, but at an extreme we should understand it and notify the user"; band edges are Claude's judgment as the owner asked); repo:docs/HANDOFF.md (0 / 50 / 100 % aggressiveness = bottom / middle / top of the vendor range)
 - **Applies when:** every tool with maker data (CAM-FEED-010)
-- **Rule:** Put the maker's range for surface speed and chip load (adjusted for the op's radial engagement and the maker's own chip-thinning rule) on a 0 to 100 % scale and place ToolWiz's value on it. Bands:
-  - **Middle (about 33 to 67 %):** use the maker's middle value; no suggestion.
-  - **Lower or upper third:** use the maker's middle value and suggest moving toward the conservative or aggressive end, quoting ToolWiz's limiting constraint (deflection, power, torque, rpm limit, chip thinning, runout).
-  - **Outside the range** (below 0 % or above 100 %): a significant discrepancy. Do not write either number until CAM-FEED-012 has run.
+- **Rule:** Put the maker's range for surface speed and chip load (adjusted for the op's radial engagement and the maker's own chip-thinning rule) on a 0 to 100 % scale, min to max, and place ToolWiz's value on it. Bands:
+  - **Middle (33 to 67 %):** use the maker's middle value; no suggestion.
+  - **Outer thirds (10 to 33 %, 67 to 90 %):** use the maker's middle value and suggest moving toward the conservative or aggressive end, quoting ToolWiz's limiting constraint (deflection, power, torque, rpm limit, chip thinning, runout).
+  - **Extreme (0 to 10 %, 90 to 100 %):** still in range, but find out why ToolWiz is pinned there (the limiting constraint and the inputs that drive it) and tell the owner in the hand-off before writing anything at that end.
+  - **Outside the maker's min / max:** a significant discrepancy. Do not write either number until CAM-FEED-012 has run.
 - **Check:** The hand-off shows the position in percent for speed and chip load.
 
 ### CAM-FEED-012: Diagnose a significant discrepancy and propose a fix

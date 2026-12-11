@@ -12,7 +12,7 @@ same through MCP.
 | Step | What Claude does | Gate |
 |---|---|---|
 | 1. Understand | Read the part, the stock, the fixture and the owner's notes. List every feature to cut and its tolerance / finish. | Every feature has a size, a depth, a tolerance or a note "no tolerance given". |
-| 2. Inventory | Read the machine definition, the tools in the document and the master library, the holders and stickouts. | Every tool Claude plans to use exists, matches the real tool (CAM-TOOL-001) and fits the machine. |
+| 2. Inventory | Check the seat's gated features (`05_EXTENSIONS_AND_ENTITLEMENTS.md`, `SHOP_ENTITLEMENTS.md`). Read the machine definition, the tools in the document and the master library, the holders and stickouts. | Every tool Claude plans to use exists, matches the real tool (CAM-TOOL-001) and fits the machine. |
 | 3. Plan | Write the setup plan (below) before creating anything. | The plan names, per feature: strategy, tool, holder, stickout, stock left, verification. Substitutions (`50_`) are flagged. |
 | 4. Build | Create or change setups and operations through MCP, in the plan's order. | Each operation generates with no errors or warnings left unexplained. |
 | 5. Numbers | Start from the maker's published data for the tool's part number, check it with ToolWiz (`toolwiz_calculate_cut`, the Speeds & Feeds add-in, or presets), resolve gaps (CAM-FEED-010 to 012). | No operation keeps a number Claude made up. |

@@ -21,7 +21,7 @@ colour comparison, AskFusion video transcripts.
 - **Promoted to:** rule ID, or "not yet"
 ```
 
-Areas: `SETUP`, `STOCK`, `2D`, `3D`, `HOLE`, `LINK`, `TOOL`, `SIM`, `POST`, `MACHINE`, `CAD`, `MCP`.
+Areas: `EXT`, `SETUP`, `STOCK`, `2D`, `3D`, `HOLE`, `LINK`, `TOOL`, `SIM`, `POST`, `MACHINE`, `CAD`, `MCP`.
 
 ## Coverage plan
 
@@ -40,6 +40,7 @@ So the rule book ends up exhaustive, the sweep should fill each of these areas:
 | MACHINE | Machine library, machine definitions with kinematics |
 | CAD | Modeling for CAM: patch surfaces, boundaries, sketches, components for fixtures, design changes and CAM regeneration |
 | MCP | What the Fusion MCP server exposes and how to drive CAM through it |
+| EXT | Which features each extension / plan gates (Manufacturing, Design, Simulation and others), how to detect them through the API, and whether gated ops stay editable on other seats |
 
 ## Entries so far
 

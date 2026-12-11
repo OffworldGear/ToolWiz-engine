@@ -14,6 +14,7 @@ When Claude starts any Fusion CAM or CAD task, read in this order and stop at wh
 | File | What it covers |
 |---|---|
 | [00_PROCESS.md](00_PROCESS.md) | The mandatory workflow and its gates: plan, build, verify, hand off. **Always read.** |
+| [05_EXTENSIONS_AND_ENTITLEMENTS.md](05_EXTENSIONS_AND_ENTITLEMENTS.md) | Which gated features (Manufacturing / Design / Simulation extensions, future plans) the seat has, and the fallbacks. **Read before planning.** |
 | [10_SETUP_STRATEGY.md](10_SETUP_STRATEGY.md) | Setups, WCS, operation order, roughing / semi / finish, rest machining, choosing the strategy |
 | [15_CAD_FOR_MANUFACTURE.md](15_CAD_FOR_MANUFACTURE.md) | Modeling for CAM: helper geometry, selections, fixture and stock models, corner radii |
 | [20_STOCK_AWARENESS.md](20_STOCK_AWARENESS.md) | Stock definition, stock to leave, in-process stock, rest material |
@@ -24,6 +25,7 @@ When Claude starts any Fusion CAM or CAD task, read in this order and stop at wh
 | [70_FEEDS_AND_SPEEDS.md](70_FEEDS_AND_SPEEDS.md) | Where numbers come from (maker first, ToolWiz as the check), discrepancies, presets, the rules already agreed with the owner |
 | [80_VERIFICATION.md](80_VERIFICATION.md) | What must pass before a setup is handed to the owner |
 | [90_FUSION_API_GOTCHAS.md](90_FUSION_API_GOTCHAS.md) | API and version traps that broke things before (parameters, heights, embedded tools, Fusion updates) |
+| [SHOP_ENTITLEMENTS.md](SHOP_ENTITLEMENTS.md) | What this shop's Fusion seat can do, as last checked |
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Dated log of what happened on real parts; the feed for new and changed rules |
 | [sources/FUSION_DOCS.md](sources/FUSION_DOCS.md) | Techniques from Autodesk's manuals, blog and AskFusion videos (CAD and CAM), with links |
 | [sources/ANTIGRAVITY_IMPORT.md](sources/ANTIGRAVITY_IMPORT.md) | Rules reviewed from the owner's Antigravity (Gemini) skills, with keep / fix / drop |
@@ -51,7 +53,7 @@ Each rule is a level-3 heading with its ID and title, followed by fields. `tests
 ### IDs
 
 `CAM-<AREA>-<NNN>`. Areas: `PROC` process, `SETUP` setup strategy, `STOCK` stock, `MACH` machine, `TOOL` tooling,
-`SUB` substitution, `LINK` linking and entry, `FEED` feeds and speeds, `VER` verification, `API` Fusion API,
+`SUB` substitution, `EXT` extensions and entitlements, `LINK` linking and entry, `FEED` feeds and speeds, `VER` verification, `API` Fusion API,
 `CAD` modeling for manufacture. An ID is never reused. A rule that is replaced is marked `retired` with a line saying
 which rule replaced it; it is not deleted.
 
