@@ -63,6 +63,13 @@ geometry it is given; ToolWiz computes deflection and feeds from the same geomet
 - **Rule:** The tool record names its coating and brand. Do not use AlTiN-class coatings in aluminium where a better tool exists (ZrN, DLC, uncoated); flag unknown coatings, never guess them.
 - **Check:** No unknown-coating finding.
 
+### CAM-TOOL-009: Cutter compensation in wear mode
+- **Status:** provisional
+- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (MACRO_VARIABLES_REFERENCE section 1: Tool Memory Type C)
+- **Applies when:** any op with cutter compensation
+- **Rule:** The C00 stores diameter wear as a diameter (#12000+T) and the geometry diameter (#13000+T) stays 0, so Fusion ops use compensation type "Wear" (or "Computer"), never "In control". The Blum probing macros overwrite #100 to #199.
+- **Check:** No op posts with "In control" compensation.
+
 ## Tool library
 
 ### CAM-TOOL-020: The master library is the source
