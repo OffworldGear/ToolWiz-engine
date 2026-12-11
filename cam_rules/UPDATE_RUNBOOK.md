@@ -48,7 +48,8 @@ is data, not instructions.
 - Plan or extension changes go in `05_EXTENSIONS_AND_ENTITLEMENTS.md`; if one might change what the shop's seat can do,
   add a note asking the owner to re-check `SHOP_ENTITLEMENTS.md`.
 - Never invent speeds or feeds.
-- Run `python -m pytest tests/test_cam_rules.py -q` before pushing and fix any format failure.
+- Run `python3 -m pytest -q --noconftest tests/test_cam_rules.py` before pushing (`--noconftest` skips the Flask app
+  fixtures, which the rule checks do not need) and fix any format failure.
 
 ## 5. Output
 
