@@ -117,3 +117,14 @@ standard ER 0.0004"; Weldon 0.0012"). The API reports `runout_in` and `runout_so
 | `app.py`, `routes_*.py` | Flask endpoints |
 | `templates/`, `static/` | Web app |
 | `ToolWizFusionAddin/` | Fusion 360 add-in |
+
+## Claude + Fusion MCP: CAM rules
+
+Claude programs and checks CAM in Fusion through two MCP servers registered in `.mcp.json`: Autodesk's Fusion MCP
+server (`http://127.0.0.1:27182/mcp`, enable it in Fusion under Preferences > General > API) and ToolWiz
+(`http://127.0.0.1:5000/api/mcp`). Setup steps: [cam_rules/MCP_SETUP.md](cam_rules/MCP_SETUP.md).
+
+The rules Claude follows for setups, strategies, stock, machine and tooling awareness, tool substitutions, linking,
+feeds and verification are in [cam_rules/](cam_rules/README.md). Each rule has an ID, a status (vetted / provisional /
+proposed / retired) and a source, and `cam_rules/LESSONS_LEARNED.md` records what real cuts teach.
+`tests/test_cam_rules.py` checks the rule format.

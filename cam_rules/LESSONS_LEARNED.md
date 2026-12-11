@@ -1,0 +1,75 @@
+# Lessons learned
+
+A dated log of what happened on real parts, in simulation, or in the owner's reviews, and what it changed in the rules.
+Newest at the bottom. IDs are never reused.
+
+Format:
+
+```markdown
+### LESSONS-NNN (YYYY-MM-DD): short title
+- **Where:** part / setup / operation, Fusion version if relevant
+- **What happened:** facts, numbers, quotes
+- **Cause:** what was wrong (or "unknown")
+- **Rule change:** rule IDs created, changed, promoted or retired (or "none")
+- **Evidence:** link to the field log, a screenshot path, a commit
+```
+
+---
+
+### LESSONS-001 (2026-11-14): Finishing feeds written for the wrong engagement
+- **Where:** Op1EndCap7075 / Op2EndCap7075, Flat34, Scallop4 (6), 2D Contour7, 2D Contour239 (4); 1/16 in tools
+- **What happened:** The advisor's plan wrote feeds computed for ToolWiz's default 0.002 in skim, doubling the feed (25.56 to 51.03 in/min) on ops that cut a different engagement.
+- **Cause:** The plan used ToolWiz's recommended engagement, not the op's own.
+- **Rule change:** CAM-FEED-002 (vetted), CAM-FEED-003.
+- **Evidence:** docs/FIELD_TEST_LOG.md entries 3, 9, 10.
+
+### LESSONS-002 (2026-11-14): Chamfer mill and ball computed as square end mills
+- **Where:** Op1EndCap7075 > Trace1 (2) (chamfer mill T19); Scallop4 (6) (1/16 in ball)
+- **What happened:** A chamfer-mill Trace got a roughing STOP and a suggestion to swap in an end mill; a ball scallop got a flat end mill suggestion "3026 % faster".
+- **Cause:** Classification by strategy name only; tool type ignored.
+- **Rule change:** CAM-API-007 (vetted); CAM-SETUP-013.
+- **Evidence:** docs/FIELD_TEST_LOG.md entries 4, 5.
+
+### LESSONS-003 (2026-11-15): Relative heights read as 3 in depths
+- **Where:** Prep / Op1 / Op2 EndCap setups, several contours and drills
+- **What happened:** Depths of about 3 in on tools with 0.19 to 0.5 in flutes.
+- **Cause:** Heights "from selection" are offsets; an absolute top minus an offset bottom gave the WCS height (vise bottom centre).
+- **Rule change:** CAM-LINK-001, CAM-API-003 (vetted); CAM-SETUP-001.
+- **Evidence:** docs/FIELD_TEST_LOG.md, "Depths of about 3 in".
+
+### LESSONS-004 (2026-11-22): Fusion v90 update broke two operations
+- **Where:** FLSHLockPawl setup: a 2D Contour using `cleanCriticalEdgesToSize`, and Parallel10
+- **What happened:** After the Fusion v90 update the two ops stopped working and were suppressed by the local session so the rest of the setup could proceed.
+- **Cause:** Not yet known: the parameter's handling changed in v90. A separate fix is proposed (make ToolWiz tolerant of the new parameter, with a fallback).
+- **Rule change:** CAM-API-001 (vetted).
+- **Evidence:** session "CAM setups optimization for FLSHLockPawl" (2026-11-22); details to be added when the fix lands.
+
+### LESSONS-005 (2026-11-15): Silent writes
+- **Where:** Speeds & Feeds dialog
+- **What happened:** The owner never saw a suggested feed before it was written.
+- **Rule change:** CAM-PROC-004 (vetted).
+- **Evidence:** docs/FIELD_TEST_LOG.md entry 20.
+
+### LESSONS-006 (2026-11-15): Tapping feed not tied to pitch
+- **Where:** Op2 Drill27 (4), Drill34 (2), M1.6 x 0.35 tap
+- **What happened:** Feeds of 10.77 and 39.37 in/min at 1765 rpm; rpm x pitch is 24.32 in/min.
+- **Rule change:** CAM-FEED-006 (vetted).
+- **Evidence:** docs/FIELD_TEST_LOG.md, the owner's independent review.
+
+### LESSONS-007 (2026-12-11): Manufacturer data is the default
+- **Where:** owner's instruction in the project thread
+- **What happened:** The owner set the order: the maker's published data first when the part number is known, ToolWiz to say where in the maker's range the setup belongs, and a diagnosis whenever the two disagree significantly.
+- **Rule change:** CAM-FEED-001 retired; CAM-FEED-010, 011, 012 added (vetted).
+- **Evidence:** owner:2026-12-11.
+
+### LESSONS-008 (2026-12-11): Extensions and feed bands
+- **Where:** owner's instructions in the project thread
+- **What happened:** The owner asked that the rules know which Fusion extensions (Manufacturing, Design, Simulation and others, possibly renamed under new plans) are available, and use their features (toolpath trimming, Probe Geometry, Deburr, 4-axis continuous, ...) only when present. He also confirmed: ToolWiz outside the maker's min / max needs deeper analysis; in range but at an extreme needs an explanation and a notice.
+- **Rule change:** CAM-EXT-001 to 005 added; CAM-FEED-011 bands revised (extreme = outer 10 %).
+- **Evidence:** owner:2026-12-11.
+
+### LESSONS-009 (2026-12-11): The Speedio has a rotary table
+- **Where:** owner's answer in the project thread
+- **What happened:** The owner confirmed the Speedio S500X2 has a Brother T-200A rotary table and a CNC-C00 controller (the controller name was an open question in docs/HANDOFF.md).
+- **Rule change:** CAM-EXT-004 rewritten; CAM-MACH-005 added; `machines/speedio_s500x2.json` gains `rotary_axes` and `controller_status`. The Fusion docs sweep's EXT entries were promoted into the 05 table and CAM-EXT-001, CAM-EXT-005.
+- **Evidence:** owner:2026-12-11; Brother T-200A specification page.
