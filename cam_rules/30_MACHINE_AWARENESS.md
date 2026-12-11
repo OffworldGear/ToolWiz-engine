@@ -1,7 +1,8 @@
 # 30 Machine awareness
 
 The shop's machine is a Brother Speedio S500X2 (BT30, non-dual-contact on the 16k spindle option) with a CNC-C00
-controller and a Brother T-200A rotary table (owner, 2026-12-11). Its ToolWiz profile is `machines/speedio_s500x2.json`;
+controller and a Brother T-200A rotary table on the A axis (owner, 2026-12-11). Facts from the shop's Brother manuals,
+machine backup and post are in `sources/BROTHER_S500X2_T200A.md`. Its ToolWiz profile is `machines/speedio_s500x2.json`;
 read limits from there, not from memory.
 
 ### CAM-MACH-001: Every setup names its machine
@@ -27,18 +28,39 @@ read limits from there, not from memory.
 - **Check:** ToolWiz's limiting constraint is stated per roughing op.
 
 ### CAM-MACH-004: Travel limits and tool reach in the machine
-- **Status:** proposed
-- **Source:** practice
-- **Applies when:** tall parts, long tools, or fixtures near the table edge
-- **Rule:** Check that the longest tool plus holder clears the part, fixture and the spindle's Z travel at the clearance height, and that every move stays within X, Y and Z travel. Add the travel limits to `machines/speedio_s500x2.json` (not there yet) once the owner confirms them.
-- **Check:** Machine simulation reports no over-travel; or, without a machine model, the hand-off states the highest Z needed and the longest tool gauge length.
+- **Status:** provisional
+- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (SX2 advanced manual 2.3.2 and p.3-24)
+- **Applies when:** tall parts, long tools, fixtures near the table edge, and every rotary setup
+- **Rule:** Every move stays within X 500 (+-250) / Y 400 (+-200) / Z 300 mm. Tools fit the 21-tool magazine: length L1 <= 160 mm, L2 <= 145 mm, diameter <= 40 mm, neighbour-pocket and mass limits by spindle option (`tool_magazine` in the machine profile). Pockets 20 (probe) and 21 (master gauge) are taken. The longest tool plus holder must clear part, fixture and rotary centre height at the clearance height.
+- **Check:** Machine simulation reports no over-travel; or, without a machine model, the hand-off states the X/Y extents, the highest Z needed and the longest tool's gauge length against these limits.
 
 ### CAM-MACH-005: Rotary table limits and clearance
 - **Status:** provisional
-- **Source:** vendor:Brother T-200A specification (https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad, retrieved 2026-12-11); owner:2026-12-11
+- **Source:** vendor:Brother T-200A specification (https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad, retrieved 2026-12-11); repo:cam_rules/sources/BROTHER_S500X2_T200A.md (T-200A catalog); owner:2026-12-11
 - **Applies when:** any setup on the T-200A
-- **Rule:** Respect the table's limits from `machines/speedio_s500x2.json` (`rotary_axes`): 100 rpm (50 in high-inertia mode), 100 kg workpiece (200 kg with a support table), 280 N m clamp torque, 170 mm centre height. Cut heavy indexed operations clamped; model the table, chuck or fixture and tailstock so simulation sees them; check tool reach over the centre height with the longest tool (CAM-MACH-004).
+- **Rule:** The rotary is the A axis, parallel to X. Respect its limits from `machines/speedio_s500x2.json` (`rotary_axes`): 100 rpm (50 in high-inertia mode), 100 kg workpiece (200 kg with a support table), work inertia 1.0 kg m2, unbalance 5.0 kg m, 170 mm centre height. Clamp torque is 280 N m on Brother's web page and 480 N m in the catalog on the shop PC: plan with 280 until resolved. Cut indexed operations clamped; run unclamped only for light cuts. Model the table, chuck or fixture and tailstock so simulation sees them, and enter heavy fixtures in user parameter 0125 (table load weight).
 - **Check:** Fixture on the table is modelled; Simulate with Machine (or stock simulation with the table modelled) shows no collision.
+
+### CAM-MACH-006: A-axis clamp codes and indexing on the C00
+- **Status:** provisional
+- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (NC Programming manual 12.5.2 to 12.5.4; OWG post lines ~2109-2135)
+- **Applies when:** any posted program that moves A
+- **Rule:** M442 unclamps A and turns automatic clamping off until M443; M443 clamps and turns it back on. Never put an A move in the same block as M442 or M443 (alarm). For indexed work leave clamping automatic (the control clamps around each A move; every clamp / unclamp forces an exact stop, about 1 s per 180 deg index). For simultaneous cuts the post emits M442 before and M443 after. Shop practice before an A move: `G91 G28 Z0`, then approach the angle in +A from 2 deg below (unidirectional); the reason given (backlash) is unverified, so keep it as the shop's habit.
+- **Check:** Posted code: no A in an M442/M443 block; Z retract before each index; M443 after any simultaneous section.
+
+### CAM-MACH-007: Simultaneous 4-axis output limits
+- **Status:** provisional
+- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (NC Programming manual 3.3.1, 3.3.2.5, 9.1.3)
+- **Applies when:** simultaneous XYZA toolpaths
+- **Rule:** The C00 accepts 3 linear axes plus one additional axis per G01 block (two rotary axes in one block alarm); rotary feed is deg/min. With inverse-time feed (G93) the control rejects helical, spiral, conical and circle-cutting moves, so the post must linearise arcs in those sections. The post has no TCP for the A axis. Whether the simultaneous option is enabled on this machine is unconfirmed: prove it with a short air-cut program before the first real job.
+- **Check:** Posted simultaneous sections contain no G02/G03 under G93; the owner has confirmed the option or air-cut it.
+
+### CAM-MACH-008: Rotary work offsets (G54.2)
+- **Status:** proposed
+- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (C00 Rotary Fixture Offset Function ch.12-14; Calibration_Macros README; post lines 522-531, 2212-2217)
+- **Applies when:** rotary setups whose work zero must follow the A rotation
+- **Rule:** Use the shop convention: centre of rotation stored in G58, `G54.2 Pn` (P1 to P8) on its own line after the work offset, cancelled with `G54.2 P0` at the end of each section (the post does this). Choose the WCS option "G5x + G54.2 Pn" in the post. The rotary fixture offset is a control option; confirm it is enabled.
+- **Check:** Posted code shows the G5x / G54.2 Pn pair and the P0 cancel.
 
 ### CAM-MACH-010: Simulate with the machine when a model exists
 - **Status:** provisional
@@ -47,11 +69,18 @@ read limits from there, not from memory.
 - **Rule:** Run "Simulate with Machine": it uses the machine's kinematics and post and checks machine against stock and fixture, internal collisions, axis over-travel and rapids into stock. Clear "Skip Collision Detection for Visual Stock Simulation", or collisions are not checked during the animation. Read the issues (timeline red / orange, Process Issues). If the machine has no kinematic model, use stock simulation with the fixture modelled and "Stock Simulation Improvements" on, and say so.
 - **Check:** The simulation report is in the hand-off with collisions = 0.
 
+### CAM-MACH-011: A machine definition for the Speedio and T-200A is still needed
+- **Status:** vetted
+- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (gap 4: programs on the control were posted from "Generic 3-axis"; no S500X2 model in the Brother simulation-model zip)
+- **Applies when:** any rotary or tight-clearance setup
+- **Rule:** Until an S500X2 + T-200A machine definition exists in Fusion, machine simulation (CAM-MACH-010) cannot run: use stock simulation with the table and fixture modelled, and say so in the hand-off. Building the definition (kinematics, travel, A axis on X, table model from the T-200A STEP files) is open work for the owner to schedule.
+- **Check:** Hand-off states which simulation was possible.
+
 ### CAM-MACH-020: Post with the shop's post and read the code
 - **Status:** provisional
-- **Source:** practice
+- **Source:** practice; repo:cam_rules/sources/BROTHER_S500X2_T200A.md (post section 7)
 - **Applies when:** the owner asks for NC code, or a substitution is used
-- **Rule:** Post with the shop's Brother post. Read the start of the program and every tool change: tool number, H and D offset numbers, spindle speed and direction, coolant, work offset, first move (a safe Z before XY). For substituted tools, check the comment names the real tool.
+- **Rule:** Post with the shop's Brother post (`OWGMods-...-v3_3.cps` in "LatestOWGPost-USE THIS" on the shop PC; a newer v3_8_6 is referenced but not there: ask which is current). It needs user parameters 0039 and 0053 on; tool change is one `G100 T.. X Y G43 Z H D S M3` block; G49 is only output after a `G91 G28 Z0` retract (else alarm SM4054); M298 smoothing level is chosen from stock to leave. Read the start of the program and every tool change: tool number, H and D offset numbers, spindle speed and direction, coolant, work offset, first move (a safe Z before XY). For substituted tools, check the comment names the real tool.
 - **Check:** The hand-off quotes the tool-change blocks for any substituted or new tool.
 
 ## Slots for imported techniques

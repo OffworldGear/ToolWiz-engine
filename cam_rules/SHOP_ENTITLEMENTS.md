@@ -19,4 +19,7 @@ Last checked: _not yet_ (Fusion version: _unknown_)
 | Model-Based Definition | unknown | | |
 | Design Extension features (AutoTimeline, configurations) | unknown | | |
 | Simulation Extension studies | unknown | | |
-| Machine with rotary axis on the Speedio | yes: Brother T-200A (axis letter, mounting and simultaneous 4-axis on the C00 not yet confirmed) | owner | 2026-12-11 |
+| Machine with rotary axis on the Speedio | yes: Brother T-200A on A, parallel to X; mounting side unknown | owner; shop calibration macros | 2026-12-11 |
+| C00 simultaneous 4-axis option | supported by the control; enabled on this machine unknown | NC Programming manual 3.3.1 | 2026-12-11 |
+| C00 rotary fixture offset (G54.2) option | unknown (shop macros use it) | Calibration_Macros README | 2026-12-11 |
+| Fusion machine definition for S500X2 + T-200A | no (posted from Generic 3-axis) | shop PC folder | 2026-12-11 |

@@ -73,3 +73,9 @@ Format:
 - **What happened:** The owner confirmed the Speedio S500X2 has a Brother T-200A rotary table and a CNC-C00 controller (the controller name was an open question in docs/HANDOFF.md).
 - **Rule change:** CAM-EXT-004 rewritten; CAM-MACH-005 added; `machines/speedio_s500x2.json` gains `rotary_axes` and `controller_status`. The Fusion docs sweep's EXT entries were promoted into the 05 table and CAM-EXT-001, CAM-EXT-005.
 - **Evidence:** owner:2026-12-11; Brother T-200A specification page.
+
+### LESSONS-010 (2026-12-11): Brother manuals, machine backup and post read
+- **Where:** shop PC folder C:\Users\matti\OneDrive\CNC\Brother (read only)
+- **What happened:** Facts collected with file and manual section: A axis parallel to X, C00 limits for simultaneous 4-axis and G93, M442 / M443 clamp codes, G54.2 rotary offsets, travels and magazine limits, post requirements. Gaps: rotary mounting side, spindle option (ToolWiz assumes the 16k option per docs/HANDOFF.md), whether the simultaneous and G54.2 options are enabled, no Fusion machine definition. Clamp torque disagrees between Brother's web page (280 N m) and the catalog PDF (480 N m).
+- **Rule change:** CAM-MACH-004 rewritten (provisional), CAM-MACH-005 updated, CAM-MACH-006, 007, 008, 011 and CAM-TOOL-009 added, CAM-MACH-020 and CAM-EXT-004 updated; machine profile extended.
+- **Evidence:** cam_rules/sources/BROTHER_S500X2_T200A.md.

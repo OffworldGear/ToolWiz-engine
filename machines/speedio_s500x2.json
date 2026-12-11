@@ -134,8 +134,8 @@
   "rotary_axes": [
     {
       "model": "Brother T-200A NC rotary table",
-      "status": "Installed (owner, 2026-12-11). Axis letter, mounting orientation and whether simultaneous 4-axis is enabled on this controller are not yet confirmed.",
-      "source": "https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad (retrieved 2026-12-11)",
+      "status": "Installed (owner, 2026-12-11). A axis parallel to X (shop calibration macros). Mounting side and whether the simultaneous 4-axis and rotary fixture offset options are enabled are not confirmed.",
+      "source": "https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad (retrieved 2026-12-11); T-200A catalog and NC Programming manual 12.5 on the shop PC (cam_rules/sources/BROTHER_S500X2_T200A.md)",
       "type": "single rotary axis (4th axis), right- or left-hand mounting",
       "max_rpm": 100,
       "max_rpm_high_inertia": 50,
@@ -145,7 +145,76 @@
       "max_workpiece_kg_with_support_table": 200,
       "indexing_accuracy_arcsec": 10,
       "center_height_mm": 170,
-      "through_hole_mm": 70
+      "through_hole_mm": 70,
+      "axis": "A",
+      "axis_parallel_to": "X",
+      "mounting_side": "unknown (right- or left-hand; ask the owner)",
+      "gear": "roller gear cam, ratio 1/20",
+      "indexing_repeatability_arcsec": 4,
+      "clamp_torque_note": "Brother web spec page: 280 N m at 0.5 MPa (330 with clamped support table); the T-200A catalog PDF on the shop PC says 480 N m at 0.5 MPa, max momentary 720. Using the lower value until resolved.",
+      "allowable_inertia_kg_m2": 1.0,
+      "allowable_inertia_kg_m2_high_inertia": 4.0,
+      "allowable_unbalance_kg_m": 5.0,
+      "index_time_0_180_s": {
+        "clamped": 1.02,
+        "unclamped": 0.45
+      },
+      "clamp_codes": {
+        "unclamp": "M442",
+        "clamp": "M443",
+        "note": "M442 turns automatic clamping off until M443; no A move in the same block as M442/M443"
+      },
+      "rotary_fixture_offset": "G54.2 P1-P8 (option); shop stores the centre of rotation in G58 and puts G54.2 Pn on its own line; post cancels with G54.2 P0"
     }
-  ]
+  ],
+  "travel_mm": {
+    "x": 500,
+    "y": 400,
+    "z": 300,
+    "x_range": [
+      -250,
+      250
+    ],
+    "y_range": [
+      -200,
+      200
+    ],
+    "table_length_mm": 600,
+    "source": "SX2 operation manual for advanced personnel 2.3.2 (shop PC, Brother folder); see cam_rules/sources/BROTHER_S500X2_T200A.md"
+  },
+  "tool_magazine": {
+    "pockets": 21,
+    "reserved": {
+      "20": "probe T99/H99",
+      "21": "master gauge T98"
+    },
+    "max_tool_length_L1_mm": 160,
+    "max_tool_length_L2_mm": 145,
+    "max_tool_diameter_D1_mm": 40,
+    "max_adjacent_tool_diameter_D2_mm": {
+      "10k": 110,
+      "16k": 55,
+      "27k": 50
+    },
+    "max_tool_mass_kg": {
+      "10k": 3,
+      "16k": 2,
+      "27k": 2
+    },
+    "magazine_total_kg": 35,
+    "source": "SX2 advanced manual p.3-24 (21-tool spec)"
+  },
+  "controller_notes": {
+    "units": "G21 metric",
+    "tool_memory": "Type C, tools 1-99; diameter wear stored as diameter in #12000+T, geometry diameter #13000+T kept 0 (Fusion wear-mode compensation)",
+    "g01_axes": "3 linear + 1 additional axis per block (simultaneous XYZA supported by the control; option enablement unconfirmed)",
+    "g93": "inverse-time feed available; helical, spiral, conical and circle-cutting commands alarm under G93, so arcs must be linearised",
+    "required_user_params_for_post": [
+      "0039 (allow G49 without Z)",
+      "0053 (multiple M-codes per block)"
+    ],
+    "source": "NC Programming manual 3.3.1, 3.3.2.5, 9.1.3; MACRO_VARIABLES_REFERENCE.md; OWG post header"
+  },
+  "fusion_machine_definition": "None for S500X2 + T-200A yet: programs on the control were posted from 'Generic 3-axis'. Needs one built for machine simulation.",
+  "post_processor": "OWGMods-edwildgoose6-24-26-patched-v3_3.cps (shop PC, PostProcessors\\LatestOWGPost-USE THIS); a newer v3_8_6 is referenced but not in that folder"
 }

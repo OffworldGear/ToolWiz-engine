@@ -62,10 +62,10 @@ table above as Enterprise-only until it does.
 
 ### CAM-EXT-004: Multi-axis needs the licence, the machine and the post
 - **Status:** provisional
-- **Source:** owner:2026-12-11 (the Speedio has a T200A rotary axis and a CNC-C00 controller); repo:machines/speedio_s500x2.json (`rotary_axes`)
+- **Source:** owner:2026-12-11 (T200A rotary, CNC-C00); repo:cam_rules/sources/BROTHER_S500X2_T200A.md; repo:machines/speedio_s500x2.json (`rotary_axes`)
 - **Applies when:** planning 4th-axis work on the Speedio
-- **Rule:** The machine has a Brother T-200A rotary table. Positional (3+1) work with Tool Orientation is base Fusion; simultaneous 4-axis and rotary strategies need the extension (Enterprise after January 2027). Use either only when the setup's Fusion machine definition includes the rotary axis with the right axis letter and orientation, and the shop's post outputs the T-200A's clamp / unclamp codes. Until the owner confirms the axis letter, mounting and whether simultaneous 4-axis is enabled on the C00, plan 3+1 indexing only and say so.
-- **Check:** Machine definition shows the rotary axis; posted code shows clamp before cutting in indexed work; Simulate with Machine passes (CAM-MACH-010).
+- **Rule:** The rotary is a Brother T-200A on the A axis, parallel to X. Indexed (3+1) work with Tool Orientation is base Fusion. Simultaneous 4-axis and rotary strategies need the extension (Enterprise after January 2027); the C00 accepts XYZ + A per block, but whether the option is enabled on this machine is unconfirmed (CAM-MACH-007). Either kind needs a machine definition with the A axis (none exists yet, CAM-MACH-011), the post's A axis enabled, and the mounting side (left / right, unknown) known. Until those are confirmed, plan indexed work only and say so.
+- **Check:** Machine definition or post settings show the A axis; posted code follows CAM-MACH-006; simulation passes.
 
 ### CAM-EXT-005: Ops built with gated features are locked on a lower seat
 - **Status:** provisional

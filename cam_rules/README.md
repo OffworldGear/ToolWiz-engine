@@ -28,6 +28,7 @@ When Claude starts any Fusion CAM or CAD task, read in this order and stop at wh
 | [SHOP_ENTITLEMENTS.md](SHOP_ENTITLEMENTS.md) | What this shop's Fusion seat can do, as last checked |
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Dated log of what happened on real parts; the feed for new and changed rules |
 | [sources/FUSION_DOCS.md](sources/FUSION_DOCS.md) | Techniques from Autodesk's manuals, blog and AskFusion videos (CAD and CAM), with links |
+| [sources/BROTHER_S500X2_T200A.md](sources/BROTHER_S500X2_T200A.md) | Speedio S500X2, CNC-C00 and T-200A facts from the shop's Brother manuals, machine backup and post, each with its file |
 | [sources/ANTIGRAVITY_IMPORT.md](sources/ANTIGRAVITY_IMPORT.md) | Rules reviewed from the owner's Antigravity (Gemini) skills, with keep / fix / drop |
 | [UPDATE_RUNBOOK.md](UPDATE_RUNBOOK.md) | The weekly scheduled check of official Fusion updates and how it changes this book |
 | [MCP_SETUP.md](MCP_SETUP.md) | How to connect Claude Code to the Fusion MCP server and the ToolWiz MCP server |
