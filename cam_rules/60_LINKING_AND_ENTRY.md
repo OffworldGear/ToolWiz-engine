@@ -57,6 +57,13 @@ where many crashes start.
 - **Rule:** Ramp feed and plunge feed are always set explicitly and are at or below the cutting feed (50 to 75 % of it in a full-width slot).
 - **Check:** For every op, ramp <= cutting and plunge <= cutting; neither is zero (see CAM-API-002).
 
+### CAM-LINK-016: Helix size and ramp limits
+- **Status:** provisional
+- **Source:** fusion-docs:https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUIDA73542E9-ED9C-4BD9-A87D-3A0ECA8BEB41.htm (catalogue LNK-06, HGT-04)
+- **Applies when:** helical or profile ramps
+- **Rule:** Size the helix so the tool's path overlaps its centre (about 1.8 x D in 2D Pocket, about 1 x D in 3D Adaptive): too large leaves a boss, too small chokes chip evacuation. Use Maximum Ramp Stepdown to limit full-width load and lower the Ramp Clearance Height to cut air time. Ramp angle per CAM-LINK-011 and CAM-LINK-012.
+- **Check:** No boss left at the ramp centre in simulation.
+
 ### CAM-LINK-014: Lead-ins on finishing and edge passes
 - **Status:** vetted
 - **Source:** owner:2026-11-16 ("A chamfer mill is always a finishing pass and always has a lead-in")
@@ -75,9 +82,9 @@ where many crashes start.
 
 ### CAM-LINK-020: Keep the tool down where it is safe
 - **Status:** provisional
-- **Source:** practice; to confirm in sources/FUSION_DOCS.md (Linking tab: keep tool down, stay-down level, maximum stay-down distance)
-- **Applies when:** adaptive and 3D roughing
-- **Rule:** Use stay-down linking within cleared areas to save retracts; set a maximum stay-down distance so long links still retract; use a lifted link (small lift height) rather than a full retract where the path crosses cleared material.
+- **Source:** fusion-docs:https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUIDA73542E9-ED9C-4BD9-A87D-3A0ECA8BEB41.htm (2D Adaptive reference; catalogue LNK-01 to LNK-04)
+- **Applies when:** adaptive and 3D roughing; 2D ops with Keep Tool Down
+- **Rule:** Use stay-down linking within cleared areas (Stay-Down Level, higher for slow-retracting machines at some calculation cost); set Maximum Stay-Down Distance so long links still retract; use a small Lift Height rather than a full retract across cleared material. Retraction policy: Minimum or Full; use Shortest path only if the control moves G0 in a straight line. Where a dog-leg rapid could clip stock, use High Feedrate Mode to turn those rapids into G1. Safe Distance is measured after stock to leave, so raise it when stock is negative.
 - **Check:** Simulation shows no link move dragging through uncut stock.
 
 ### CAM-LINK-021: Rapids are checked against in-process stock

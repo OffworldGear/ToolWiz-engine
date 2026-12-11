@@ -34,9 +34,9 @@ The shop's machine is a Brother Speedio S500X2 (BT30, non-dual-contact on the 16
 
 ### CAM-MACH-010: Simulate with the machine when a model exists
 - **Status:** provisional
-- **Source:** practice; to confirm in sources/FUSION_DOCS.md (Simulate with Machine)
+- **Source:** fusion-docs:https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUID76F8D8EF-2725-4203-944B-B9345936DDDB.htm (catalogue SIM-04 to SIM-07)
 - **Applies when:** the setup has a machine definition with kinematics
-- **Rule:** Run "Simulate with Machine" with collision checks between tool, holder, machine parts, fixture and stock. If the machine has no kinematic model, use stock simulation with the fixture modelled, and say so.
+- **Rule:** Run "Simulate with Machine": it uses the machine's kinematics and post and checks machine against stock and fixture, internal collisions, axis over-travel and rapids into stock. Clear "Skip Collision Detection for Visual Stock Simulation", or collisions are not checked during the animation. Read the issues (timeline red / orange, Process Issues). If the machine has no kinematic model, use stock simulation with the fixture modelled and "Stock Simulation Improvements" on, and say so.
 - **Check:** The simulation report is in the hand-off with collisions = 0.
 
 ### CAM-MACH-020: Post with the shop's post and read the code

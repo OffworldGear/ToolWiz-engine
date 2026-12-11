@@ -60,6 +60,13 @@ the ToolWiz add-in, and after every Fusion update.
 - **Rule:** Fusion tool JSON uses short keys: DC cutting diameter, NOF flutes, LCF flute length, SFDM shank diameter, LB length below holder, RE corner radius, plus shoulder-length / shoulder-diameter for necks. Units follow the tool's `unit` field, not the document.
 - **Check:** Units read from each tool.
 
+### CAM-API-009: Create ops from the strategy list, set expressions, wait for generation
+- **Status:** provisional
+- **Source:** fusion-docs:https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/CAMIntroduction_UM.htm (catalogue API-01 to API-10)
+- **Applies when:** creating or editing operations through MCP scripts
+- **Rule:** Create ops with `setup.operations.createInput('<strategy>')` after checking `compatibleStrategies` / `isGenerationAllowed`. Set parameters by name through `.expression` with units ("0.25 in"), not `.value` (internal lengths are cm). Generation is asynchronous: wait on the `GenerateToolpathFuture` before reading results or simulating.
+- **Check:** Read-back of each written parameter shows the intended value in the document's units.
+
 ## After a Fusion update
 
 1. Note the Fusion version (Help > About) in `LESSONS_LEARNED.md`.

@@ -81,5 +81,16 @@ geometry it is given; ToolWiz computes deflection and feeds from the same geomet
 
 ## Capability by tool type
 
-What each Fusion tool type can do, and in which operations, belongs here once the docs sweep confirms it
-(`sources/FUSION_DOCS.md`). Until then, the substitution rules in `50_` describe the known workarounds.
+### CAM-TOOL-030: Check the tool type is accepted before building the op
+- **Status:** provisional
+- **Source:** fusion-docs:docs/fusion-reference/07-tools-holders-library.md TL-02 (PR 2; Autodesk help pages for each strategy)
+- **Applies when:** choosing a tool for an operation
+- **Rule:** Autodesk publishes no full compatibility matrix. Known limits: 2D Chamfer needs a tapered tool; 2D Contour shows chamfer fields only with a chamfer tool; Engrave needs a V / chamfer tool; Trace accepts form tools; Circular rejects form tools; Slot needs a tool no wider than the slot; Steep and Shallow undercuts take lollipop, disc, barrel or dovetail on 3-axis; Blend undercuts take lollipop, dovetail or slot mill; Deburr takes ball, lollipop, flat, chamfer, tapered or spot drill; form mills work in most 2D and 3D ops but not most multi-axis. Through MCP, check `compatibleStrategies` / `isGenerationAllowed` before creating the op. Record any combination tested on the shop's Fusion in `LESSONS_LEARNED.md`.
+- **Check:** The op generates without "invalid tool" errors.
+
+### CAM-TOOL-031: Chamfer and spot tools need a tip above zero for 3D ops
+- **Status:** provisional
+- **Source:** fusion-docs:https://forums.autodesk.com/t5/fusion-manufacture/3d-adaptive-clearing-with-chamfer-mill/td-p/7631637 (Autodesk staff; catalogue WRK-04)
+- **Applies when:** a chamfer mill or spot drill in 3D Adaptive, Parallel or other 3D strategies
+- **Rule:** A tip diameter of 0 gives "Invalid tool type for milling". Set a small real tip (for example 0.025 mm) that is no larger than the real tool's tip. Avoid near-zero tips on tapered mills: calculation becomes very slow.
+- **Check:** The declared tip is <= the real tip; the op generates.

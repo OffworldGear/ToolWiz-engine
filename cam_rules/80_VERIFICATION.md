@@ -41,9 +41,9 @@ Claude asks the owner to run it and says so.
 
 ### CAM-VER-011: Holder and shaft clearance
 - **Status:** vetted
-- **Source:** repo:cam_rules/40_TOOLING_CAPABILITY.md (CAM-TOOL-004, CAM-TOOL-005)
+- **Source:** repo:cam_rules/40_TOOLING_CAPABILITY.md (CAM-TOOL-004, CAM-TOOL-005); fusion-docs:https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUIDD505C759-C325-4C99-BBDD-35FE39B3761F.htm (shaft and holder modes; catalogue SIM-01, SIM-02)
 - **Applies when:** every op deeper than about 2 x the tool diameter, or near the fixture
-- **Rule:** Holder and shaft are included in the collision check; for deep ops use the op's shaft and holder clearance option where it exists.
+- **Rule:** Holder and shaft are included in the collision check. On deep ops set the op's shaft and holder mode: Fail on collision to find problems, Pull away or Trimmed only when the result is reviewed, Detect tool length to size stickout. For drilling with a short then a long tool, use Trimmed plus the remaining-holes option. Since Fusion v.2707.1.23, machine spindle and table are also checked during calculation when the machine is set.
 - **Check:** Simulation reports no holder or shaft contact.
 
 ### CAM-VER-012: Machine simulation

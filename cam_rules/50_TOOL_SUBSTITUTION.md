@@ -86,9 +86,9 @@ at the end with the next ID.
 
 ### CAM-SUB-101: Thread mill declared as slot mill (keyseat) for an undercut or groove
 - **Status:** proposed
-- **Source:** owner:2026-12-11 (example given by the owner)
+- **Source:** owner:2026-12-11 (example given by the owner); fusion-docs:https://forums.autodesk.com/t5/fusion-manufacture/saw-blade-problem/td-p/12515148 (Autodesk staff: disc cutters defined as Slot Mill; catalogue WRK-01, WRK-02)
 - **Applies when:** an internal or external undercut / relief groove that a thread mill can reach and no slot mill on hand fits
-- **Rule:** Declare a Slot Mill with: cutting diameter = the thread mill's tooth tip diameter; cutting width (flute length) = the tooth width at the depth that matters (a single-form tooth is V-shaped: the groove floor is not flat); neck diameter and length = the thread mill's real neck (never declared smaller, CAM-SUB-003); Z reference at the tooth's tip line. Program with 2D Contour or Slot at the groove height, with a radial lead-in (no plunge into the wall) and the radial depth per pass from the thread mill maker.
+- **Rule:** Declare a Slot Mill with: cutting diameter = the thread mill's tooth tip diameter; cutting width (flute length) = the tooth width at the depth that matters (a single-form tooth is V-shaped: the groove floor is not flat); neck diameter and length = the thread mill's real neck (never declared smaller, CAM-SUB-003); Z reference at the tooth's tip line. Build the Slot Mill as Autodesk staff describe for disc cutters: head diameter and thickness on the Cutter tab, the neck and the larger shank as stepped sections on the Shaft tab, and shoulder length = flute length (this avoids the "Cylinder must have smaller radius than top of cone" error). Program with 2D Contour (groove edge), 3D Contour (undercut faces), Blend, or Steep and Shallow with Machine Undercuts, at the groove height, with a radial lead-in (no plunge into the wall) and the radial depth per pass from the thread mill maker.
 - **Why:** A thread mill's profile cutter can cut a groove; the Thread operation cannot make one.
 - **Check:** CAM-SUB-002 section shows the groove shape the V-tooth makes; Form Mill verify (CAM-SUB-004); real tool's neck clears the bore entry; radial passes small enough for thread-mill teeth.
 
@@ -119,6 +119,21 @@ at the end with the next ID.
 - **Applies when:** a back-side undercut reached with a ball end mill whose neck is smaller than the ball
 - **Rule:** Only when the neck really is smaller than the ball diameter. Declare a Lollipop with the ball diameter and the real neck; otherwise the substitution is invalid.
 - **Check:** Neck diameter < ball diameter on the real tool; Form Mill verify.
+
+### CAM-SUB-106: Back chamfer with 2D Contour and stock-to-leave expressions
+- **Status:** provisional
+- **Source:** fusion-docs:https://forums.autodesk.com/t5/fusion-manufacture-forum/back-chamfer-how-to/m-p/11797536 (Autodesk staff; catalogue WRK-03)
+- **Applies when:** chamfering the underside of an edge with a back-chamfer (undercut chamfer) tool
+- **Rule:** Use 2D Contour with the back-chamfer tool and drive the cut position with radial and axial Stock to Leave expressions built from tool diameter, tip diameter, taper angle, chamfer width and tip offset; save the op as a template once proven. 2D Contour has no lead-to-centre, so use a horizontal lead with a 135 deg sweep; Circular has lead-to-centre but rejects form tools.
+- **Why:** No native back-chamfer operation exists; this is the documented staff workaround.
+- **Check:** Simulate with collisions on; the tool body clears the hole on entry and exit; chamfer width measured on the simulated stock.
+
+### CAM-SUB-107: Tools always point along Z; side-cutting needs Tool Orientation
+- **Status:** provisional
+- **Source:** fusion-docs:https://forums.autodesk.com/t5/fusion-manufacture/saw-blade-problem/td-p/12515148 (Autodesk staff; catalogue TL-08, WRK-05)
+- **Applies when:** a cutter whose real axis is not the spindle axis (angle heads), or a blade defined in its own plane
+- **Rule:** Library tools cannot be defined with the shaft in the blade plane. Define the cutter on the Z axis (usually as a Slot Mill) and present it with the op's Tool Orientation; angle heads need post changes and the owner's sign-off.
+- **Check:** Posted code and machine simulation reviewed by the owner before any angle-head use.
 
 ## Slots for imported techniques
 

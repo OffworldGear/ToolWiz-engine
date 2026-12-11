@@ -58,9 +58,9 @@ and what this operation must leave for the next one.
 
 ### CAM-STOCK-020: Rest machining uses the right source
 - **Status:** provisional
-- **Source:** practice; to confirm in sources/FUSION_DOCS.md
+- **Source:** fusion-docs:https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUID09E44604-DAD8-47D6-ADC6-C100869DE724.htm (3D Adaptive reference; catalogue STK-04, SET-04)
 - **Applies when:** a rest machining or rest roughing op
-- **Rule:** Use "From previous operation(s)" when the earlier ops in this setup define the remaining material; use "From setup stock" only when it is truly the blank. Check the rest stock preview before generating.
+- **Rule:** 3D ops: use "From previous operation(s)" when earlier ops define the remaining material, "From setup stock" only when it is truly the blank (also rest file, bodies, or a reference tool on Scallop); set Ignore Stock Less Than / Detection Limit above the tolerance. 2D ops know only the previous tool's diameter and corner radius (2D Adaptive also its taper and shoulder length), not real stock: check corners in simulation. Between setups use Stock "From preceding setup" with "Continue rest machining". Check the rest stock preview before generating.
 - **Check:** The rest source is named in the plan.
 
 ### CAM-STOCK-021: Thin walls are cut while supported
