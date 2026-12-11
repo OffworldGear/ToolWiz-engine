@@ -108,6 +108,24 @@ Trust tiers used in the catalogue:
 | SRC-94 | STAFF | Milling an O-ring groove (curved) | https://forums.autodesk.com/t5/fusion-manufacture/milling-an-o-ring-groove/m-p/12265644 |
 | SRC-95 | COMM | Keyhole cutters in Fusion CAM (Carbide3D) | https://community.carbide3d.com/t/a-few-more-thoughts-on-keyhole-cutters-in-fusion-360-cam/40394 |
 
+## Extensions, plans and licensing
+
+| ID | Tier | Page | URL |
+|---|---|---|---|
+| SRC-100 | DOC | Fusion Manufacturing Extension (help) | https://help.autodesk.com/cloudhelp/ENU/Fusion-Extensions/files/EXT-MANUFACTURING.htm |
+| SRC-101 | DOC | Design Extension (help) | https://help.autodesk.com/cloudhelp/ENU/Fusion-Extensions/files/EXT-PRODUCT-DESIGN.htm |
+| SRC-102 | DOC | Manufacture configurations | https://help.autodesk.com/cloudhelp/ENU/Fusion-Configurations/files/CFG-MANUFACTURE.htm |
+| SRC-103 | DOC | API OperationStrategy object | https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/cam_OperationStrategy.htm |
+| SRC-104 | BLOG | All about the Fusion Manufacturing Extension (base vs extension table) | https://www.autodesk.com/products/fusion-360/blog/autodesk-fusion-manufacturing-extension/ |
+| SRC-105 | BLOG | Introducing the new Fusion plans (19 Nov 2026) | https://www.autodesk.com/products/fusion-360/blog/introducing-new-autodesk-fusion-plans-what-you-need-to-know/ |
+| SRC-106 | BLOG | New Fusion subscription plans (prices, mapping) | https://www.autodesk.com/campaigns/fusion-plans |
+| SRC-107 | DOC | Fusion plan changes FAQ (support article) | https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/New-Autodesk-Fusion-plans-FAQ.html |
+| SRC-108 | COMM | Reseller summary of plan mapping (CADMasters) | https://cadmasters.com/blog/autodesk-fusions-new-subscription-plans-what-changes-on-january-28-2027 |
+| SRC-109 | DOC | KB: Updates to the Manufacture workspace and the Machining Extension | https://knowledge.autodesk.com/support/fusion-360/troubleshooting/caas/sfdcarticles/sfdcarticles/Updates-to-the-Fusion-360-Manufacture-Workspace-and-the-Machining-Extension.html |
+| SRC-110 | STAFF | Extension user vs non-extension user (file sharing) | https://forums.autodesk.com/t5/fusion-manufacture/machining-extension-user-vs-non-machining-extension-user/m-p/10829216 |
+| SRC-111 | STAFF | "License does not allow generating operations using Tool Orientation" | https://forums.autodesk.com/t5/fusion-manufacture-forum/license-does-not-allow-generating-operations-using-quot-tool/td-p/9795150 |
+| SRC-112 | STAFF | Extension session locks 3-axis ops (Feb 2026, known bug) | https://forums.autodesk.com/t5/fusion-manufacture-forum/paid-license-to-paid-license-fabrication-extension-session/td-p/14022596 |
+
 ## Not yet harvested (gaps)
 
 - **AskFusion / YouTube videos.** Video transcripts could not be fetched from this environment. Video-only tips should be added as `SRC-1xx` entries with timestamps when someone can watch or transcribe them.

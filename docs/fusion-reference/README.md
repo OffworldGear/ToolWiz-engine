@@ -25,6 +25,7 @@ Baseline: Fusion build **v.2707.1.23 (30 Nov 2026)**, sources retrieved Dec 2026
 | [11-cad-for-cam.md](11-cad-for-cam.md) | `CAD-` | Manufacturing model, fixtures, patches, corner radii, DFM |
 | [12-workarounds-tool-substitution.md](12-workarounds-tool-substitution.md) | `WRK-` | Declaring a tool as another type, undercuts, back chamfers, keyholes, saws |
 | [13-version-history.md](13-version-history.md) | `VER-` | 2026 CAM/API/MCP changes by build |
+| [14-extensions-entitlements.md](14-extensions-entitlements.md) | `EXT-` | Which features need the Manufacturing/Design extensions, Jan 2027 plans, API detection, files on seats without the extension |
 | [sources.md](sources.md) | `SRC-` | Every source URL with a trust tier |
 | [FUSION_DOCS_handoff.md](FUSION_DOCS_handoff.md) | `DOC-` | Priority entries in the rules book's `cam_rules/sources/FUSION_DOCS.md` format |
 
