@@ -13,7 +13,7 @@ Status of this file: **slot open.** Nothing has been imported yet.
 - A rule that conflicts with a `vetted` rule here is not imported; the conflict is listed below for the owner.
 - No secrets, API keys or machine-specific paths are copied.
 - Hard-metal numbers (titanium, stainless, nickel) are not imported as numbers: speeds and feeds come from ToolWiz or
-  the maker (CAM-FEED-001). The reasoning behind them may be imported as a rule.
+  the maker (CAM-FEED-010). The reasoning behind them may be imported as a rule.
 
 ## Entry format
 

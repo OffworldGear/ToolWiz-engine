@@ -21,7 +21,7 @@ When Claude starts any Fusion CAM or CAD task, read in this order and stop at wh
 | [40_TOOLING_CAPABILITY.md](40_TOOLING_CAPABILITY.md) | Tool geometry fidelity, holders, stickout, necks, reach, tool library rules |
 | [50_TOOL_SUBSTITUTION.md](50_TOOL_SUBSTITUTION.md) | Declaring a tool as another type to get a toolpath Fusion will not otherwise make, and the checks each one needs |
 | [60_LINKING_AND_ENTRY.md](60_LINKING_AND_ENTRY.md) | Heights, ramps, lead-ins, linking and retracts |
-| [70_FEEDS_AND_SPEEDS.md](70_FEEDS_AND_SPEEDS.md) | Where numbers come from (ToolWiz), presets, the rules already agreed with the owner |
+| [70_FEEDS_AND_SPEEDS.md](70_FEEDS_AND_SPEEDS.md) | Where numbers come from (maker first, ToolWiz as the check), discrepancies, presets, the rules already agreed with the owner |
 | [80_VERIFICATION.md](80_VERIFICATION.md) | What must pass before a setup is handed to the owner |
 | [90_FUSION_API_GOTCHAS.md](90_FUSION_API_GOTCHAS.md) | API and version traps that broke things before (parameters, heights, embedded tools, Fusion updates) |
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Dated log of what happened on real parts; the feed for new and changed rules |
@@ -93,7 +93,7 @@ Write sources so they can be followed:
 
 ## What this is not
 
-- It is not a source of numbers. Speeds, feeds, chip loads, depths and stepovers come from ToolWiz calls or the tool
-  maker's data (see `70_FEEDS_AND_SPEEDS.md`), never from memory.
+- It is not a source of numbers. Speeds, feeds, chip loads, depths and stepovers come from the tool maker's published data or ToolWiz
+  calls (see `70_FEEDS_AND_SPEEDS.md`), never from memory.
 - It does not replace the owner's judgment at the machine. Claude hands off a setup with its verification report; the
   owner decides what runs.

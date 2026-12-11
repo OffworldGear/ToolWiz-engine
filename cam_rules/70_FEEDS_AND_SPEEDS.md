@@ -1,16 +1,46 @@
 # 70 Feeds and speeds
 
-Claude does not choose cutting numbers. It gets them from ToolWiz (the shop's calibrated engine), from the tool maker's
-chart, or from the owner, and it checks that they fit the declared strategy and the operation's real engagement.
+Claude does not choose cutting numbers. It gets them from the tool maker's published data when the part number is known,
+checked against ToolWiz (the shop's calibrated engine); from ToolWiz alone when there is no maker data; or from the owner, and it checks that they fit the declared strategy and the operation's real engagement.
 
 ## Where numbers come from
 
-### CAM-FEED-001: ToolWiz first, then the maker, then ask
+### CAM-FEED-001: Retired, replaced by CAM-FEED-010
+- **Status:** retired
+- **Source:** owner:2026-12-11 (manufacturer first, see CAM-FEED-010)
+- **Rule:** Was "ToolWiz first, then the maker, then ask". Replaced by CAM-FEED-010, which makes the maker's published data the default and ToolWiz the check.
+
+### CAM-FEED-010: The manufacturer's published data is the default
 - **Status:** vetted
-- **Source:** repo:docs/SETUP_ADVISOR.md; repo:docs/HANDOFF.md (brand first, then Harvey + Helical default, then consensus)
-- **Applies when:** any speed, feed, depth or stepover
-- **Rule:** Use ToolWiz (`toolwiz_calculate_cut`, the Speeds & Feeds add-in, or a ToolWiz preset). Where ToolWiz falls back to the older v1 engine, or does not cover the tool (form tools, thread mills, substitutions), use the tool maker's chart. If neither exists, ask the owner.
-- **Check:** Each op's numbers cite their source in the hand-off.
+- **Source:** owner:2026-12-11 ("always default to the manufacturers for a particular tool if the part number is specified and you can find the manufacturers speeds and feeds data in their published data")
+- **Applies when:** any speed, feed, chip load, depth or stepover for a tool
+- **Rule:** When the tool's part number is known and the maker publishes speeds and feeds for it (catalog, website, calculator, PDF chart), start from that data for the material and strategy. Also run ToolWiz for the same tool, material, engagement, stickout and holder, and compare (CAM-FEED-011). Claude may suggest the more conservative or the more aggressive part of the maker's range **only** when ToolWiz falls outside the middle of that range, and says which way and why. With no part number or no published data, use ToolWiz. With neither, ask the owner.
+- **Why:** The maker knows its own geometry, grade and coating; ToolWiz knows the shop's machine, holder and setup. The maker's range is the base and ToolWiz says where in it this setup belongs.
+- **Check:** The hand-off names the maker's document (URL or catalog page, retrieval date) for each tool, the maker's low / mid / high values, ToolWiz's value and the chosen value.
+
+### CAM-FEED-011: Where ToolWiz sits in the maker's range
+- **Status:** vetted
+- **Source:** owner:2026-12-11; repo:docs/HANDOFF.md (0 / 50 / 100 % aggressiveness = bottom / middle / top of the vendor range)
+- **Applies when:** every tool with maker data (CAM-FEED-010)
+- **Rule:** Put the maker's range for surface speed and chip load (adjusted for the op's radial engagement and the maker's own chip-thinning rule) on a 0 to 100 % scale and place ToolWiz's value on it. Bands:
+  - **Middle (about 33 to 67 %):** use the maker's middle value; no suggestion.
+  - **Lower or upper third:** use the maker's middle value and suggest moving toward the conservative or aggressive end, quoting ToolWiz's limiting constraint (deflection, power, torque, rpm limit, chip thinning, runout).
+  - **Outside the range** (below 0 % or above 100 %): a significant discrepancy. Do not write either number until CAM-FEED-012 has run.
+- **Check:** The hand-off shows the position in percent for speed and chip load.
+
+### CAM-FEED-012: Diagnose a significant discrepancy and propose a fix
+- **Status:** vetted
+- **Source:** owner:2026-12-11 ("we need a mechanism to understand why Tool Wiz is different and propose a solution")
+- **Applies when:** CAM-FEED-011 finds ToolWiz outside the maker's range
+- **Rule:** Work through these in order and stop at the first that explains the gap:
+  1. **Inputs differ:** tool geometry (diameter, flutes, flute length, neck, corner radius), stickout, holder and runout, coating and grade (CAM-FEED-005), material and temper mapping, the op's real engagement (CAM-FEED-002).
+  2. **Conditions differ:** the maker's chart assumes something this setup does not (stickout ratio, rigid machine, coolant, a stated depth / width); read the chart's footnotes.
+  3. **Machine limits:** the maker's surface speed needs more than the spindle's max rpm, or the cut needs more power or torque than the 16k spindle has at that rpm (CAM-MACH-002). Here the maker's chip load at the reachable rpm is the answer, not a change to ToolWiz.
+  4. **Chart lookup in ToolWiz:** ToolWiz used another maker's chart, the cross-vendor consensus or physics alone (no chart for this brand or size); check the `model_note` and the chart source in its result.
+  5. **Engine behaviour:** none of the above; ToolWiz's physics or a constraint disagrees with the maker.
+  Report to the owner: the gap (both numbers and percent), the cause found, and the proposed fix: correct the inputs (1), use the maker's value with a stated adjustment (2, 3), add the maker's chart to ToolWiz's vendor charts (`tests/benchmarks/v2/`) with its source (4), or log an engine issue (5). Log every case in `LESSONS_LEARNED.md`; a cause that repeats becomes a rule or a ToolWiz fix.
+- **Why:** A discrepancy is either an input error, which hurts the cut, or a gap in ToolWiz, which hurts every later cut; both are worth finding.
+- **Check:** Each significant discrepancy has a lessons entry naming its cause and fix.
 
 ### CAM-FEED-002: The feed fits the op's own engagement
 - **Status:** vetted
@@ -64,6 +94,7 @@ chart, or from the owner, and it checks that they fit the declared strategy and 
 ## What not to trust
 
 - A ToolWiz number for a substituted tool (CAM-SUB-006).
+- A maker's number from memory: always cite the document (CAM-FEED-010).
 - A ToolWiz result from the v1 engine on a tool type v2 does not model (ball, bull nose, chamfer, thread mill, drills,
   taps): treat it as a starting point and cross-check the maker's chart.
 - Vendor chart numbers above 1/8 in on the Speedio's 16k spindle without a ToolWiz power check (CAM-MACH-003).

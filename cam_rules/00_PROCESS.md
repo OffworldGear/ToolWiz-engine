@@ -15,7 +15,7 @@ same through MCP.
 | 2. Inventory | Read the machine definition, the tools in the document and the master library, the holders and stickouts. | Every tool Claude plans to use exists, matches the real tool (CAM-TOOL-001) and fits the machine. |
 | 3. Plan | Write the setup plan (below) before creating anything. | The plan names, per feature: strategy, tool, holder, stickout, stock left, verification. Substitutions (`50_`) are flagged. |
 | 4. Build | Create or change setups and operations through MCP, in the plan's order. | Each operation generates with no errors or warnings left unexplained. |
-| 5. Numbers | Get speeds and feeds from ToolWiz (`toolwiz_calculate_cut`, the Speeds & Feeds add-in, or presets). | No operation keeps a number Claude made up. |
+| 5. Numbers | Start from the maker's published data for the tool's part number, check it with ToolWiz (`toolwiz_calculate_cut`, the Speeds & Feeds add-in, or presets), resolve gaps (CAM-FEED-010 to 012). | No operation keeps a number Claude made up. |
 | 6. Verify | Run `80_VERIFICATION.md`. | All STOP checks pass; every CAUTION is explained in the hand-off. |
 | 7. Hand off | Report to the owner: what was built, what was verified and how, what was not, open questions. | The report names every provisional / proposed rule and every substitution used. |
 | 8. Learn | After the owner runs the part, record what happened in `LESSONS_LEARNED.md`. | — |

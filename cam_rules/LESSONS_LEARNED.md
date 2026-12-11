@@ -55,3 +55,9 @@ Format:
 - **What happened:** Feeds of 10.77 and 39.37 in/min at 1765 rpm; rpm x pitch is 24.32 in/min.
 - **Rule change:** CAM-FEED-006 (vetted).
 - **Evidence:** docs/FIELD_TEST_LOG.md, the owner's independent review.
+
+### LESSONS-007 (2026-12-11): Manufacturer data is the default
+- **Where:** owner's instruction in the project thread
+- **What happened:** The owner set the order: the maker's published data first when the part number is known, ToolWiz to say where in the maker's range the setup belongs, and a diagnosis whenever the two disagree significantly.
+- **Rule change:** CAM-FEED-001 retired; CAM-FEED-010, 011, 012 added (vetted).
+- **Evidence:** owner:2026-12-11.
