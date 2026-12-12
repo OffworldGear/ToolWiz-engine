@@ -23,7 +23,7 @@ KEYS = {"Status": "status", "Source": "sources", "Applies when": "applies_when",
 AREAS = {
     "PROC": "process", "EXT": "extensions and entitlements", "SETUP": "setup strategy",
     "CAD": "modeling for manufacture", "STOCK": "stock", "MACH": "machine", "TOOL": "tooling",
-    "SUB": "tool substitution", "LINK": "linking and entry", "FEED": "feeds and speeds",
+    "MAT": "material strategy", "SUB": "tool substitution", "HOLE": "holes and threads", "LINK": "linking and entry", "FEED": "feeds and speeds",
     "LIFE": "tool life and production pace", "VER": "verification", "API": "Fusion API",
 }
 STATUSES = {

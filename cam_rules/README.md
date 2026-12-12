@@ -23,8 +23,10 @@ When the agent starts any Fusion CAM or CAD task, read in this order and stop at
 | [20_STOCK_AWARENESS.md](20_STOCK_AWARENESS.md) | Stock definition, stock to leave, in-process stock, rest material |
 | [30_MACHINE_AWARENESS.md](30_MACHINE_AWARENESS.md) | Machine limits, machine definition, simulation with the machine, post |
 | [40_TOOLING_CAPABILITY.md](40_TOOLING_CAPABILITY.md) | Tool geometry fidelity, holders, stickout, necks, reach, tool library rules |
+| [45_MATERIAL_STRATEGY.md](45_MATERIAL_STRATEGY.md) | Tool choice, strategy, cut direction, coolant and chatter by material |
 | [50_TOOL_SUBSTITUTION.md](50_TOOL_SUBSTITUTION.md) | Declaring a tool as another type to get a toolpath Fusion will not otherwise make, and the checks each one needs |
 | [60_LINKING_AND_ENTRY.md](60_LINKING_AND_ENTRY.md) | Heights, ramps, lead-ins, linking and retracts |
+| [65_HOLES_AND_THREADS.md](65_HOLES_AND_THREADS.md) | Drilling, reaming, boring, tapping and thread milling |
 | [70_FEEDS_AND_SPEEDS.md](70_FEEDS_AND_SPEEDS.md) | Where numbers come from (maker first, ToolWiz as the check), discrepancies, presets, the rules already agreed with the owner |
 | [75_TOOL_LIFE.md](75_TOOL_LIFE.md) | Production pace with predictable tool life: planned life, wear checks with the Blum laser, which lever to back off, logging |
 | [80_VERIFICATION.md](80_VERIFICATION.md) | What must pass before a setup is handed to the owner |
@@ -62,7 +64,8 @@ Each rule is a level-3 heading with its ID and title, followed by fields. `tests
 
 `CAM-<AREA>-<NNN>`. Areas: `PROC` process, `SETUP` setup strategy, `STOCK` stock, `MACH` machine, `TOOL` tooling,
 `SUB` substitution, `EXT` extensions and entitlements, `LINK` linking and entry, `FEED` feeds and speeds, `VER` verification, `API` Fusion API,
-`CAD` modeling for manufacture, `LIFE` tool life and production pace. An ID is never reused. A rule that is replaced is marked `retired` with a line saying
+`CAD` modeling for manufacture, `LIFE` tool life and production pace, `MAT` material strategy,
+`HOLE` holes and threads. An ID is never reused. A rule that is replaced is marked `retired` with a line saying
 which rule replaced it; it is not deleted.
 
 ### Status

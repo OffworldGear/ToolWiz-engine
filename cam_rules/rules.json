@@ -19,7 +19,9 @@
     "STOCK": "stock",
     "MACH": "machine",
     "TOOL": "tooling",
+    "MAT": "material strategy",
     "SUB": "tool substitution",
+    "HOLE": "holes and threads",
     "LINK": "linking and entry",
     "FEED": "feeds and speeds",
     "LIFE": "tool life and production pace",
@@ -502,6 +504,109 @@
       "applies_when": "a round hole larger than the drills on hand",
       "rule": "Prefer drilling a pilot and finishing with Bore or Circular. Helical bore roughing from solid is allowed at a 1 to 3 deg helix with the feed corrected for the bore: programmed feed = edge feed x (bore D - tool D) / bore D.",
       "check": "The op's helix angle and feed are stated in the hand-off with this formula.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-030",
+      "area": "SETUP",
+      "title": "The feature's tolerance sets the number of passes",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/00_PROCESS.md (step 1 collects each feature's tolerance and finish)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/06-common-passes-linking.md PAS-08"
+        }
+      ],
+      "applies_when": "planning any feature with a tolerance or finish requirement",
+      "rule": "Classify each feature in the plan and give it the matching pass plan. **Open** (no tolerance given, clearance features): rough to size where the rougher's predicted error allows, else one finishing pass. **Standard** (the drawing's general tolerance): rough, then one finishing pass at the stock CAM-STOCK-010 and CAM-STOCK-012 give. **Tight** (anything the owner or drawing calls out tighter than general, fits, bearing bores, sealing faces): rough, semi-finish to an even stock, finish with wear compensation (CAM-TOOL-009), and a repeat finishing pass only where the material allows it (not a rubbing pass in stainless or titanium, CAM-MAT-012). The owner sets where \"tight\" starts; ask once and record it here.",
+      "why": "Extra passes on open features waste cycle time; a single pass on a tight feature leaves the rougher's uneven stock and deflection in the result.",
+      "check": "The plan's feature table has class, tolerance and pass plan for every feature.",
+      "references": [
+        "CAM-MAT-012",
+        "CAM-STOCK-010",
+        "CAM-STOCK-012",
+        "CAM-TOOL-009"
+      ]
+    },
+    {
+      "id": "CAM-SETUP-031",
+      "area": "SETUP",
+      "title": "Predicted deflection on the finishing pass fits inside the tolerance",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "mcp_server.py (`toolwiz_predict_stock_compensation`, `toolwiz_calculate_cut` deflection output)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "finishing walls and bores with a tolerance",
+      "rule": "Get ToolWiz's predicted wall error for the finishing pass at its real engagement (CAM-FEED-002). It must use no more than the share of the tolerance band the plan allots to deflection (stated in the plan, with the share allotted to wear, CAM-LIFE-003). If it does not fit: shorten stickout, use a larger or stiffer tool, reduce the finishing stock with a semi-finish pass, or reduce axial depth per pass, in that order, before lowering the feed (CAM-FEED-003).",
+      "check": "The plan shows predicted wall error against the allotted share for each toleranced wall.",
+      "why": "",
+      "references": [
+        "CAM-FEED-002",
+        "CAM-FEED-003",
+        "CAM-LIFE-003"
+      ]
+    },
+    {
+      "id": "CAM-SETUP-032",
+      "area": "SETUP",
+      "title": "Toolpath tolerance and smoothing match the operation",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/06-common-passes-linking.md PAS-01, PAS-02"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (M298 smoothing level chosen by the post from stock to leave)"
+        }
+      ],
+      "applies_when": "every op, most of all 3D finishing",
+      "rule": "Roughing uses a loose toolpath tolerance with smoothing on; finishing uses a tolerance several times tighter than the feature tolerance, never tighter than needed (very tight tolerance at high feed makes short moves that starve the control and lengthens calculation and code). Take the values from the owner's templates or presets, not from memory. Keep stock to leave set so the post picks the matching M298 level, and check the M298 line in the posted code for finishing ops (CAM-VER-030).",
+      "why": "Tolerance and smoothing decide both surface accuracy and whether the machine can hold its programmed feed.",
+      "check": "The plan lists toolpath tolerance and smoothing per finishing op with their source.",
+      "references": [
+        "CAM-VER-030"
+      ]
+    },
+    {
+      "id": "CAM-SETUP-033",
+      "area": "SETUP",
+      "title": "Probe critical features in process",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/09-probing-inspection.md (Probe WCS, Probe Geometry)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/05_EXTENSIONS_AND_ENTITLEMENTS.md (gated features need a fallback)"
+        }
+      ],
+      "applies_when": "production runs with tight features, and second setups located from first-setup features",
+      "rule": "Where the seat and post support it, probe the WCS on each part or fixture load and measure tight features after semi-finishing so the finishing pass can be adjusted, at an interval the owner agrees (every part, or every Nth). Where probing ops are not available, say so and state how the owner checks the feature.",
+      "check": "The plan names each probing step, or the manual check that replaces it.",
       "why": "",
       "references": []
     },
@@ -1326,6 +1431,273 @@
       ]
     },
     {
+      "id": "CAM-MAT-001",
+      "area": "MAT",
+      "title": "Use the maker's tool series for the material",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "docs/TOOL_RECOMMENDER.md"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-12 (tools that make the most sense for the materials being cut)"
+        }
+      ],
+      "applies_when": "choosing a tool for a cutting op",
+      "rule": "Pick, from the master library, a tool whose maker lists this material group as a primary application for that series (geometry, flute count, helix, coating and grade are designed together). A general-purpose tool is the fallback and is flagged in the plan. If the library has no tool for the material, say so and propose one (`toolwiz_tool_advice`, `toolwiz_alternative_tools`) instead of running a tool the maker rates as unsuitable.",
+      "why": "The series, not one attribute, is what the maker's speeds and tool life are published for.",
+      "check": "The plan's tool table has a column \"maker's rating for this material\" with the catalog page.",
+      "references": []
+    },
+    {
+      "id": "CAM-MAT-002",
+      "area": "MAT",
+      "title": "Flute count follows chip room",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "choosing between tools of the same diameter",
+      "rule": "Aluminium and other gummy non-ferrous alloys need large flute valleys: use the low flute counts the maker offers for them, and the lowest count for slotting and deep pockets. Steels, stainless and titanium use higher flute counts for a stiffer core, and the highest counts only where radial engagement is light (adaptive roughing, finishing), never in a full slot. Take the actual counts from the maker's series for the material (CAM-MAT-001) and let `toolwiz_alternative_tools` compare them.",
+      "why": "Packed chips break small tools; too few flutes in a hard alloy wastes feed and stiffness.",
+      "check": "No high-flute-count tool in a full-width slot; the plan gives the reason for each flute count.",
+      "references": [
+        "CAM-MAT-001"
+      ]
+    },
+    {
+      "id": "CAM-MAT-003",
+      "area": "MAT",
+      "title": "Coating matches the material",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "oversight_engine.py (coating fit check)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/40_TOOLING_CAPABILITY.md (CAM-TOOL-008)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "choosing a tool",
+      "rule": "Use the coating the maker specifies for the material. In aluminium, avoid aluminium-bearing coatings (AlTiN, TiAlN class) and prefer the maker's non-ferrous coating or a polished uncoated tool; in steels, stainless and titanium, use the maker's coating for that group. An unknown coating is flagged, never guessed (CAM-TOOL-008).",
+      "why": "The wrong coating causes built-up edge in aluminium and early wear in hard alloys.",
+      "check": "No coating-fit finding from the Setup Advisor.",
+      "references": [
+        "CAM-TOOL-008"
+      ]
+    },
+    {
+      "id": "CAM-MAT-004",
+      "area": "MAT",
+      "title": "Corner radius for roughing tough alloys",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "roughing steels, stainless or titanium where the part allows a floor radius or a finishing pass follows",
+      "rule": "Prefer a corner-radius end mill over a sharp-corner one for roughing. Check that the radius is no larger than the model's floor fillet or that a finishing op removes what it leaves (CAM-STOCK-012).",
+      "why": "A sharp corner is the first part of the tool to chip, and a chipped corner ends the tool's life early and unpredictably.",
+      "check": "Each sharp-corner roughing tool in these materials has a reason in the plan.",
+      "references": [
+        "CAM-STOCK-012"
+      ]
+    },
+    {
+      "id": "CAM-MAT-005",
+      "area": "MAT",
+      "title": "Largest tool that fits, shortest reach that clears",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/TOOL_RECOMMENDER.md (\"A larger tool is almost always faster unless the cut is fully engaged\"; stickout changes removal rate by a factor of 3)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/40_TOOLING_CAPABILITY.md (CAM-TOOL-001, CAM-TOOL-005)"
+        }
+      ],
+      "applies_when": "choosing roughing tools",
+      "rule": "Rough with the largest diameter the feature allows (slot width, inside corner radius, CAM-CAD-005) and the shortest flute length and stickout that reach the depth (CAM-TOOL-005). Follow with smaller tools as rest machining only where the large tool cannot reach (CAM-SETUP-011). Confirm the gain with CAM-TOOL-040.",
+      "why": "Stiffness rises steeply with diameter and falls steeply with stickout; both decide how fast and how accurately the tool can cut.",
+      "check": "For each roughing op, the plan states the largest tool the feature allows and why the chosen one is that size.",
+      "references": [
+        "CAM-CAD-005",
+        "CAM-SETUP-011",
+        "CAM-TOOL-005",
+        "CAM-TOOL-040"
+      ]
+    },
+    {
+      "id": "CAM-MAT-010",
+      "area": "MAT",
+      "title": "Aluminium: clear the chips, use the spindle",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-002, CAM-MACH-003)"
+        }
+      ],
+      "applies_when": "aluminium and other free-cutting non-ferrous alloys",
+      "rule": "The limits are usually spindle speed, chip evacuation and chip welding, not tool wear. Plan for the top of the spindle's range where the maker's data allows (CAM-MACH-002), keep chips out of pockets and slots (coolant or air aimed at the cut, CAM-MAT-020; helical entry sized per CAM-LINK-016; fewer flutes in slots, CAM-MAT-002), and never recut chips in a deep pocket.",
+      "why": "Welded or recut chips, not abrasion, are what break small tools in aluminium.",
+      "check": "The plan names how chips leave each pocket and slot deeper than about one tool diameter.",
+      "references": [
+        "CAM-LINK-016",
+        "CAM-MACH-002",
+        "CAM-MAT-002",
+        "CAM-MAT-020"
+      ]
+    },
+    {
+      "id": "CAM-MAT-011",
+      "area": "MAT",
+      "title": "Steels: steady load and heat into the chip",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "carbon, alloy and tool steels",
+      "rule": "Rough with constant-engagement strategies (Adaptive) at the maker's radial engagement for the series, so heat leaves in the chip. Do not mix intermittent coolant with high-speed dry cutting on coated carbide: follow the maker's coolant statement for the series (CAM-MAT-020). On hardened steel, use only tools the maker rates for that hardness.",
+      "why": "Uneven engagement and thermal shock chip carbide edges.",
+      "check": "The plan gives the maker's engagement and coolant statement for each steel roughing tool.",
+      "references": [
+        "CAM-MAT-020"
+      ]
+    },
+    {
+      "id": "CAM-MAT-012",
+      "area": "MAT",
+      "title": "Stainless and titanium: never rub, never dwell",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/20_STOCK_AWARENESS.md (CAM-STOCK-013)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/60_LINKING_AND_ENTRY.md (CAM-LINK-012)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "austenitic and precipitation-hardening stainless, titanium alloys, nickel alloys",
+      "rule": "Keep every flute cutting a real chip: chip load at or above the maker's minimum (CAM-LIFE-006), finishing stock thick enough to cut (CAM-STOCK-013), no spring passes that only rub. No dwell in the cut and no feed drop to near zero in corners: use arc lead-in and lead-out (CAM-LINK-014), corner blending (Minimum Cutting Radius) and constant-engagement roughing with light radial and full axial engagement. Ramp angles follow CAM-LINK-012. Coolant is required unless the maker says otherwise (CAM-MAT-020).",
+      "why": "These alloys harden where a tool rubs or pauses, and the next pass then cuts the hardened skin.",
+      "check": "Simulation shows no plunge or stop on a finished wall; no finishing op is below the maker's minimum chip load.",
+      "references": [
+        "CAM-LIFE-006",
+        "CAM-LINK-012",
+        "CAM-LINK-014",
+        "CAM-MAT-020",
+        "CAM-STOCK-013"
+      ]
+    },
+    {
+      "id": "CAM-MAT-013",
+      "area": "MAT",
+      "title": "Cut direction is climb unless there is a reason",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/06-common-passes-linking.md PAS-07 (\"climb usually gives a better finish in metal but needs a rigid machine\")"
+        }
+      ],
+      "applies_when": "every milling op",
+      "rule": "Use climb milling for carbide tools. Use conventional only for a stated reason (a thin wall that climb would pull in, a hard skin or scale on the first pass, a hand of cut that requires it) and \"Both ways\" only for roughing where the maker allows it. Name the direction in the plan for any op that is not climb.",
+      "why": "Climb cutting starts each chip thick and gives longer tool life and better finish on a machine without backlash.",
+      "check": "The op's direction is Climb, or the plan gives the reason.",
+      "references": []
+    },
+    {
+      "id": "CAM-MAT-020",
+      "area": "MAT",
+      "title": "Coolant is chosen per material and tool, and checked in the code",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/80_VERIFICATION.md (CAM-VER-030 reads coolant in the posted code)"
+        }
+      ],
+      "applies_when": "every cutting op",
+      "rule": "Set each op's coolant from the maker's statement for the tool series in this material (flood, air, mist, through-tool, or dry) and the machine's fitted options, which the owner confirms once in `SHOP_ENTITLEMENTS.md`. Deep holes, slots and pockets need coolant or air that reaches the cut. Never leave Fusion's default coolant unreviewed. If a chatter or wear problem is reported, check coolant before changing feeds.",
+      "why": "Coolant decides chip evacuation in aluminium and tool life in stainless and titanium; the wrong mode on coated carbide in steel cracks edges.",
+      "check": "The plan's tool table has a coolant column with its source; the posted coolant codes match (CAM-VER-030).",
+      "references": [
+        "CAM-VER-030"
+      ]
+    },
+    {
+      "id": "CAM-MAT-030",
+      "area": "MAT",
+      "title": "Chatter is a finding, with a fixed order of fixes",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cutlog.py (chatter is logged per cut)"
+        }
+      ],
+      "applies_when": "the owner reports chatter, or a finish shows it",
+      "rule": "Log it (`LESSONS_LEARNED.md`, and the tool's row in `TOOL_LIFE_LOG.md`). Fix in this order and change one thing at a time: (1) shorten stickout or use a stiffer holder (CAM-TOOL-005, CAM-TOOL-006), (2) reduce radial engagement and keep the chip load, (3) change spindle speed up or down by a step the owner agrees, (4) change to a variable-pitch or different flute-count tool. Do not answer chatter by lowering the feed alone.",
+      "why": "Lower feed with the same speed thins the chip and often makes chatter and wear worse.",
+      "check": "The lessons entry names the fix that worked.",
+      "references": [
+        "CAM-TOOL-005",
+        "CAM-TOOL-006"
+      ]
+    },
+    {
       "id": "CAM-SUB-001",
       "area": "SUB",
       "title": "Substitute only when no native path does the job",
@@ -1849,6 +2221,219 @@
       "check": "Stock simulation with \"rapid collision\" on shows none.",
       "why": "",
       "references": []
+    },
+    {
+      "id": "CAM-HOLE-001",
+      "area": "HOLE",
+      "title": "Every hole has a stated process",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-01, DRL-03"
+        }
+      ],
+      "applies_when": "planning any hole",
+      "rule": "The plan lists, per hole group: diameter, depth, through or blind, tolerance or thread, and the sequence of tools (spot, drill, then ream, bore, tap or thread mill as needed). Group holes with the same process into one op using Fusion's same-diameter and same-depth filters so later holes join automatically (catalogue `DRL-04`).",
+      "why": "Holes are where small tools break most often, and an unstated process hides a missing step (no spot, wrong tap drill).",
+      "check": "Each hole in the model appears in the plan's hole table.",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-002",
+      "area": "HOLE",
+      "title": "Start the hole so the drill does not walk",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "drilling",
+      "rule": "Follow the drill maker's instruction for starting: many solid-carbide and self-centring drills must **not** be spot drilled or need a spot with a larger point angle than the drill; other drills need a spot. Where a spot is used, its angle and diameter come from the maker's guidance and the chamfer wanted on the hole. On angled or curved surfaces, mill a flat first.",
+      "why": "A wrong spot chips a carbide drill's corners; no spot lets a long drill walk.",
+      "check": "The plan gives the maker's starting instruction for each drill.",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-003",
+      "area": "HOLE",
+      "title": "Choose the cycle by depth and chip",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-01 (cycle catalogue and peck parameters)"
+        }
+      ],
+      "applies_when": "choosing a drilling cycle",
+      "rule": "Shallow holes (under about 3 x D, per the catalogue): Drilling. Deeper holes with chips that break: Chip breaking. Deep holes that need chips cleared and coolant let in: Deep drilling with full retract. Depth limits and peck depths for a given drill come from its maker (through-coolant and parabolic drills go deeper without pecking). Use Break through where exit burrs or breakage at exit matter. Small drills (1/8 in and under) in deep holes always use a cycle that clears chips unless the maker says otherwise.",
+      "why": "Packed flutes break drills; needless full retracts waste cycle time.",
+      "check": "The plan gives depth in diameters and the cycle for each drill, with the maker's limit.",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-004",
+      "area": "HOLE",
+      "title": "Drill depth accounts for the point and the next tool",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/60_LINKING_AND_ENTRY.md (CAM-LINK-001)"
+        }
+      ],
+      "applies_when": "setting drill depth",
+      "rule": "State depths as absolute Z (CAM-LINK-001). Through holes: the full diameter clears the far face (\"drill tip through bottom\" with a break-through amount) and the plan checks what is under the part (vise, parallels, fixture). Blind holes for tapping or reaming: full-diameter depth leaves the clearance the tap or reamer maker requires below the thread or reamed depth, and the drill point does not break through a floor or wall.",
+      "why": "A tap that bottoms on the drill cone breaks; a drill through the part into a parallel breaks too.",
+      "check": "Simulation shows no drill contact with the fixture; each tapped blind hole states drilled depth against thread depth.",
+      "references": [
+        "CAM-LINK-001"
+      ]
+    },
+    {
+      "id": "CAM-HOLE-005",
+      "area": "HOLE",
+      "title": "Holder and flute clearance on deep holes",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-02 (drill collision modes)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/80_VERIFICATION.md (CAM-VER-011)"
+        }
+      ],
+      "applies_when": "holes near walls or deeper than the drill's flute length allows",
+      "rule": "Turn on the drill op's Shaft and Holder check and \"Use Flute\" so Fusion checks flute length. For a short-then-long drill pair, use Trimmed with \"Remaining holes from operation\". Flute length must exceed hole depth by the chip-clearance margin the maker gives.",
+      "check": "No holder, shaft or flute collision in the op or in simulation.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-006",
+      "area": "HOLE",
+      "title": "Toleranced holes are finished, not just drilled",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/02-toolpaths-2d.md TP2-13, TP2-14 (Bore, Circular)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/06-common-passes-linking.md PAS-05, PAS-08"
+        }
+      ],
+      "applies_when": "a hole with a size, position or finish tolerance tighter than a drill holds",
+      "rule": "Finish by reaming (stock left for the reamer from its maker), by Bore or Circular milling with wear compensation and a repeat pass, or by a boring cycle. Position-critical holes are spotted or milled, not left to a long drill. State which in the plan with the tolerance.",
+      "check": "Each toleranced hole has a finishing step and a way to adjust size (wear offset or reamer choice).",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-010",
+      "area": "HOLE",
+      "title": "Tapping: right drill, synchronised feed, chips cleared",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/70_FEEDS_AND_SPEEDS.md (CAM-FEED-006)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-01 (tapping cycles)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "tapping",
+      "rule": "Tap drill size comes from the tap maker's chart for the thread and tap type (cut taps and form taps use different drills). Use form taps only in materials the maker lists as formable. Feed equals rpm x pitch (CAM-FEED-006). Blind holes use a tap style that brings chips out (or a form tap) and have clearance below the thread (CAM-HOLE-004). The tap follows a breakage check on its drill in production (CAM-LIFE-004). Read the posted tapping cycle and spindle speed the first time each tap is used (CAM-VER-030).",
+      "why": "Most broken taps trace to the wrong drill, packed chips or a hole that was never drilled.",
+      "check": "The plan gives the tap maker's drill size and tap type for each thread; feed / rpm = pitch.",
+      "references": [
+        "CAM-FEED-006",
+        "CAM-HOLE-004",
+        "CAM-LIFE-004",
+        "CAM-VER-030"
+      ]
+    },
+    {
+      "id": "CAM-HOLE-011",
+      "area": "HOLE",
+      "title": "Choose thread milling where a broken tap would scrap the part",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/02-toolpaths-2d.md TP2-15 (Thread milling)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-05"
+        }
+      ],
+      "applies_when": "threads in stainless, titanium or hardened steel, threads near the bottom of a blind hole, large or adjustable-fit threads, and expensive parts late in the process",
+      "rule": "Prefer thread milling in these cases; prefer tapping for speed in free-cutting materials and small standard threads in production. For thread milling: model the thread with Fusion's Hole / Thread feature so the op can use the Automatic method, set Pitch Diameter Offset when the hole is modelled at minor size, cut in the number of radial passes the maker gives, use wear compensation, and add a repeat pass when the gauge fit needs it. Feeds use the maker's data at the tool's cutting diameter with the bore correction for helical moves (CAM-SETUP-024).",
+      "why": "A thread mill that breaks leaves a hole that can be saved; fit is adjustable with an offset.",
+      "check": "The plan says tap or thread mill for each thread, with the reason; thread-mill ops show passes and compensation.",
+      "references": [
+        "CAM-SETUP-024"
+      ]
+    },
+    {
+      "id": "CAM-HOLE-012",
+      "area": "HOLE",
+      "title": "Chamfer or deburr hole entries in the cycle",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/10_SETUP_STRATEGY.md (CAM-SETUP-013)"
+        }
+      ],
+      "applies_when": "drilled and tapped holes",
+      "rule": "Put the entry chamfer on tapped holes before tapping (from the spot, where the drill maker allows one, or a chamfer op after drilling), sized to the thread's major diameter as the drawing or the owner specifies. Other hole chamfers follow CAM-SETUP-013.",
+      "why": "A chamfer cut after tapping raises a burr into the thread.",
+      "check": "For each tapped hole the chamfer op comes before the tap.",
+      "references": [
+        "CAM-SETUP-013"
+      ]
     },
     {
       "id": "CAM-FEED-001",
@@ -2539,9 +3124,36 @@
         }
       ],
       "applies_when": "every hand-off that changes ops",
-      "rule": "Record the setup cycle time before and after the change and per changed op.",
-      "check": "Times in the hand-off.",
+      "rule": "Record the setup cycle time before and after the change and per changed op. List the three longest ops and, for each, what was checked to shorten it: a faster tool (CAM-TOOL-040), a better strategy (`toolwiz_strategy_compare`), air cutting and linking (CAM-LINK-020, CAM-STOCK-001), tool-change order (CAM-SETUP-012).",
+      "check": "Times in the hand-off, with the three longest ops and what was checked.",
       "why": "",
+      "references": [
+        "CAM-LINK-020",
+        "CAM-SETUP-012",
+        "CAM-STOCK-001",
+        "CAM-TOOL-040"
+      ]
+    },
+    {
+      "id": "CAM-VER-050",
+      "area": "VER",
+      "title": "First-run prove-out",
+      "file": "80_VERIFICATION.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-007 air-cut for first simultaneous programs)"
+        }
+      ],
+      "applies_when": "the first run of any new program, any program with a changed tool, offset, fixture or post, and every substitution",
+      "rule": "Simulation cannot see a wrong work offset, tool length or fixture position. The hand-off includes a prove-out list for the operator: confirm work offset and each tool's measured length and diameter against the setup sheet; run the first approach of every tool in single block with rapid override low and check distance-to-go above the part; run new substitutions, first rotary moves and first use of a probing or laser cycle as an air cut above the part first; measure the first part's toleranced features before the run continues. The agent writes the list; the owner decides how much of it to run.",
+      "why": "Most crashes on a verified program come from the setup at the machine, not from the toolpath.",
+      "check": "The hand-off has the prove-out list with the tools and blocks to watch.",
       "references": []
     },
     {
