@@ -1,8 +1,8 @@
 # 80 Verification
 
 Nothing is handed to the owner as ready to run until these checks pass. STOP checks must pass; a CAUTION may remain if
-the hand-off explains it. Each check says how Claude runs it through MCP; where a check cannot be run through MCP,
-Claude asks the owner to run it and says so.
+the hand-off explains it. Each check says how the agent runs it through MCP; where a check cannot be run through MCP,
+The agent asks the owner to run it and says so.
 
 ## The checklist
 

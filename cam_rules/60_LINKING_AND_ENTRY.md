@@ -9,7 +9,7 @@ where many crashes start.
 - **Status:** vetted
 - **Source:** field-log:docs/FIELD_TEST_LOG.md (2026-11-15, "Depths of about 3 in": heights set from a selection read as offsets)
 - **Applies when:** reading or setting an op's heights
-- **Rule:** When a height is "from selection", "from hole bottom" or "from model top", Fusion reports the offset, not the absolute Z. Claude reads the reference too and writes the absolute Z in the plan. Never compute a depth by subtracting a relative bottom from an absolute top.
+- **Rule:** When a height is "from selection", "from hole bottom" or "from model top", Fusion reports the offset, not the absolute Z. The agent reads the reference too and writes the absolute Z in the plan. Never compute a depth by subtracting a relative bottom from an absolute top.
 - **Why:** That subtraction produced 3 in "depths" on 0.19 in flute tools.
 - **Check:** The plan's depth for each op equals (top Z - bottom Z) with both in WCS coordinates.
 
@@ -40,7 +40,7 @@ where many crashes start.
 - **Status:** vetted
 - **Source:** owner:2026-11-15; repo:docs/WORKFLOW.md ("The advisor never raises a ramp angle")
 - **Applies when:** setting or changing a ramp angle
-- **Rule:** Claude never raises the owner's ramp angle. Speeds & Feeds may raise one only together with a lighter cut (lower feed or depth) in the same change, and says so in its preview. A ramp is lowered only beyond a tolerance of max(1 deg, 15 %).
+- **Rule:** The agent never raises the owner's ramp angle. Speeds & Feeds may raise one only together with a lighter cut (lower feed or depth) in the same change, and says so in its preview. A ramp is lowered only beyond a tolerance of max(1 deg, 15 %).
 - **Check:** Write preview shows no higher ramp angle without the matching lighter cut.
 
 ### CAM-LINK-012: Titanium and nickel ramp angles are capped

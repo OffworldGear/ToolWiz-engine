@@ -9,7 +9,7 @@ RULES_DIR = ROOT / "cam_rules"
 RULE_HEADING = re.compile(r"^### (CAM-[A-Z]+-\d{3}): (.+)$")
 ANY_ID_HEADING = re.compile(r"^### (CAM-\S+)")
 FIELD = re.compile(r"^- \*\*([A-Za-z ]+):\*\* (.+)$")
-AREAS = {"PROC", "SETUP", "STOCK", "MACH", "TOOL", "SUB", "LINK", "FEED", "VER", "API", "CAD", "EXT"}
+AREAS = {"PROC", "SETUP", "STOCK", "MACH", "TOOL", "SUB", "LINK", "FEED", "VER", "API", "CAD", "EXT", "LIFE"}
 STATUSES = {"vetted", "provisional", "proposed", "retired"}
 REQUIRED = {"Status", "Source", "Rule"}
 SOURCE_PREFIXES = ("owner:", "field:", "field-log:", "repo:", "fusion-docs:", "vendor:", "antigravity:", "practice",
@@ -109,3 +109,17 @@ def test_mcp_config_registers_fusion_and_toolwiz_without_secrets():
     raw = json.dumps(cfg).lower()
     for word in ("key", "token", "secret", "password", "c:\\\\", "/users/"):
         assert word not in raw, word
+
+
+def test_rules_json_matches_markdown():
+    """cam_rules/rules.json (the export for other AIs and tools) is rebuilt whenever a rule changes."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("export_cam_rules", ROOT / "tools" / "export_cam_rules.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    exported = json.loads((RULES_DIR / "rules.json").read_text(encoding="utf-8"))
+    assert exported == json.loads(mod.render()), "run: python3 tools/export_cam_rules.py"
+    assert {r["id"] for r in exported["rules"]} == {r["id"] for r in _parse_rules()}
+    assert set(exported["areas"]) == AREAS
+    for r in exported["rules"]:
+        assert r["status"] in STATUSES and r["rule"] and r["sources"], r["id"]
