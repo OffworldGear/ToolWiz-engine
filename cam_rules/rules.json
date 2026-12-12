@@ -1,0 +1,3328 @@
+{
+  "schema_version": 1,
+  "description": "CAM rule book for AI agents and tools driving Autodesk Fusion CAM. Generated from cam_rules/*.md by tools/export_cam_rules.py; edit the Markdown, not this file.",
+  "read_first": [
+    "cam_rules/README.md",
+    "cam_rules/00_PROCESS.md"
+  ],
+  "statuses": {
+    "vetted": "Confirmed by the owner or proven on a real cut. Follow it; deviating needs the owner's say-so.",
+    "provisional": "Sound documented practice not yet proven in this shop. Follow it and name it in the hand-off.",
+    "proposed": "A draft. Do not rely on it alone; mention it as a suggestion.",
+    "retired": "No longer applies. Ignore, except as history."
+  },
+  "areas": {
+    "PROC": "process",
+    "EXT": "extensions and entitlements",
+    "SETUP": "setup strategy",
+    "CAD": "modeling for manufacture",
+    "STOCK": "stock",
+    "MACH": "machine",
+    "TOOL": "tooling",
+    "MAT": "material strategy",
+    "SUB": "tool substitution",
+    "HOLE": "holes and threads",
+    "LINK": "linking and entry",
+    "FEED": "feeds and speeds",
+    "LIFE": "tool life and production pace",
+    "VER": "verification",
+    "API": "Fusion API"
+  },
+  "rules": [
+    {
+      "id": "CAM-PROC-001",
+      "area": "PROC",
+      "title": "Plan before building",
+      "file": "00_PROCESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md"
+        }
+      ],
+      "applies_when": "any new setup, or a change to more than one operation",
+      "rule": "Write a setup plan first: feature list, operation order, tool per operation (with holder and stickout), strategy, stock to leave in and out of each operation, linking choices, and the verification the agent will run. Show it to the owner for a new part; for a small change, put it in the hand-off.",
+      "why": "Most errors found in field tests came from an operation whose purpose was inferred after the fact (field log entries 3, 4, 10).",
+      "check": "The plan exists in the hand-off and every operation in the document traces to a line in it.",
+      "references": []
+    },
+    {
+      "id": "CAM-PROC-002",
+      "area": "PROC",
+      "title": "Declare the strategy, do not infer it",
+      "file": "00_PROCESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15 (\"make things a little simpler and less subject to interpretation\")"
+        },
+        {
+          "type": "repo",
+          "text": "docs/STRATEGY_DEFINITIONS.md"
+        }
+      ],
+      "applies_when": "creating or changing any cutting operation",
+      "rule": "Each cutting operation gets one declared strategy from the list in `docs/STRATEGY_DEFINITIONS.md` (Adaptive Roughing, Slotting, Wall Finishing, ...), carried by the linked preset name \"<material> - <strategy>\". The operation's Fusion type must be one that strategy allows (table in that document).",
+      "why": "A 2D Contour can be a slot, a wall finish or a roughing pass and nothing in Fusion says which.",
+      "check": "Every cutting operation's preset name parses to a known material and strategy, and the pair is allowed.",
+      "references": []
+    },
+    {
+      "id": "CAM-PROC-003",
+      "area": "PROC",
+      "title": "Never invent numbers",
+      "file": "00_PROCESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (\"The LLM never produces numbers\")"
+        },
+        {
+          "type": "repo",
+          "text": "mcp_server.py instructions"
+        }
+      ],
+      "applies_when": "always",
+      "rule": "Every speed, feed, chip load, depth, stepover, stock and ramp value the agent writes comes from a ToolWiz call, the tool maker's chart for that tool, a value the owner gave, or arithmetic on those. The agent states the source of each in the hand-off.",
+      "why": "The guard exists because model-made numbers were wrong in ways that looked plausible.",
+      "check": "The hand-off lists each written number with its source.",
+      "references": []
+    },
+    {
+      "id": "CAM-PROC-004",
+      "area": "PROC",
+      "title": "Preview before writing to Fusion",
+      "file": "00_PROCESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15 (field log entry 20: \"you never see a suggested feed rate that is then accepted\")"
+        }
+      ],
+      "applies_when": "the agent changes parameters on operations that already exist in the owner's document",
+      "rule": "Show the owner the before and after values and get an OK before writing, unless the owner has said in this session to go ahead with that change.",
+      "why": "The owner wants to see what changes; silent writes broke trust in the Speeds & Feeds dialog.",
+      "check": "The conversation holds the preview and the owner's OK.",
+      "references": []
+    },
+    {
+      "id": "CAM-PROC-005",
+      "area": "PROC",
+      "title": "Work on a copy for big changes",
+      "file": "00_PROCESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "re-programming a whole setup, trying a substitution, or any experiment",
+      "rule": "Duplicate the setup (or the operation) and work on the copy; suppress the original only when the owner agrees. Name the copy with a suffix, e.g. \"Op1 (agent draft)\".",
+      "why": "A Fusion undo through MCP is not reliable across many commands; the owner's working setup must survive.",
+      "check": "The original setup is unchanged at hand-off.",
+      "references": []
+    },
+    {
+      "id": "CAM-PROC-006",
+      "area": "PROC",
+      "title": "Say what was and was not verified",
+      "file": "00_PROCESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/HANDOFF.md (owner preference: \"Plain-language reports; say what was and was not verified\")"
+        }
+      ],
+      "applies_when": "every hand-off",
+      "rule": "The hand-off has three lists: verified (and how), not verified (and why), open questions. Nothing is called safe that was not simulated.",
+      "check": "The three lists are present.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-PROC-007",
+      "area": "PROC",
+      "title": "One rule source per decision",
+      "file": "00_PROCESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/HANDOFF.md (\"the web calculator, the dialog and the advisor each chose their calculation separately\")"
+        }
+      ],
+      "applies_when": "adding a rule, a strategy or a calculation path",
+      "rule": "A rule lives in one place in this folder. Code, add-in and advisor cite the rule ID instead of restating it.",
+      "why": "Three copies of the strategy list drifted apart and produced three different feeds for the same cut.",
+      "check": "`grep` for the rule text finds it once.",
+      "references": []
+    },
+    {
+      "id": "CAM-EXT-001",
+      "area": "EXT",
+      "title": "Find out what the licence allows before planning",
+      "file": "05_EXTENSIONS_AND_ENTITLEMENTS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/14-extensions-entitlements.md EXT-06 (PR 2)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-11 (\"ensure the rules are aware of Fusion add-on's/extensions ... be aware of what extra capabilities may be in place\")"
+        }
+      ],
+      "applies_when": "the first CAM or CAD task in a session, and after any licence or Fusion update",
+      "rule": "Check which gated features are available before writing a plan: through MCP, read `Operations.compatibleStrategies` and each strategy's `isGenerationAllowed` (true only when licensing allows generating it; gated strategies appear to be listed with false, inferred from Autodesk's sample). `isGenerationAllowed` does not cover gated features inside an op (tool orientation, multi-axis tilt), so after the first generation also look for licence errors on the op. Where the API cannot tell, ask the owner once. Record the result in `SHOP_ENTITLEMENTS.md` with the date and the Fusion version.",
+      "why": "A plan built on a feature the seat does not have fails at generation, or worse, produces ops the owner cannot edit.",
+      "check": "`SHOP_ENTITLEMENTS.md` is dated within the current Fusion version; the plan cites it.",
+      "references": []
+    },
+    {
+      "id": "CAM-EXT-002",
+      "area": "EXT",
+      "title": "Check by capability, not by product name",
+      "file": "05_EXTENSIONS_AND_ENTITLEMENTS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://www.autodesk.com/products/fusion-360/blog/november-2026-product-update-whats-new/ (new plans from January 2027)"
+        }
+      ],
+      "applies_when": "reading licence information or Autodesk pages",
+      "rule": "Treat \"Manufacturing Extension\", \"Machining Extension\", \"Fusion for Manufacturing\", \"Enterprise\" and future plan names as labels that may change. Decide availability from what the shop's Fusion actually offers (CAM-EXT-001).",
+      "check": "The entitlement record lists features, not just a product name.",
+      "why": "",
+      "references": [
+        "CAM-EXT-001"
+      ]
+    },
+    {
+      "id": "CAM-EXT-003",
+      "area": "EXT",
+      "title": "Use a gated feature when it is the best tool, with a fallback in the plan",
+      "file": "05_EXTENSIONS_AND_ENTITLEMENTS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11"
+        }
+      ],
+      "applies_when": "a plan step would benefit from a gated feature (toolpath trimming, Probe Geometry, Deburr, 4-axis continuous, Steep and Shallow, hole recognition, ...)",
+      "rule": "If the feature is available and fits, use it and say so in the plan. If it is not available, use the fallback from the table above and say what was lost (cycle time, finish, an extra setup). Never leave a step that silently depends on a feature the seat lacks.",
+      "check": "Each gated feature in the plan is marked \"available\" per `SHOP_ENTITLEMENTS.md` or replaced by its fallback.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-EXT-004",
+      "area": "EXT",
+      "title": "Multi-axis needs the licence, the machine and the post",
+      "file": "05_EXTENSIONS_AND_ENTITLEMENTS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (T200A rotary, CNC-C00)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md"
+        },
+        {
+          "type": "repo",
+          "text": "machines/speedio_s500x2.json (`rotary_axes`)"
+        }
+      ],
+      "applies_when": "planning 4th-axis work on the Speedio",
+      "rule": "The rotary is a Brother T-200A on the A axis, parallel to X. Indexed (3+1) work with Tool Orientation is base Fusion. Simultaneous 4-axis and rotary strategies need the extension (Enterprise after January 2027); the C00 accepts XYZ + A per block, but whether the option is enabled on this machine is unconfirmed (CAM-MACH-007). Either kind needs the shop's Speedio machine model with the A axis (rotary on the right side, CAM-MACH-011) and the post's A axis enabled. Plan indexed work only until the owner confirms the simultaneous 4-axis option, and say so.",
+      "check": "Machine definition or post settings show the A axis; posted code follows CAM-MACH-006; simulation passes.",
+      "why": "",
+      "references": [
+        "CAM-MACH-006",
+        "CAM-MACH-007",
+        "CAM-MACH-011"
+      ]
+    },
+    {
+      "id": "CAM-EXT-005",
+      "area": "EXT",
+      "title": "Ops built with gated features are locked on a lower seat",
+      "file": "05_EXTENSIONS_AND_ENTITLEMENTS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/14-extensions-entitlements.md EXT-07, EXT-08 (Autodesk help and staff answers, PR 2)"
+        }
+      ],
+      "applies_when": "a document or template will be opened on a seat or plan without the same entitlements, or the shop's entitlement lapses",
+      "rule": "On a seat without the feature, the file opens, extension-based ops cannot be edited or regenerated, and their existing toolpaths can still be posted. List every op that relies on a gated feature in the hand-off, and protect those toolpaths so a model change does not mark them out of date. Before relying on a shared file or template on a lower seat, regenerate it there.",
+      "why": "A known bug (staff-confirmed again in February 2026) leaves ordinary 3-axis ops edited during an extension session failing on a base seat with \"Your license does not allow generating operations using 'Tool Orientation'\". Fix: Compare and Edit, set Tool Orientation to No and set it as default; otherwise recreate the op.",
+      "check": "Hand-off lists the gated ops; regeneration on the target seat succeeds.",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-001",
+      "area": "SETUP",
+      "title": "WCS matches how the operator zeroes the part",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "field-log",
+          "text": "docs/FIELD_TEST_LOG.md (2026-11-15, \"the WCS origin is the bottom centre of his self-centring vise\")"
+        }
+      ],
+      "applies_when": "creating or checking a setup",
+      "rule": "Set the WCS origin and axes where the operator will actually touch off or probe. On the owner's self-centring vise jobs that is the vise's bottom centre, so the part top sits about 3 in up. Never move the owner's WCS without asking.",
+      "why": "A WCS that disagrees with the machine zero is the fastest way to crash.",
+      "check": "The setup's WCS origin and orientation are stated in the plan and agree with the fixture notes.",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-002",
+      "area": "SETUP",
+      "title": "Model the fixture",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "any setup where tools pass near the vise jaws, clamps or plate",
+      "rule": "Include the fixture bodies (vise jaws, clamps, soft jaws) in the setup's Fixture selection so simulation checks collisions against them. If no fixture model exists, say so and state the clearance assumed.",
+      "why": "Simulation can only report collisions with geometry it knows about.",
+      "check": "Setup > Fixture has a selection, or the hand-off names the gap.",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-003",
+      "area": "SETUP",
+      "title": "One setup per workholding",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "planning a part that is flipped, re-clamped or moved to a fixture",
+      "rule": "Each workholding position is its own setup with its own WCS and stock. Later setups use the previous setup's result as stock (\"From preceding setup\") so rest material carries over.",
+      "check": "Each setup's stock mode is set and the second-op stock is not a fresh box unless the part is re-sawn.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-010",
+      "area": "SETUP",
+      "title": "Rough, then semi-finish, then finish",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (setup findings \"finishing before roughing\")"
+        },
+        {
+          "type": "owner",
+          "text": "2026-11-16 (\"Scallop is not run until roughing is completely finished\")"
+        }
+      ],
+      "applies_when": "ordering operations",
+      "rule": "All roughing that affects a region comes before any finishing of that region. A 3D finishing pass (scallop, parallel, contour) runs only after every roughing and rest roughing that touches its surfaces.",
+      "why": "A finishing tool that meets roughing stock is overloaded and leaves a bad surface or breaks.",
+      "check": "The Setup Advisor's sequence findings are clear; simulation shows no finishing op removing more than the expected finishing stock.",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-011",
+      "area": "SETUP",
+      "title": "Small tool after a large one needs rest machining",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "oversight_engine.py (rest-machining check)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md"
+        }
+      ],
+      "applies_when": "a tool 2.5x or more smaller than the previous rougher works the same region",
+      "rule": "Turn on Rest Machining (from previous operations or from the setup's stock) on the smaller tool's operation, or use a dedicated rest roughing strategy.",
+      "why": "Without it the small tool cuts air for most of the path and then hits full-width corners left by the big tool.",
+      "check": "`restMachining` (or the op's rest option) is on; the advisor's rest finding is clear.",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-012",
+      "area": "SETUP",
+      "title": "Group by tool where order allows",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (\"avoidable tool changes\")"
+        }
+      ],
+      "applies_when": "the operation order has a tool used, put away and used again with nothing in between that depends on it",
+      "rule": "Merge those uses so the tool loads once, unless a finishing op must wait for roughing elsewhere.",
+      "check": "No avoidable tool changes in the advisor's setup findings.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-013",
+      "area": "SETUP",
+      "title": "Chamfers and deburrs are finishing operations",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15 (\"chamfers are always finishing paths\")"
+        },
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md"
+        }
+      ],
+      "applies_when": "placing chamfer or deburr operations",
+      "rule": "Chamfer and deburr ops run after the walls and floors they break are finished, and always have a lead-in.",
+      "check": "Chamfer ops come after the finishing ops of the same edges; lead-in is on.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-020",
+      "area": "SETUP",
+      "title": "Tool-width slot: slot it, do not adaptive it",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SLOT_ROUGHING_STUDY.md (\"Slotting beats HEM for this feature, by a lot\")"
+        }
+      ],
+      "applies_when": "a slot whose width is about one tool diameter",
+      "rule": "Use Slot / 2D Contour slotting with the tool that fits the slot, in stepdowns from the Slotting strategy. Adaptive is for pockets and channels clearly wider than the tool (from about 1.5 x D up).",
+      "why": "In a tool-width slot, adaptive is forced onto a smaller tool with a tiny trochoid: 7 to 30 min against 1 to 5 min.",
+      "check": "The plan's strategy for tool-width slots is Slotting.",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-021",
+      "area": "SETUP",
+      "title": "High-feed tools are a tool choice, not a strategy",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/STRATEGY_DEFINITIONS.md (\"Not strategies: High feed\")"
+        },
+        {
+          "type": "repo",
+          "text": "docs/SLOT_ROUGHING_STUDY.md"
+        }
+      ],
+      "applies_when": "using a high-feed end mill",
+      "rule": "Use it under Adaptive Roughing, Standard Roughing or Slotting, with the maker's depth of cut. Without maker data, do not program it. At 1/16 in class on a 16k spindle, prefer a charted square end mill (study: no data basis for 1/16 in high-feed).",
+      "check": "The op's preset cites the maker's data for that tool.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-022",
+      "area": "SETUP",
+      "title": "2D for prismatic, 3D only where the surface is 3D",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "choosing between 2D and 3D operations",
+      "rule": "Use 2D operations (2D Adaptive, 2D Contour, Pocket, Face, Bore, Chamfer) for flat floors and vertical walls; they are faster to compute, easier to control and post shorter code. Use 3D strategies only on sculpted, drafted or filleted surfaces, and use Flat / Horizontal to finish flat floors found inside 3D work.",
+      "check": "No 3D finishing op covers only flat floors and vertical walls.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-023",
+      "area": "SETUP",
+      "title": "Multi-stepover contours need two feeds",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (\"Multiple stepovers (2D Contour)\")"
+        }
+      ],
+      "applies_when": "a 2D Contour uses several roughing passes, so its first pass is a full-width slot",
+      "rule": "Run the op at the slot feed, or split it into a slot op plus a side-pass op so each gets its own feed.",
+      "check": "No `multi_stepover_overload` finding.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-024",
+      "area": "SETUP",
+      "title": "Bores: helix from solid or drill then bore",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/STRATEGY_DEFINITIONS.md (Bore Roughing, owner decision 4 open)"
+        }
+      ],
+      "applies_when": "a round hole larger than the drills on hand",
+      "rule": "Prefer drilling a pilot and finishing with Bore or Circular. Helical bore roughing from solid is allowed at a 1 to 3 deg helix with the feed corrected for the bore: programmed feed = edge feed x (bore D - tool D) / bore D.",
+      "check": "The op's helix angle and feed are stated in the hand-off with this formula.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SETUP-030",
+      "area": "SETUP",
+      "title": "The feature's tolerance sets the number of passes",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/00_PROCESS.md (step 1 collects each feature's tolerance and finish)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/06-common-passes-linking.md PAS-08"
+        }
+      ],
+      "applies_when": "planning any feature with a tolerance or finish requirement",
+      "rule": "Classify each feature in the plan and give it the matching pass plan. **Open** (no tolerance given, clearance features): rough to size where the rougher's predicted error allows, else one finishing pass. **Standard** (the drawing's general tolerance): rough, then one finishing pass at the stock CAM-STOCK-010 and CAM-STOCK-012 give. **Tight** (anything the owner or drawing calls out tighter than general, fits, bearing bores, sealing faces): rough, semi-finish to an even stock, finish with wear compensation (CAM-TOOL-009), and a repeat finishing pass only where the material allows it (not a rubbing pass in stainless or titanium, CAM-MAT-012). The owner sets where \"tight\" starts; ask once and record it here.",
+      "why": "Extra passes on open features waste cycle time; a single pass on a tight feature leaves the rougher's uneven stock and deflection in the result.",
+      "check": "The plan's feature table has class, tolerance and pass plan for every feature.",
+      "references": [
+        "CAM-MAT-012",
+        "CAM-STOCK-010",
+        "CAM-STOCK-012",
+        "CAM-TOOL-009"
+      ]
+    },
+    {
+      "id": "CAM-SETUP-031",
+      "area": "SETUP",
+      "title": "Predicted deflection on the finishing pass fits inside the tolerance",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "mcp_server.py (`toolwiz_predict_stock_compensation`, `toolwiz_calculate_cut` deflection output)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "finishing walls and bores with a tolerance",
+      "rule": "Get ToolWiz's predicted wall error for the finishing pass at its real engagement (CAM-FEED-002). It must use no more than the share of the tolerance band the plan allots to deflection (stated in the plan, with the share allotted to wear, CAM-LIFE-003). If it does not fit: shorten stickout, use a larger or stiffer tool, reduce the finishing stock with a semi-finish pass, or reduce axial depth per pass, in that order, before lowering the feed (CAM-FEED-003).",
+      "check": "The plan shows predicted wall error against the allotted share for each toleranced wall.",
+      "why": "",
+      "references": [
+        "CAM-FEED-002",
+        "CAM-FEED-003",
+        "CAM-LIFE-003"
+      ]
+    },
+    {
+      "id": "CAM-SETUP-032",
+      "area": "SETUP",
+      "title": "Toolpath tolerance and smoothing match the operation",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/06-common-passes-linking.md PAS-01, PAS-02"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (M298 smoothing level chosen by the post from stock to leave)"
+        }
+      ],
+      "applies_when": "every op, most of all 3D finishing",
+      "rule": "Roughing uses a loose toolpath tolerance with smoothing on; finishing uses a tolerance several times tighter than the feature tolerance, never tighter than needed (very tight tolerance at high feed makes short moves that starve the control and lengthens calculation and code). Take the values from the owner's templates or presets, not from memory. Keep stock to leave set so the post picks the matching M298 level, and check the M298 line in the posted code for finishing ops (CAM-VER-030).",
+      "why": "Tolerance and smoothing decide both surface accuracy and whether the machine can hold its programmed feed.",
+      "check": "The plan lists toolpath tolerance and smoothing per finishing op with their source.",
+      "references": [
+        "CAM-VER-030"
+      ]
+    },
+    {
+      "id": "CAM-SETUP-033",
+      "area": "SETUP",
+      "title": "Probe critical features in process",
+      "file": "10_SETUP_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/09-probing-inspection.md (Probe WCS, Probe Geometry)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/05_EXTENSIONS_AND_ENTITLEMENTS.md (gated features need a fallback)"
+        }
+      ],
+      "applies_when": "production runs with tight features, and second setups located from first-setup features",
+      "rule": "Where the seat and post support it, probe the WCS on each part or fixture load and measure tight features after semi-finishing so the finishing pass can be adjusted, at an interval the owner agrees (every part, or every Nth). Where probing ops are not available, say so and state how the owner checks the feature.",
+      "check": "The plan names each probing step, or the manual check that replaces it.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-CAD-001",
+      "area": "CAD",
+      "title": "Never change the owner's part geometry to make CAM easier",
+      "file": "15_CAD_FOR_MANUFACTURE.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "any CAD change in a document with CAM",
+      "rule": "Do not edit the part's features to suit a toolpath. Add helper geometry instead (sketches, boundaries, patch surfaces, construction planes) in a separate, clearly named component or folder, e.g. \"CAM helpers\".",
+      "why": "The part model is the owner's design of record.",
+      "check": "The part's timeline features are unchanged; helpers live in their own component.",
+      "references": []
+    },
+    {
+      "id": "CAM-CAD-002",
+      "area": "CAD",
+      "title": "Helper geometry for clean toolpaths",
+      "file": "15_CAD_FOR_MANUFACTURE.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "other",
+          "text": "to confirm in sources/FUSION_DOCS.md"
+        }
+      ],
+      "applies_when": "a toolpath needs a boundary or must ignore holes and slots",
+      "rule": "Use sketch boundaries or patch surfaces over holes and slots (with the op's model / avoid selections) instead of fighting the op's settings. Name each helper by the op it serves.",
+      "check": "Each helper is named and used by at least one op.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-CAD-003",
+      "area": "CAD",
+      "title": "Selections that survive edits",
+      "file": "15_CAD_FOR_MANUFACTURE.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "selecting geometry for ops",
+      "rule": "Prefer selections that survive model changes (faces and edges of stable features, sketch geometry) over chains of small edges; after any model change, regenerate and check that every op still selects what it should.",
+      "check": "No op shows a missing selection after regeneration.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-CAD-004",
+      "area": "CAD",
+      "title": "Model the fixture and the stock",
+      "file": "15_CAD_FOR_MANUFACTURE.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "rule",
+          "text": "CAM-SETUP-002"
+        },
+        {
+          "type": "rule",
+          "text": "CAM-STOCK-001"
+        }
+      ],
+      "applies_when": "a setup that needs collision checking against workholding or a non-box blank",
+      "rule": "Keep fixture bodies (vise, jaws, plates, clamps) and non-box stock bodies as their own components, positioned as on the machine, so setups can select them.",
+      "check": "Setup > Fixture and Setup > Stock reference these components.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-CAD-005",
+      "area": "CAD",
+      "title": "Internal corners need a tool that fits",
+      "file": "15_CAD_FOR_MANUFACTURE.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (`pocket_min_corner_radius_in` limits the tool)"
+        }
+      ],
+      "applies_when": "reviewing a part for machinability",
+      "rule": "The smallest internal corner radius sets the largest tool that can finish it (diameter <= 2 x radius, a little less for a smooth path). Report corners that force a micro tool, so the owner can decide whether the design can open them up.",
+      "check": "The plan lists the smallest internal radius per pocket and the tool chosen for it.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-001",
+      "area": "STOCK",
+      "title": "Stock is defined from the real blank",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "creating a setup",
+      "rule": "Set the setup's stock to the real blank: a sized box or cylinder with the actual offsets, or a solid body of the saw-cut / previous-op shape. Do not leave Fusion's default \"relative size box\" with zero offsets unless the blank is truly that size.",
+      "why": "Adaptive, rest machining, Face and simulation all plan from the stock; a wrong stock means air cutting or a full-width surprise.",
+      "check": "Setup > Stock mode and sizes are stated in the plan and match the owner's blank.",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-002",
+      "area": "STOCK",
+      "title": "Second-op stock comes from the first op",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "a part is flipped or re-clamped",
+      "rule": "Use \"From preceding setup\" for the stock of the next setup (where Fusion offers it for this workflow), so the second op knows what the first left.",
+      "check": "Simulation of the second setup starts from the first setup's result.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-010",
+      "area": "STOCK",
+      "title": "Roughing leaves stock thicker than its own errors",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/USER_GUIDE_AND_CAVEATS.md (B.2)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/STRATEGY_DEFINITIONS.md (stock-to-leave proposal)"
+        }
+      ],
+      "applies_when": "setting stock to leave on a roughing op",
+      "rule": "Radial stock after roughing must exceed the rougher's predicted deflection plus its scallops (ToolWiz `recommended_radial_stock_in`). Starting values by the tool that removes it: 1/16 in 0.002 in, 1/8 in 0.004 in, 1/4 in 0.006 in, 3/8 in and over 0.008 in; more in stainless and titanium. Where ToolWiz predicts more, use ToolWiz.",
+      "why": "Too little stock leaves bare or work-hardened patches; too much loads a small finishing tool like a rougher.",
+      "check": "Each roughing op's stock is at least ToolWiz's recommendation; no `stock_radial_low` finding.",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-011",
+      "area": "STOCK",
+      "title": "The owner's stock to leave is kept",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-13 (repo:docs/HANDOFF.md: \"the owner's stock to leave is kept\")"
+        }
+      ],
+      "applies_when": "changing an existing op",
+      "rule": "Never change stock to leave the owner set, including negative stock (for example -0.005 in for anodize allowance). The agent may propose stock only on a roughing op with stock enabled and zero.",
+      "check": "Stock values on existing ops are unchanged in the write preview.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-012",
+      "area": "STOCK",
+      "title": "A finishing pass gets the stock it expects",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/STRATEGY_DEFINITIONS.md (check \"A finishing pass finds the stock it expects\")"
+        },
+        {
+          "type": "field-log",
+          "text": "docs/FIELD_TEST_LOG.md (scallop planned at 0.003 in, roughing left 0.0059 in)"
+        }
+      ],
+      "applies_when": "a finishing or semi-finishing op follows roughing",
+      "rule": "The stock the finishing op is calculated for equals what the previous op leaves, including corners the rougher could not reach. If roughing leaves more than the finishing pass is meant to take, add a semi-finishing pass or reduce the roughing stock.",
+      "check": "For each finishing op, state \"expects X, receives Y\" in the plan; Y within the strategy's range.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-013",
+      "area": "STOCK",
+      "title": "Thin finishing stock in tough alloys",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/STRATEGY_DEFINITIONS.md (\"0.02 mm ... too thin for stainless and titanium\")"
+        }
+      ],
+      "applies_when": "finishing stainless or titanium",
+      "rule": "Never leave a finishing stock thinner than several times the holder's runout plus the edge radius (in practice not under about 0.001 in on small tools in these alloys); the finishing tool must cut a real chip on every flute.",
+      "why": "Rubbing work-hardens the surface and wears the tool.",
+      "check": "The finishing op's radial stock is at or above the semi-finishing table value for stainless and titanium.",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-014",
+      "area": "STOCK",
+      "title": "Negative stock is for straight walls only",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/USER_GUIDE_AND_CAVEATS.md (B.1)"
+        }
+      ],
+      "applies_when": "a negative stock to leave is used to compensate push-off",
+      "rule": "Prefer a zero-stock spring pass or cutter wear compensation at the control. If negative stock is used, check corners, lead-ins and dwell points in simulation for overcut.",
+      "why": "Where the tool slows, it deflects less and the negative stock overcuts.",
+      "check": "Simulation comparison shows no gouge at corners and entries.",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-020",
+      "area": "STOCK",
+      "title": "Rest machining uses the right source",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUID09E44604-DAD8-47D6-ADC6-C100869DE724.htm (3D Adaptive reference; catalogue STK-04, SET-04)"
+        }
+      ],
+      "applies_when": "a rest machining or rest roughing op",
+      "rule": "3D ops: use \"From previous operation(s)\" when earlier ops define the remaining material, \"From setup stock\" only when it is truly the blank (also rest file, bodies, or a reference tool on Scallop); set Ignore Stock Less Than / Detection Limit above the tolerance. 2D ops know only the previous tool's diameter and corner radius (2D Adaptive also its taper and shoulder length), not real stock: check corners in simulation. Between setups use Stock \"From preceding setup\" with \"Continue rest machining\". Check the rest stock preview before generating.",
+      "check": "The rest source is named in the plan.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-021",
+      "area": "STOCK",
+      "title": "Thin walls are cut while supported",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/USER_GUIDE_AND_CAVEATS.md (B.3)"
+        }
+      ],
+      "applies_when": "walls under about 0.080 in or floors under about 0.060 in",
+      "rule": "Rough both sides in stepped Z levels so uncut stock supports the wall from behind; finish each side in alternating steps where the wall is tall. Leave the thin-wall finishing until last.",
+      "check": "The plan notes the thin walls and the order chosen.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-STOCK-030",
+      "area": "STOCK",
+      "title": "Simulate against stock, every time",
+      "file": "20_STOCK_AWARENESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "other",
+          "text": "see `80_VERIFICATION.md` CAM-VER-010"
+        }
+      ],
+      "applies_when": "before any hand-off",
+      "rule": "Run Simulate with stock on and collisions on; compare the result to the model. The setup is not done until the comparison shows no gouge and only the expected stock left.",
+      "check": "See CAM-VER-010.",
+      "why": "",
+      "references": [
+        "CAM-VER-010"
+      ]
+    },
+    {
+      "id": "CAM-MACH-001",
+      "area": "MACH",
+      "title": "Every setup names its machine",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "creating a setup",
+      "rule": "Assign the Fusion machine definition for the machine the part will run on, with the shop's post. If the document has no machine definition, say so in the hand-off; machine simulation and travel checks are then not done.",
+      "why": "Machine simulation, rapid moves, travel limits and the post all depend on it.",
+      "check": "Setup > Machine is set; the hand-off names it.",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-002",
+      "area": "MACH",
+      "title": "Respect the spindle and feed limits",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "machines/speedio_s500x2.json"
+        },
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (STOP `rpm_over_machine`)"
+        }
+      ],
+      "applies_when": "setting speeds and feeds",
+      "rule": "Spindle speed never above the installed spindle's `max_rpm` (16,000 on the 16k option); cutting feed never above `max_cutting_feed_mm_min`. Spindle power on the 16k option is low (5.1 kW continuous, 40 N m only up to about 4,500 rpm): heavy cuts with large tools at low rpm are torque-limited, so let ToolWiz check power.",
+      "check": "No `rpm_over_machine` finding; ToolWiz shows the cut feasible on the selected spindle option.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-003",
+      "area": "MACH",
+      "title": "BT30 means light, fast cuts",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/MACHINE_PROFILES.md (BT30 single-contact holder stiffness estimate)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/PHYSICS_VS_CHARTS_STUDY.md (charts break a machine limit in half the groups above 1/8 in, mostly spindle power)"
+        }
+      ],
+      "applies_when": "choosing strategies and tools",
+      "rule": "Favour strategies that use the Speedio's acceleration and feed (adaptive, high-feed tools where charted, slotting at modest depth) over heavy, slow, high-torque cuts. Treat vendor chart numbers above 1/8 in as possibly beyond the machine until ToolWiz checks them.",
+      "check": "ToolWiz's limiting constraint is stated per roughing op.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-004",
+      "area": "MACH",
+      "title": "Travel limits and tool reach in the machine",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (SX2 advanced manual 2.3.2 and p.3-24)"
+        }
+      ],
+      "applies_when": "tall parts, long tools, fixtures near the table edge, and every rotary setup",
+      "rule": "Every move stays within X 500 (+-250) / Y 400 (+-200) / Z 300 mm. Tools fit the 21-tool magazine: length L1 <= 160 mm, L2 <= 145 mm, diameter <= 40 mm, neighbour-pocket and mass limits by spindle option (`tool_magazine` in the machine profile). Pockets 20 (probe) and 21 (master gauge) are taken. The longest tool plus holder must clear part, fixture and rotary centre height at the clearance height.",
+      "check": "Machine simulation reports no over-travel; or, without a machine model, the hand-off states the X/Y extents, the highest Z needed and the longest tool's gauge length against these limits.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-005",
+      "area": "MACH",
+      "title": "Rotary table limits and clearance",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "vendor",
+          "text": "Brother T-200A specification (https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad, retrieved 2026-12-11)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (T-200A catalog)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-11"
+        }
+      ],
+      "applies_when": "any setup on the T-200A",
+      "rule": "The rotary is the A axis, parallel to X. Respect its limits from `machines/speedio_s500x2.json` (`rotary_axes`): 100 rpm (50 in high-inertia mode), 100 kg workpiece (200 kg with a support table), work inertia 1.0 kg m2, unbalance 5.0 kg m, 170 mm centre height. Clamp torque is 280 N m on Brother's web page and 480 N m in the catalog on the shop PC: plan with 280 until resolved. Cut indexed operations clamped; run unclamped only for light cuts. Model the table, chuck or fixture and tailstock so simulation sees them, and enter heavy fixtures in user parameter 0125 (table load weight).",
+      "check": "Fixture on the table is modelled; Simulate with Machine (or stock simulation with the table modelled) shows no collision.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-006",
+      "area": "MACH",
+      "title": "A-axis clamp codes and indexing on the C00",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (NC Programming manual 12.5.2 to 12.5.4; OWG post lines ~2109-2135)"
+        }
+      ],
+      "applies_when": "any posted program that moves A",
+      "rule": "M442 unclamps A and turns automatic clamping off until M443; M443 clamps and turns it back on. Never put an A move in the same block as M442 or M443 (alarm). For indexed work leave clamping automatic (the control clamps around each A move; every clamp / unclamp forces an exact stop, about 1 s per 180 deg index). For simultaneous cuts the post emits M442 before and M443 after. Shop practice before an A move: `G91 G28 Z0`, then approach the angle in +A from 2 deg below (unidirectional); the reason given (backlash) is unverified, so keep it as the shop's habit.",
+      "check": "Posted code: no A in an M442/M443 block; Z retract before each index; M443 after any simultaneous section.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-007",
+      "area": "MACH",
+      "title": "Simultaneous 4-axis output limits",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (NC Programming manual 3.3.1, 3.3.2.5, 9.1.3)"
+        }
+      ],
+      "applies_when": "simultaneous XYZA toolpaths",
+      "rule": "The C00 accepts 3 linear axes plus one additional axis per G01 block (two rotary axes in one block alarm); rotary feed is deg/min. With inverse-time feed (G93) the control rejects helical, spiral, conical and circle-cutting moves, so the post must linearise arcs in those sections. The post has no TCP for the A axis. Whether the simultaneous option is enabled on this machine is unconfirmed: prove it with a short air-cut program before the first real job.",
+      "check": "Posted simultaneous sections contain no G02/G03 under G93; the owner has confirmed the option or air-cut it.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-008",
+      "area": "MACH",
+      "title": "Rotary work offsets (G54.2)",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (G54.2 is on)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (C00 Rotary Fixture Offset Function ch.12-14; Calibration_Macros README; post lines 522-531, 2212-2217)"
+        }
+      ],
+      "applies_when": "rotary setups whose work zero must follow the A rotation",
+      "rule": "The G54.2 rotary fixture offset option is installed (owner, 2026-12-11). Use the shop convention: centre of rotation stored in G58, `G54.2 Pn` (P1 to P8) on its own line after the work offset, cancelled with `G54.2 P0` at the end of each section (the post does this). Choose the WCS option \"G5x + G54.2 Pn\" in the post.",
+      "check": "Posted code shows the G5x / G54.2 Pn pair and the P0 cancel.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-010",
+      "area": "MACH",
+      "title": "Simulate with the machine when a model exists",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUID76F8D8EF-2725-4203-944B-B9345936DDDB.htm (catalogue SIM-04 to SIM-07)"
+        }
+      ],
+      "applies_when": "the setup has a machine definition with kinematics",
+      "rule": "Run \"Simulate with Machine\": it uses the machine's kinematics and post and checks machine against stock and fixture, internal collisions, axis over-travel and rapids into stock. Clear \"Skip Collision Detection for Visual Stock Simulation\", or collisions are not checked during the animation. Read the issues (timeline red / orange, Process Issues). If the machine has no kinematic model, use stock simulation with the fixture modelled and \"Stock Simulation Improvements\" on, and say so.",
+      "check": "The simulation report is in the hand-off with collisions = 0.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-011",
+      "area": "MACH",
+      "title": "Use the shop's Speedio machine model, not Generic 3-axis",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (\"Rotary is on the right side of the table ... It is correct in the machine model in Fusion\")"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (older programs posted from \"Generic 3-axis\")"
+        }
+      ],
+      "applies_when": "every setup for the Speedio",
+      "rule": "Assign the owner's Fusion machine model for the S500X2 with the T-200A (rotary on the right side of the table, facing the machine) to the setup, so machine simulation, travel checks and the post's axis settings apply. Do not post from \"Generic 3-axis\".",
+      "check": "Setup > Machine names the Speedio model.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-012",
+      "area": "MACH",
+      "title": "The laser tool setter is not in the model",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (\"I have not modeled the laser tool setter in the machine model which is in the back left corner\")"
+        }
+      ],
+      "applies_when": "any setup with fixtures, stock or moves near the back-left corner of the table, and every rapid at low Z there",
+      "rule": "Machine simulation cannot see the Blum laser tool setter in the back-left corner. Keep the part, fixtures and tool moves clear of that corner, or model the setter as a fixture body in the setup until it is added to the machine model. Say in the hand-off whether any move comes near it.",
+      "check": "The hand-off states the minimum distance of fixtures and moves from the back-left corner, or that the setter was modelled as a fixture.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-MACH-020",
+      "area": "MACH",
+      "title": "Post with the shop's post and read the code",
+      "file": "30_MACHINE_AWARENESS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (post section 7)"
+        }
+      ],
+      "applies_when": "the owner asks for NC code, or a substitution is used",
+      "rule": "Post with the shop's current Brother post, v3_8_6 (owner, 2026-12-11; its Blum laser tool-setting part is still being tuned, so check tool-setting blocks by eye). The facts below were read from the older v3_3 in \"LatestOWGPost-USE THIS\" on the shop PC; recheck them against v3_8_6. It needs user parameters 0039 and 0053 on; tool change is one `G100 T.. X Y G43 Z H D S M3` block; G49 is only output after a `G91 G28 Z0` retract (else alarm SM4054); M298 smoothing level is chosen from stock to leave. Read the start of the program and every tool change: tool number, H and D offset numbers, spindle speed and direction, coolant, work offset, first move (a safe Z before XY). For substituted tools, check the comment names the real tool.",
+      "check": "The hand-off quotes the tool-change blocks for any substituted or new tool.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-001",
+      "area": "TOOL",
+      "title": "The Fusion tool matches the real tool",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md (step 1)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/ADDIN_USER_GUIDE.md"
+        },
+        {
+          "type": "owner",
+          "text": "2026-11-16"
+        }
+      ],
+      "applies_when": "any tool used in a setup",
+      "rule": "Diameter, flute count, flute length, shank diameter, neck / shoulder length and diameter, corner radius, overall length, stickout (length below holder), holder, coating and brand match the real tool in the holder it will run in. Pick tools from the master library; do not edit a tool inside one document only.",
+      "why": "Deflection scales with the cube of stickout: 0.75 in real stickout against 0.50 in in Fusion bends 3.4 times more than calculated.",
+      "check": "Spot-check each tool's geometry against the master library and the owner's tool list; ask the owner for any stickout the agent cannot confirm.",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-002",
+      "area": "TOOL",
+      "title": "Micro tools have a real shank and taper",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/MACHINE_PROFILES.md (\"Shop shank rule\")"
+        },
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (INFO `shank_equals_diameter`)"
+        }
+      ],
+      "applies_when": "tools of 1/8 in and smaller",
+      "rule": "A small tool's shank is never equal to its cutting diameter unless the maker says so (shop rule: D <= 1/8 in on a 1/8 in shank; 1/8 < D < 1/4 on a 1/4 in shank). The shaft tab carries the neck taper, so Fusion's shaft and holder clearance sees it.",
+      "why": "A tool modelled with a shank as thin as its flutes hides wall rubbing and holder collisions.",
+      "check": "No `shank_suspect` / `shank_equals_diameter` findings.",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-003",
+      "area": "TOOL",
+      "title": "Reduced-neck tools carry their neck",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/USER_GUIDE_AND_CAVEATS.md (A.1 \"Relieved-Neck Tools\")"
+        }
+      ],
+      "applies_when": "long-reach or relieved-neck tools",
+      "rule": "Enter the maker's shoulder length and neck diameter. Without them the taper is assumed to start at the top of the flutes, which is wrong for these tools.",
+      "check": "Shoulder length and diameter are filled in on every reduced-neck tool.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-004",
+      "area": "TOOL",
+      "title": "Depth past the flutes needs a neck that clears",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "oversight_engine.py (shaft rub)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/USER_GUIDE_AND_CAVEATS.md (C.2 \"Shaft Taper Wall-Rubbing\")"
+        }
+      ],
+      "applies_when": "a wall or floor deeper than the flute length",
+      "rule": "The tool's neck must be smaller than the cutting diameter all the way to the depth cut, plus clearance, or the operation must use Fusion's shaft and holder clearance. A tapered shaft (shank larger than the cutter) must not reach a vertical wall it is cutting.",
+      "check": "No shaft-rub finding; simulation with collisions shows no shaft contact.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-005",
+      "area": "TOOL",
+      "title": "Holder and stickout clear the deepest feature",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/USER_GUIDE_AND_CAVEATS.md (A.2 \"holder collision if feature_depth + 0.050 in > stickout\")"
+        }
+      ],
+      "applies_when": "every op",
+      "rule": "Stickout at least the deepest feature the tool reaches plus 0.050 in, and no longer than needed (choke up when the stickout can be reduced by 0.25 in or more).",
+      "check": "Holder collision check on in each op (Fusion \"Use shaft and holder\" or simulation); ToolWiz geometry inspection shows no holder collision.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-006",
+      "area": "TOOL",
+      "title": "Holder runout matches the cut",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15 (SK / SX collet chucks 0.003 mm)"
+        },
+        {
+          "type": "repo",
+          "text": "data/holders.json"
+        }
+      ],
+      "applies_when": "micro tools, or finishing passes with thin stock",
+      "rule": "Use the holder runout from `data/holders.json` in ToolWiz. For tools of 1/8 in and under, use a precision holder; a standard ER collet's runout can put the whole chip on one flute.",
+      "check": "No `holder_runout` / `reduced_flutes` finding left unexplained.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-007",
+      "area": "TOOL",
+      "title": "One tool number, one definition",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md (\"One tool number with two definitions in the document\", not yet checked by the advisor)"
+        }
+      ],
+      "applies_when": "any setup",
+      "rule": "A tool number appears with one geometry in the document. The only exception is a declared substitution (`50_TOOL_SUBSTITUTION.md`), which must be labelled as such.",
+      "check": "List tools by number; any number with two geometries is either a labelled substitution or an error.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-008",
+      "area": "TOOL",
+      "title": "Coating and grade are recorded",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-16 (grade: name-brand tools are HP, unbranded standard)"
+        },
+        {
+          "type": "repo",
+          "text": "oversight_engine.py (coating fit)"
+        }
+      ],
+      "applies_when": "any tool",
+      "rule": "The tool record names its coating and brand. Do not use AlTiN-class coatings in aluminium where a better tool exists (ZrN, DLC, uncoated); flag unknown coatings, never guess them.",
+      "check": "No unknown-coating finding.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-009",
+      "area": "TOOL",
+      "title": "Cutter compensation in wear mode",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (MACRO_VARIABLES_REFERENCE section 1: Tool Memory Type C)"
+        }
+      ],
+      "applies_when": "any op with cutter compensation",
+      "rule": "The C00 stores diameter wear as a diameter (#12000+T) and the geometry diameter (#13000+T) stays 0, so Fusion ops use compensation type \"Wear\" (or \"Computer\"), never \"In control\". The Blum probing macros overwrite #100 to #199.",
+      "check": "No op posts with \"In control\" compensation.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-020",
+      "area": "TOOL",
+      "title": "The master library is the source",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-16 (repo:docs/WORKFLOW.md step 1; repo:docs/TOOL_SYSTEM_PROJECT_BRIEF.md)"
+        }
+      ],
+      "applies_when": "adding or changing tools",
+      "rule": "Changes go to the master library first, then to the document. A tool already in an open document keeps its own embedded copy until it is re-selected from the library (see CAM-API-004).",
+      "check": "The document tool equals the master library tool.",
+      "why": "",
+      "references": [
+        "CAM-API-004"
+      ]
+    },
+    {
+      "id": "CAM-TOOL-021",
+      "area": "TOOL",
+      "title": "Close the Tool Library dialog before writing library files",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/USER_GUIDE_AND_CAVEATS.md (C.1)"
+        }
+      ],
+      "applies_when": "any script or MCP call that writes a tool library file",
+      "rule": "Make sure the Fusion Tool Library dialog is closed first; Fusion overwrites the file when the dialog closes.",
+      "check": "Ask the owner to close it, or confirm it is not open, before writing.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-030",
+      "area": "TOOL",
+      "title": "Check the tool type is accepted before building the op",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/07-tools-holders-library.md TL-02 (PR 2; Autodesk help pages for each strategy)"
+        }
+      ],
+      "applies_when": "choosing a tool for an operation",
+      "rule": "Autodesk publishes no full compatibility matrix. Known limits: 2D Chamfer needs a tapered tool; 2D Contour shows chamfer fields only with a chamfer tool; Engrave needs a V / chamfer tool; Trace accepts form tools; Circular rejects form tools; Slot needs a tool no wider than the slot; Steep and Shallow undercuts take lollipop, disc, barrel or dovetail on 3-axis; Blend undercuts take lollipop, dovetail or slot mill; Deburr takes ball, lollipop, flat, chamfer, tapered or spot drill; form mills work in most 2D and 3D ops but not most multi-axis. Through MCP, check `compatibleStrategies` / `isGenerationAllowed` before creating the op. Record any combination tested on the shop's Fusion in `LESSONS_LEARNED.md`.",
+      "check": "The op generates without \"invalid tool\" errors.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-031",
+      "area": "TOOL",
+      "title": "Chamfer and spot tools need a tip above zero for 3D ops",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://forums.autodesk.com/t5/fusion-manufacture/3d-adaptive-clearing-with-chamfer-mill/td-p/7631637 (Autodesk staff; catalogue WRK-04)"
+        }
+      ],
+      "applies_when": "a chamfer mill or spot drill in 3D Adaptive, Parallel or other 3D strategies",
+      "rule": "A tip diameter of 0 gives \"Invalid tool type for milling\". Set a small real tip (for example 0.025 mm) that is no larger than the real tool's tip. Avoid near-zero tips on tapered mills: calculation becomes very slow.",
+      "check": "The declared tip is <= the real tip; the op generates.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-TOOL-040",
+      "area": "TOOL",
+      "title": "Ask ToolWiz whether another tool is much faster",
+      "file": "40_TOOLING_CAPABILITY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/TOOL_RECOMMENDER.md"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-12 (production: speed up the process as much as possible)"
+        }
+      ],
+      "applies_when": "every roughing op, and the three longest ops of a setup by cycle time",
+      "rule": "Run `toolwiz_alternative_tools` (HTTP: `POST /api/advice/alternative_tools`) for the cut with the feature's limits (`max_diameter_in`, `min_reach_in`, full slot or not) and sources `library` then `catalog`. Report any alternative it returns (gains of 30 % or more) with its \"why\". A library tool may be proposed for the plan; a catalog tool is a purchase suggestion only. A brand gain is that vendor's chart, not a test: it enters at CAM-FEED-013 like any other tool.",
+      "why": "The largest gains in cycle time usually come from the tool choice (diameter, flute count, reach), not from the feed on the tool already picked.",
+      "check": "The hand-off lists the ops checked and the alternatives found, or \"none over 30 %\".",
+      "references": [
+        "CAM-FEED-013"
+      ]
+    },
+    {
+      "id": "CAM-MAT-001",
+      "area": "MAT",
+      "title": "Use the maker's tool series for the material",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "docs/TOOL_RECOMMENDER.md"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-12 (tools that make the most sense for the materials being cut)"
+        }
+      ],
+      "applies_when": "choosing a tool for a cutting op",
+      "rule": "Pick, from the master library, a tool whose maker lists this material group as a primary application for that series (geometry, flute count, helix, coating and grade are designed together). A general-purpose tool is the fallback and is flagged in the plan. If the library has no tool for the material, say so and propose one (`toolwiz_tool_advice`, `toolwiz_alternative_tools`) instead of running a tool the maker rates as unsuitable.",
+      "why": "The series, not one attribute, is what the maker's speeds and tool life are published for.",
+      "check": "The plan's tool table has a column \"maker's rating for this material\" with the catalog page.",
+      "references": []
+    },
+    {
+      "id": "CAM-MAT-002",
+      "area": "MAT",
+      "title": "Flute count follows chip room",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "choosing between tools of the same diameter",
+      "rule": "Aluminium and other gummy non-ferrous alloys need large flute valleys: use the low flute counts the maker offers for them, and the lowest count for slotting and deep pockets. Steels, stainless and titanium use higher flute counts for a stiffer core, and the highest counts only where radial engagement is light (adaptive roughing, finishing), never in a full slot. Take the actual counts from the maker's series for the material (CAM-MAT-001) and let `toolwiz_alternative_tools` compare them.",
+      "why": "Packed chips break small tools; too few flutes in a hard alloy wastes feed and stiffness.",
+      "check": "No high-flute-count tool in a full-width slot; the plan gives the reason for each flute count.",
+      "references": [
+        "CAM-MAT-001"
+      ]
+    },
+    {
+      "id": "CAM-MAT-003",
+      "area": "MAT",
+      "title": "Coating matches the material",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "oversight_engine.py (coating fit check)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/40_TOOLING_CAPABILITY.md (CAM-TOOL-008)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "choosing a tool",
+      "rule": "Use the coating the maker specifies for the material. In aluminium, avoid aluminium-bearing coatings (AlTiN, TiAlN class) and prefer the maker's non-ferrous coating or a polished uncoated tool; in steels, stainless and titanium, use the maker's coating for that group. An unknown coating is flagged, never guessed (CAM-TOOL-008).",
+      "why": "The wrong coating causes built-up edge in aluminium and early wear in hard alloys.",
+      "check": "No coating-fit finding from the Setup Advisor.",
+      "references": [
+        "CAM-TOOL-008"
+      ]
+    },
+    {
+      "id": "CAM-MAT-004",
+      "area": "MAT",
+      "title": "Corner radius for roughing tough alloys",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "roughing steels, stainless or titanium where the part allows a floor radius or a finishing pass follows",
+      "rule": "Prefer a corner-radius end mill over a sharp-corner one for roughing. Check that the radius is no larger than the model's floor fillet or that a finishing op removes what it leaves (CAM-STOCK-012).",
+      "why": "A sharp corner is the first part of the tool to chip, and a chipped corner ends the tool's life early and unpredictably.",
+      "check": "Each sharp-corner roughing tool in these materials has a reason in the plan.",
+      "references": [
+        "CAM-STOCK-012"
+      ]
+    },
+    {
+      "id": "CAM-MAT-005",
+      "area": "MAT",
+      "title": "Largest tool that fits, shortest reach that clears",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/TOOL_RECOMMENDER.md (\"A larger tool is almost always faster unless the cut is fully engaged\"; stickout changes removal rate by a factor of 3)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/40_TOOLING_CAPABILITY.md (CAM-TOOL-001, CAM-TOOL-005)"
+        }
+      ],
+      "applies_when": "choosing roughing tools",
+      "rule": "Rough with the largest diameter the feature allows (slot width, inside corner radius, CAM-CAD-005) and the shortest flute length and stickout that reach the depth (CAM-TOOL-005). Follow with smaller tools as rest machining only where the large tool cannot reach (CAM-SETUP-011). Confirm the gain with CAM-TOOL-040.",
+      "why": "Stiffness rises steeply with diameter and falls steeply with stickout; both decide how fast and how accurately the tool can cut.",
+      "check": "For each roughing op, the plan states the largest tool the feature allows and why the chosen one is that size.",
+      "references": [
+        "CAM-CAD-005",
+        "CAM-SETUP-011",
+        "CAM-TOOL-005",
+        "CAM-TOOL-040"
+      ]
+    },
+    {
+      "id": "CAM-MAT-010",
+      "area": "MAT",
+      "title": "Aluminium: clear the chips, use the spindle",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-002, CAM-MACH-003)"
+        }
+      ],
+      "applies_when": "aluminium and other free-cutting non-ferrous alloys",
+      "rule": "The limits are usually spindle speed, chip evacuation and chip welding, not tool wear. Plan for the top of the spindle's range where the maker's data allows (CAM-MACH-002), keep chips out of pockets and slots (coolant or air aimed at the cut, CAM-MAT-020; helical entry sized per CAM-LINK-016; fewer flutes in slots, CAM-MAT-002), and never recut chips in a deep pocket.",
+      "why": "Welded or recut chips, not abrasion, are what break small tools in aluminium.",
+      "check": "The plan names how chips leave each pocket and slot deeper than about one tool diameter.",
+      "references": [
+        "CAM-LINK-016",
+        "CAM-MACH-002",
+        "CAM-MAT-002",
+        "CAM-MAT-020"
+      ]
+    },
+    {
+      "id": "CAM-MAT-011",
+      "area": "MAT",
+      "title": "Steels: steady load and heat into the chip",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "carbon, alloy and tool steels",
+      "rule": "Rough with constant-engagement strategies (Adaptive) at the maker's radial engagement for the series, so heat leaves in the chip. Do not mix intermittent coolant with high-speed dry cutting on coated carbide: follow the maker's coolant statement for the series (CAM-MAT-020). On hardened steel, use only tools the maker rates for that hardness.",
+      "why": "Uneven engagement and thermal shock chip carbide edges.",
+      "check": "The plan gives the maker's engagement and coolant statement for each steel roughing tool.",
+      "references": [
+        "CAM-MAT-020"
+      ]
+    },
+    {
+      "id": "CAM-MAT-012",
+      "area": "MAT",
+      "title": "Stainless and titanium: never rub, never dwell",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/20_STOCK_AWARENESS.md (CAM-STOCK-013)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/60_LINKING_AND_ENTRY.md (CAM-LINK-012)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "austenitic and precipitation-hardening stainless, titanium alloys, nickel alloys",
+      "rule": "Keep every flute cutting a real chip: chip load at or above the maker's minimum (CAM-LIFE-006), finishing stock thick enough to cut (CAM-STOCK-013), no spring passes that only rub. No dwell in the cut and no feed drop to near zero in corners: use arc lead-in and lead-out (CAM-LINK-014), corner blending (Minimum Cutting Radius) and constant-engagement roughing with light radial and full axial engagement. Ramp angles follow CAM-LINK-012. Coolant is required unless the maker says otherwise (CAM-MAT-020).",
+      "why": "These alloys harden where a tool rubs or pauses, and the next pass then cuts the hardened skin.",
+      "check": "Simulation shows no plunge or stop on a finished wall; no finishing op is below the maker's minimum chip load.",
+      "references": [
+        "CAM-LIFE-006",
+        "CAM-LINK-012",
+        "CAM-LINK-014",
+        "CAM-MAT-020",
+        "CAM-STOCK-013"
+      ]
+    },
+    {
+      "id": "CAM-MAT-013",
+      "area": "MAT",
+      "title": "Cut direction is climb unless there is a reason",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/06-common-passes-linking.md PAS-07 (\"climb usually gives a better finish in metal but needs a rigid machine\")"
+        }
+      ],
+      "applies_when": "every milling op",
+      "rule": "Use climb milling for carbide tools. Use conventional only for a stated reason (a thin wall that climb would pull in, a hard skin or scale on the first pass, a hand of cut that requires it) and \"Both ways\" only for roughing where the maker allows it. Name the direction in the plan for any op that is not climb.",
+      "why": "Climb cutting starts each chip thick and gives longer tool life and better finish on a machine without backlash.",
+      "check": "The op's direction is Climb, or the plan gives the reason.",
+      "references": []
+    },
+    {
+      "id": "CAM-MAT-020",
+      "area": "MAT",
+      "title": "Coolant is chosen per material and tool, and checked in the code",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/80_VERIFICATION.md (CAM-VER-030 reads coolant in the posted code)"
+        }
+      ],
+      "applies_when": "every cutting op",
+      "rule": "Set each op's coolant from the maker's statement for the tool series in this material (flood, air, mist, through-tool, or dry) and the machine's fitted options, which the owner confirms once in `SHOP_ENTITLEMENTS.md`. Deep holes, slots and pockets need coolant or air that reaches the cut. Never leave Fusion's default coolant unreviewed. If a chatter or wear problem is reported, check coolant before changing feeds.",
+      "why": "Coolant decides chip evacuation in aluminium and tool life in stainless and titanium; the wrong mode on coated carbide in steel cracks edges.",
+      "check": "The plan's tool table has a coolant column with its source; the posted coolant codes match (CAM-VER-030).",
+      "references": [
+        "CAM-VER-030"
+      ]
+    },
+    {
+      "id": "CAM-MAT-030",
+      "area": "MAT",
+      "title": "Chatter is a finding, with a fixed order of fixes",
+      "file": "45_MATERIAL_STRATEGY.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cutlog.py (chatter is logged per cut)"
+        }
+      ],
+      "applies_when": "the owner reports chatter, or a finish shows it",
+      "rule": "Log it (`LESSONS_LEARNED.md`, and the tool's row in `TOOL_LIFE_LOG.md`). Fix in this order and change one thing at a time: (1) shorten stickout or use a stiffer holder (CAM-TOOL-005, CAM-TOOL-006), (2) reduce radial engagement and keep the chip load, (3) change spindle speed up or down by a step the owner agrees, (4) change to a variable-pitch or different flute-count tool. Do not answer chatter by lowering the feed alone.",
+      "why": "Lower feed with the same speed thins the chip and often makes chatter and wear worse.",
+      "check": "The lessons entry names the fix that worked.",
+      "references": [
+        "CAM-TOOL-005",
+        "CAM-TOOL-006"
+      ]
+    },
+    {
+      "id": "CAM-SUB-001",
+      "area": "SUB",
+      "title": "Substitute only when no native path does the job",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (substitution as a deliberate technique)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "considering any substitution",
+      "rule": "First check whether a native option exists: the real tool's own type in another operation, a Form Mill tool with the real profile (CAM-SUB-004), or a different strategy. Substitute only when none gives the needed path. Record why in the plan.",
+      "why": "Each substitution moves checks from Fusion to the agent and the operator.",
+      "check": "The plan names the native options tried and why each failed.",
+      "references": [
+        "CAM-SUB-004"
+      ]
+    },
+    {
+      "id": "CAM-SUB-002",
+      "area": "SUB",
+      "title": "Declared cutting profile equals the real one where it cuts",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "every substitution",
+      "rule": "Where the declared tool cuts finished surfaces, its profile must equal the real tool's: same cutting diameter, same edge position in Z, same corner shape at the surfaces that matter. Where it differs (for example a V-shaped thread-mill tooth declared as a flat-bottom slot mill), the finished shape will differ: model the real result and confirm the owner accepts it.",
+      "why": "The toolpath is computed for the declared shape; the part gets the real shape.",
+      "check": "A sketch or section of the real tool over the declared tool at the feature, in the hand-off.",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-003",
+      "area": "SUB",
+      "title": "Declared envelope is never smaller than the real one",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "every substitution",
+      "rule": "Neck diameter, neck length, shank, overall length, stickout and holder in the declared record must be at least as large as the real tool's everywhere they could touch something. If the declared type cannot carry the real neck (for example no neck field), make its shank or holder geometry larger to cover it.",
+      "why": "Fusion's collision checks only see the declared envelope; a thin declared neck hides a real collision.",
+      "check": "Side-by-side dimensions of real and declared tools in the plan; every envelope dimension declared >= real.",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-004",
+      "area": "SUB",
+      "title": "Verify with the real shape (Form Mill)",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/FORM-MILL-OVERVIEW.htm (form mill: half-profile sketch revolved; works with most 2D and 3D strategies; the path is computed from an approximated end mill but simulation shows the form)"
+        }
+      ],
+      "applies_when": "every substitution, before hand-off",
+      "rule": "Build a Form Mill tool from a half-profile sketch of the real tool (cutting teeth, neck, shank). Duplicate the substituted operation, switch the copy to the Form Mill tool without regenerating changes to the path where Fusion allows, or regenerate and compare, then run Simulate with stock and collisions on. Keep the copy suppressed and label it \"VERIFY ONLY - do not post\". If the Form Mill itself can drive the needed operation, prefer it over the substitution.",
+      "why": "This is the only way to see the real tool against the stock inside Fusion.",
+      "check": "Simulation report for the verify copy: no collisions, no gouges, removed material matches the plan.",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-005",
+      "area": "SUB",
+      "title": "The posted tool is the real tool",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "every substitution",
+      "rule": "The declared record uses the real tool's number, length offset and diameter offset numbers, and its description starts with `SUB:` and names the real tool, e.g. `SUB: Thread mill T22 3/8-16 single-form, declared as slot mill`. The tool's Z reference (tip / compensation point / tip offset) is set so the programmed Z is where the operator's tool-length offset puts the real tool.",
+      "why": "The machine knows only the tool number and offsets; the operator must see what the program really expects.",
+      "check": "Posted code: tool-change block has the real T, H and D numbers and the `SUB:` comment; first cutting Z matches the plan.",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-006",
+      "area": "SUB",
+      "title": "Feeds and speeds come from the real tool",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (operation kind follows the Fusion tool type)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "every substitution",
+      "rule": "Use the real tool maker's data for chip load, speed and engagement. ToolWiz and the Setup Advisor classify by the declared Fusion type, so their numbers for a substituted op are for the wrong tool: do not apply an advisor plan to a `SUB:` operation, and say so in the hand-off. Reduce from the maker's slotting or threading data when the substituted path loads more teeth or more width than the real tool's normal use.",
+      "why": "A thread mill's teeth are weaker than a keyseat cutter's; feeding it as a keyseat breaks it.",
+      "check": "The op's speed and feed cite the real tool's data; no advisor plan applied.",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-007",
+      "area": "SUB",
+      "title": "Direction, rotation and coolant follow the real tool",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "every substitution",
+      "rule": "Spindle direction matches the real tool's hand of cut; climb or conventional is chosen for the real tool; coolant and through-spindle settings match the real tool.",
+      "check": "Posted M03/M04 and coolant codes match the real tool.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-008",
+      "area": "SUB",
+      "title": "Library and documentation",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/40_TOOLING_CAPABILITY.md (CAM-TOOL-007, CAM-TOOL-020)"
+        }
+      ],
+      "applies_when": "a substitution is used more than once",
+      "rule": "Store the declared record in the master library next to the real tool, with the `SUB:` description, so it is reused rather than re-invented. Never overwrite the real tool's record with the declared one. Log the first use of each substitution pattern in `LESSONS_LEARNED.md`, and promote its pattern below to `vetted` after a good cut.",
+      "check": "Master library holds both records; lessons log has the entry.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-101",
+      "area": "SUB",
+      "title": "Thread mill declared as slot mill (keyseat) for an undercut or groove",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (example given by the owner)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "https://forums.autodesk.com/t5/fusion-manufacture/saw-blade-problem/td-p/12515148 (Autodesk staff: disc cutters defined as Slot Mill; catalogue WRK-01, WRK-02)"
+        }
+      ],
+      "applies_when": "an internal or external undercut / relief groove that a thread mill can reach and no slot mill on hand fits",
+      "rule": "Declare a Slot Mill with: cutting diameter = the thread mill's tooth tip diameter; cutting width (flute length) = the tooth width at the depth that matters (a single-form tooth is V-shaped: the groove floor is not flat); neck diameter and length = the thread mill's real neck (never declared smaller, CAM-SUB-003); Z reference at the tooth's tip line. Build the Slot Mill as Autodesk staff describe for disc cutters: head diameter and thickness on the Cutter tab, the neck and the larger shank as stepped sections on the Shaft tab, and shoulder length = flute length (this avoids the \"Cylinder must have smaller radius than top of cone\" error). Program with 2D Contour (groove edge), 3D Contour (undercut faces), Blend, or Steep and Shallow with Machine Undercuts, at the groove height, with a radial lead-in (no plunge into the wall) and the radial depth per pass from the thread mill maker.",
+      "why": "A thread mill's profile cutter can cut a groove; the Thread operation cannot make one.",
+      "check": "CAM-SUB-002 section shows the groove shape the V-tooth makes; Form Mill verify (CAM-SUB-004); real tool's neck clears the bore entry; radial passes small enough for thread-mill teeth.",
+      "references": [
+        "CAM-SUB-002",
+        "CAM-SUB-003",
+        "CAM-SUB-004"
+      ]
+    },
+    {
+      "id": "CAM-SUB-102",
+      "area": "SUB",
+      "title": "High-feed mill declared as a bull nose with the programming radius",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "(tool makers publish a \"programming radius\" for high-feed geometries)"
+        },
+        {
+          "type": "owner",
+          "text": "'s high-feed plans in repo:docs/STRATEGY_DEFINITIONS.md"
+        }
+      ],
+      "applies_when": "a high-feed end mill whose Fusion record would otherwise be a flat end mill",
+      "rule": "Declare it as a Bull Nose end mill with the maker's programming radius and the maker's maximum depth of cut as flute length. Expect leftover material at walls and floors equal to the difference between the real profile and the programming radius (the maker gives it); leave at least that much as stock.",
+      "check": "Stock to leave >= the maker's leftover; finishing pass planned to remove it.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-103",
+      "area": "SUB",
+      "title": "Spot drill or chamfer drill declared as a chamfer mill",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "chamfering edges or engraving with a spot drill",
+      "rule": "Declare a Chamfer Mill with the spot drill's included angle, a tip diameter of 0 (or the real web / flat), and the real shank. Use 2D Chamfer, Trace or Engrave. Keep the chamfer depth inside the angled flank (never into the shank step).",
+      "check": "Chamfer width plus tip offset below the flank length; edge op has a lead-in (CAM-SETUP-013).",
+      "why": "",
+      "references": [
+        "CAM-SETUP-013"
+      ]
+    },
+    {
+      "id": "CAM-SUB-104",
+      "area": "SUB",
+      "title": "Face mill or insert cutter declared as an end mill with its effective corner",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "a face mill or indexable cutter is not in the library as its own type",
+      "rule": "Declare a Face Mill if available; otherwise a Bull Nose with the insert's corner radius and the body diameter, flute length = maximum depth of cut. Never use it in a path that plunges or ramps beyond the maker's ramp angle.",
+      "check": "Ramp angle at or below the maker's; no plunge moves.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-105",
+      "area": "SUB",
+      "title": "Ball end mill on a long neck declared as a lollipop",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "a back-side undercut reached with a ball end mill whose neck is smaller than the ball",
+      "rule": "Only when the neck really is smaller than the ball diameter. Declare a Lollipop with the ball diameter and the real neck; otherwise the substitution is invalid.",
+      "check": "Neck diameter < ball diameter on the real tool; Form Mill verify.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-106",
+      "area": "SUB",
+      "title": "Back chamfer with 2D Contour and stock-to-leave expressions",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://forums.autodesk.com/t5/fusion-manufacture-forum/back-chamfer-how-to/m-p/11797536 (Autodesk staff; catalogue WRK-03)"
+        }
+      ],
+      "applies_when": "chamfering the underside of an edge with a back-chamfer (undercut chamfer) tool",
+      "rule": "Use 2D Contour with the back-chamfer tool and drive the cut position with radial and axial Stock to Leave expressions built from tool diameter, tip diameter, taper angle, chamfer width and tip offset; save the op as a template once proven. 2D Contour has no lead-to-centre, so use a horizontal lead with a 135 deg sweep; Circular has lead-to-centre but rejects form tools.",
+      "why": "No native back-chamfer operation exists; this is the documented staff workaround.",
+      "check": "Simulate with collisions on; the tool body clears the hole on entry and exit; chamfer width measured on the simulated stock.",
+      "references": []
+    },
+    {
+      "id": "CAM-SUB-107",
+      "area": "SUB",
+      "title": "Tools always point along Z; side-cutting needs Tool Orientation",
+      "file": "50_TOOL_SUBSTITUTION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://forums.autodesk.com/t5/fusion-manufacture/saw-blade-problem/td-p/12515148 (Autodesk staff; catalogue TL-08, WRK-05)"
+        }
+      ],
+      "applies_when": "a cutter whose real axis is not the spindle axis (angle heads), or a blade defined in its own plane",
+      "rule": "Library tools cannot be defined with the shaft in the blade plane. Define the cutter on the Z axis (usually as a Slot Mill) and present it with the op's Tool Orientation; angle heads need post changes and the owner's sign-off.",
+      "check": "Posted code and machine simulation reviewed by the owner before any angle-head use.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-001",
+      "area": "LINK",
+      "title": "Heights are stated in absolute terms in the plan",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "field-log",
+          "text": "docs/FIELD_TEST_LOG.md (2026-11-15, \"Depths of about 3 in\": heights set from a selection read as offsets)"
+        }
+      ],
+      "applies_when": "reading or setting an op's heights",
+      "rule": "When a height is \"from selection\", \"from hole bottom\" or \"from model top\", Fusion reports the offset, not the absolute Z. The agent reads the reference too and writes the absolute Z in the plan. Never compute a depth by subtracting a relative bottom from an absolute top.",
+      "why": "That subtraction produced 3 in \"depths\" on 0.19 in flute tools.",
+      "check": "The plan's depth for each op equals (top Z - bottom Z) with both in WCS coordinates.",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-002",
+      "area": "LINK",
+      "title": "Clearance and retract heights clear the fixture",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "every op",
+      "rule": "Clearance height clears the tallest fixture part and the stock top by a safe margin; retract height clears the stock between cuts. Use the lowest safe values to save time, but never below the fixture.",
+      "check": "Simulation with fixture shows no rapid move through fixture or stock.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-003",
+      "area": "LINK",
+      "title": "Depth of cut fits the flutes",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (STOP `stepdown_over_flute`)"
+        }
+      ],
+      "applies_when": "every cutting op",
+      "rule": "Maximum stepdown never exceeds the flute length; with a tapered or necked tool, the depth below the flutes is governed by CAM-TOOL-004.",
+      "check": "No `stepdown_over_flute` finding.",
+      "why": "",
+      "references": [
+        "CAM-TOOL-004"
+      ]
+    },
+    {
+      "id": "CAM-LINK-010",
+      "area": "LINK",
+      "title": "Never plunge a cutter that is not centre-cutting",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "pocketing, adaptive, slots",
+      "rule": "Enter by ramp (helical preferred) or from outside the stock, or into a pre-drilled hole. Straight plunges only with a centre-cutting tool and only when no ramp fits.",
+      "check": "No plunge moves into solid stock in the simulation, other than drilling.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-011",
+      "area": "LINK",
+      "title": "Ramp angles: never raised by the advisor",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15"
+        },
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md (\"The advisor never raises a ramp angle\")"
+        }
+      ],
+      "applies_when": "setting or changing a ramp angle",
+      "rule": "The agent never raises the owner's ramp angle. Speeds & Feeds may raise one only together with a lighter cut (lower feed or depth) in the same change, and says so in its preview. A ramp is lowered only beyond a tolerance of max(1 deg, 15 %).",
+      "check": "Write preview shows no higher ramp angle without the matching lighter cut.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-012",
+      "area": "LINK",
+      "title": "Titanium and nickel ramp angles are capped",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "commit b84ace8 (ToolWiz v5.0.0, \"Ti ramp safety cap\", `physics_v2/ramp.py` `HARD_ALLOY_RAMP_CAP_DEG`)"
+        }
+      ],
+      "applies_when": "ramping in titanium or high-temperature nickel alloys",
+      "rule": "Use ToolWiz's ramp angle, which is capped at 1.5 / 2.5 / 3.5 deg in titanium and 1.0 / 2.0 / 3.0 deg in nickel alloys (0 / 50 / 100 % aggressiveness); do not override it upward.",
+      "check": "The op's ramp angle is at or below ToolWiz's.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-013",
+      "area": "LINK",
+      "title": "Ramp and plunge feed set on every cutting op, never above the cutting feed",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15 (field log, fourth round)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md"
+        }
+      ],
+      "applies_when": "every cutting op, including finishing and facing",
+      "rule": "Ramp feed and plunge feed are always set explicitly and are at or below the cutting feed (50 to 75 % of it in a full-width slot).",
+      "check": "For every op, ramp <= cutting and plunge <= cutting; neither is zero (see CAM-API-002).",
+      "why": "",
+      "references": [
+        "CAM-API-002"
+      ]
+    },
+    {
+      "id": "CAM-LINK-016",
+      "area": "LINK",
+      "title": "Helix size and ramp limits",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUIDA73542E9-ED9C-4BD9-A87D-3A0ECA8BEB41.htm (catalogue LNK-06, HGT-04)"
+        }
+      ],
+      "applies_when": "helical or profile ramps",
+      "rule": "Size the helix so the tool's path overlaps its centre (about 1.8 x D in 2D Pocket, about 1 x D in 3D Adaptive): too large leaves a boss, too small chokes chip evacuation. Use Maximum Ramp Stepdown to limit full-width load and lower the Ramp Clearance Height to cut air time. Ramp angle per CAM-LINK-011 and CAM-LINK-012.",
+      "check": "No boss left at the ramp centre in simulation.",
+      "why": "",
+      "references": [
+        "CAM-LINK-011",
+        "CAM-LINK-012"
+      ]
+    },
+    {
+      "id": "CAM-LINK-014",
+      "area": "LINK",
+      "title": "Lead-ins on finishing and edge passes",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-16 (\"A chamfer mill is always a finishing pass and always has a lead-in\")"
+        }
+      ],
+      "applies_when": "finishing walls, chamfers, deburrs",
+      "rule": "Use an arc lead-in and lead-out tangent to the finished wall, so the tool never dwells or plunges on a finished surface.",
+      "check": "Lead-in and lead-out on; no entry mark on the finished wall in simulation.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-015",
+      "area": "LINK",
+      "title": "A shallow ramp can be a symptom",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15 (CAUTION `ramp_shallow_cut_aggressive`)"
+        }
+      ],
+      "applies_when": "a ramp angle looks very shallow",
+      "rule": "Before steepening a shallow ramp, check whether the cut itself (speed, feed, depth) is too aggressive; fix that first.",
+      "check": "No `ramp_shallow_cut_aggressive` finding unexplained.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-020",
+      "area": "LINK",
+      "title": "Keep the tool down where it is safe",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUIDA73542E9-ED9C-4BD9-A87D-3A0ECA8BEB41.htm (2D Adaptive reference; catalogue LNK-01 to LNK-04)"
+        }
+      ],
+      "applies_when": "adaptive and 3D roughing; 2D ops with Keep Tool Down",
+      "rule": "Use stay-down linking within cleared areas (Stay-Down Level, higher for slow-retracting machines at some calculation cost); set Maximum Stay-Down Distance so long links still retract; use a small Lift Height rather than a full retract across cleared material. Retraction policy: Minimum or Full; use Shortest path only if the control moves G0 in a straight line. Where a dog-leg rapid could clip stock, use High Feedrate Mode to turn those rapids into G1. Safe Distance is measured after stock to leave, so raise it when stock is negative.",
+      "check": "Simulation shows no link move dragging through uncut stock.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LINK-021",
+      "area": "LINK",
+      "title": "Rapids are checked against in-process stock",
+      "file": "60_LINKING_AND_ENTRY.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "every op",
+      "rule": "Rapid moves at retract height must clear the in-process stock, not only the finished model.",
+      "check": "Stock simulation with \"rapid collision\" on shows none.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-001",
+      "area": "HOLE",
+      "title": "Every hole has a stated process",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-01, DRL-03"
+        }
+      ],
+      "applies_when": "planning any hole",
+      "rule": "The plan lists, per hole group: diameter, depth, through or blind, tolerance or thread, and the sequence of tools (spot, drill, then ream, bore, tap or thread mill as needed). Group holes with the same process into one op using Fusion's same-diameter and same-depth filters so later holes join automatically (catalogue `DRL-04`).",
+      "why": "Holes are where small tools break most often, and an unstated process hides a missing step (no spot, wrong tap drill).",
+      "check": "Each hole in the model appears in the plan's hole table.",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-002",
+      "area": "HOLE",
+      "title": "Start the hole so the drill does not walk",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "drilling",
+      "rule": "Follow the drill maker's instruction for starting: many solid-carbide and self-centring drills must **not** be spot drilled or need a spot with a larger point angle than the drill; other drills need a spot. Where a spot is used, its angle and diameter come from the maker's guidance and the chamfer wanted on the hole. On angled or curved surfaces, mill a flat first.",
+      "why": "A wrong spot chips a carbide drill's corners; no spot lets a long drill walk.",
+      "check": "The plan gives the maker's starting instruction for each drill.",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-003",
+      "area": "HOLE",
+      "title": "Choose the cycle by depth and chip",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-01 (cycle catalogue and peck parameters)"
+        }
+      ],
+      "applies_when": "choosing a drilling cycle",
+      "rule": "Shallow holes (under about 3 x D, per the catalogue): Drilling. Deeper holes with chips that break: Chip breaking. Deep holes that need chips cleared and coolant let in: Deep drilling with full retract. Depth limits and peck depths for a given drill come from its maker (through-coolant and parabolic drills go deeper without pecking). Use Break through where exit burrs or breakage at exit matter. Small drills (1/8 in and under) in deep holes always use a cycle that clears chips unless the maker says otherwise.",
+      "why": "Packed flutes break drills; needless full retracts waste cycle time.",
+      "check": "The plan gives depth in diameters and the cycle for each drill, with the maker's limit.",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-004",
+      "area": "HOLE",
+      "title": "Drill depth accounts for the point and the next tool",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/60_LINKING_AND_ENTRY.md (CAM-LINK-001)"
+        }
+      ],
+      "applies_when": "setting drill depth",
+      "rule": "State depths as absolute Z (CAM-LINK-001). Through holes: the full diameter clears the far face (\"drill tip through bottom\" with a break-through amount) and the plan checks what is under the part (vise, parallels, fixture). Blind holes for tapping or reaming: full-diameter depth leaves the clearance the tap or reamer maker requires below the thread or reamed depth, and the drill point does not break through a floor or wall.",
+      "why": "A tap that bottoms on the drill cone breaks; a drill through the part into a parallel breaks too.",
+      "check": "Simulation shows no drill contact with the fixture; each tapped blind hole states drilled depth against thread depth.",
+      "references": [
+        "CAM-LINK-001"
+      ]
+    },
+    {
+      "id": "CAM-HOLE-005",
+      "area": "HOLE",
+      "title": "Holder and flute clearance on deep holes",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-02 (drill collision modes)"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/80_VERIFICATION.md (CAM-VER-011)"
+        }
+      ],
+      "applies_when": "holes near walls or deeper than the drill's flute length allows",
+      "rule": "Turn on the drill op's Shaft and Holder check and \"Use Flute\" so Fusion checks flute length. For a short-then-long drill pair, use Trimmed with \"Remaining holes from operation\". Flute length must exceed hole depth by the chip-clearance margin the maker gives.",
+      "check": "No holder, shaft or flute collision in the op or in simulation.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-006",
+      "area": "HOLE",
+      "title": "Toleranced holes are finished, not just drilled",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/02-toolpaths-2d.md TP2-13, TP2-14 (Bore, Circular)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/06-common-passes-linking.md PAS-05, PAS-08"
+        }
+      ],
+      "applies_when": "a hole with a size, position or finish tolerance tighter than a drill holds",
+      "rule": "Finish by reaming (stock left for the reamer from its maker), by Bore or Circular milling with wear compensation and a repeat pass, or by a boring cycle. Position-critical holes are spotted or milled, not left to a long drill. State which in the plan with the tolerance.",
+      "check": "Each toleranced hole has a finishing step and a way to adjust size (wear offset or reamer choice).",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-HOLE-010",
+      "area": "HOLE",
+      "title": "Tapping: right drill, synchronised feed, chips cleared",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/70_FEEDS_AND_SPEEDS.md (CAM-FEED-006)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-01 (tapping cycles)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "tapping",
+      "rule": "Tap drill size comes from the tap maker's chart for the thread and tap type (cut taps and form taps use different drills). Use form taps only in materials the maker lists as formable. Feed equals rpm x pitch (CAM-FEED-006). Blind holes use a tap style that brings chips out (or a form tap) and have clearance below the thread (CAM-HOLE-004). The tap follows a breakage check on its drill in production (CAM-LIFE-004). Read the posted tapping cycle and spindle speed the first time each tap is used (CAM-VER-030).",
+      "why": "Most broken taps trace to the wrong drill, packed chips or a hole that was never drilled.",
+      "check": "The plan gives the tap maker's drill size and tap type for each thread; feed / rpm = pitch.",
+      "references": [
+        "CAM-FEED-006",
+        "CAM-HOLE-004",
+        "CAM-LIFE-004",
+        "CAM-VER-030"
+      ]
+    },
+    {
+      "id": "CAM-HOLE-011",
+      "area": "HOLE",
+      "title": "Choose thread milling where a broken tap would scrap the part",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/02-toolpaths-2d.md TP2-15 (Thread milling)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-05"
+        }
+      ],
+      "applies_when": "threads in stainless, titanium or hardened steel, threads near the bottom of a blind hole, large or adjustable-fit threads, and expensive parts late in the process",
+      "rule": "Prefer thread milling in these cases; prefer tapping for speed in free-cutting materials and small standard threads in production. For thread milling: model the thread with Fusion's Hole / Thread feature so the op can use the Automatic method, set Pitch Diameter Offset when the hole is modelled at minor size, cut in the number of radial passes the maker gives, use wear compensation, and add a repeat pass when the gauge fit needs it. Feeds use the maker's data at the tool's cutting diameter with the bore correction for helical moves (CAM-SETUP-024).",
+      "why": "A thread mill that breaks leaves a hole that can be saved; fit is adjustable with an offset.",
+      "check": "The plan says tap or thread mill for each thread, with the reason; thread-mill ops show passes and compensation.",
+      "references": [
+        "CAM-SETUP-024"
+      ]
+    },
+    {
+      "id": "CAM-HOLE-012",
+      "area": "HOLE",
+      "title": "Chamfer or deburr hole entries in the cycle",
+      "file": "65_HOLES_AND_THREADS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/10_SETUP_STRATEGY.md (CAM-SETUP-013)"
+        }
+      ],
+      "applies_when": "drilled and tapped holes",
+      "rule": "Put the entry chamfer on tapped holes before tapping (from the spot, where the drill maker allows one, or a chamfer op after drilling), sized to the thread's major diameter as the drawing or the owner specifies. Other hole chamfers follow CAM-SETUP-013.",
+      "why": "A chamfer cut after tapping raises a burr into the thread.",
+      "check": "For each tapped hole the chamfer op comes before the tap.",
+      "references": [
+        "CAM-SETUP-013"
+      ]
+    },
+    {
+      "id": "CAM-FEED-001",
+      "area": "FEED",
+      "title": "Retired, replaced by CAM-FEED-010",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "retired",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (manufacturer first, see CAM-FEED-010)"
+        }
+      ],
+      "rule": "Was \"ToolWiz first, then the maker, then ask\". Replaced by CAM-FEED-010, which makes the maker's published data the default and ToolWiz the check.",
+      "applies_when": "",
+      "why": "",
+      "check": "",
+      "references": [
+        "CAM-FEED-010"
+      ],
+      "replaced_by": [
+        "CAM-FEED-010"
+      ]
+    },
+    {
+      "id": "CAM-FEED-010",
+      "area": "FEED",
+      "title": "The manufacturer's published data is the default",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (\"always default to the manufacturers for a particular tool if the part number is specified and you can find the manufacturers speeds and feeds data in their published data\")"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-12 (start at 65 %, compare with other vendors and ToolWiz)"
+        }
+      ],
+      "applies_when": "any speed, feed, chip load, depth or stepover for a tool",
+      "rule": "When the tool's part number is known and the maker publishes speeds and feeds for it (catalog, website, calculator, PDF chart), start from that data for the material and strategy, at the operating point set by CAM-FEED-013. Also run ToolWiz for the same tool, material, engagement, stickout and holder (CAM-FEED-013), and compare the maker with similar tools from other vendors (CAM-FEED-014). With no part number or no published data, use ToolWiz. With neither, ask the owner.",
+      "why": "The maker knows its own geometry, grade and coating; ToolWiz knows the shop's machine, holder and setup; other vendors show whether this maker's chart is cautious or optimistic.",
+      "check": "The hand-off names the maker's document (URL or catalog page, retrieval date) for each tool, the maker's low / mid / high values, ToolWiz's value and the chosen value.",
+      "references": [
+        "CAM-FEED-013",
+        "CAM-FEED-014"
+      ]
+    },
+    {
+      "id": "CAM-FEED-011",
+      "area": "FEED",
+      "title": "Retired, replaced by CAM-FEED-013",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "retired",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-12 (start at 65 % for production, see CAM-FEED-013)"
+        }
+      ],
+      "rule": "Was \"use the maker's middle value; only suggest moving when ToolWiz sits in an outer third\". It never wrote above the middle of the range. Replaced by CAM-FEED-013, which starts at 65 % and keeps the check of where ToolWiz sits.",
+      "applies_when": "",
+      "why": "",
+      "check": "",
+      "references": [
+        "CAM-FEED-013"
+      ],
+      "replaced_by": [
+        "CAM-FEED-013"
+      ]
+    },
+    {
+      "id": "CAM-FEED-013",
+      "area": "FEED",
+      "title": "Start at 65 % of the maker's range, limited by ToolWiz",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-12 (\"Our tools are primarily 1/4 in and smaller so the spindle rigidity is not a critical issue. So 65% is a good starting point\"; production is the primary use case)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-11 (outside the maker's min / max needs a deeper analysis; at an extreme, understand it and notify)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/HANDOFF.md (0 / 50 / 100 % aggressiveness = bottom / middle / top of the vendor range)"
+        }
+      ],
+      "applies_when": "every tool with maker data (CAM-FEED-010), production and prototype work alike",
+      "rule": "Put the maker's range for surface speed and for chip load (adjusted for the op's radial engagement and the maker's own chip-thinning rule) on a 0 to 100 % scale, min to max.\n1. **Default operating point:** 65 % on both scales for name-brand tools. A tool with a logged operating point for this material and strategy (CAM-FEED-015, `TOOL_LIFE_LOG.md`) uses the logged point instead. Unbranded tools stay at 50 % (CAM-FEED-005).\n2. **ToolWiz limit:** run ToolWiz at the same aggressiveness (65 %, or the logged point) for the same tool, material, engagement, stickout, holder and machine. If ToolWiz's result is lower than the maker's value because of a real constraint (deflection, spindle power or torque, rpm limit, runout, chip thinning), use the lower value and name the constraint in the hand-off. Tools over 1/4 in always get this power check (CAM-MACH-003).\n3. **Never below the maker's minimum chip load.** If a constraint forces the chip load under the maker's minimum, reduce depth or width of cut instead (CAM-LIFE-006).\n4. **Position report:** state where the written value sits on the maker's scale. 90 to 100 % is an extreme: tell the owner why before writing. Outside the maker's min / max is a significant discrepancy: write nothing until CAM-FEED-012 has run.",
+      "why": "The shop is moving into production and wants the fastest cycle that keeps tool life predictable. On tools of 1/4 in and under, the tool, not the BT30 spindle, is normally the limit, so the middle of the chart leaves speed unused.",
+      "check": "The hand-off shows, per tool: maker min / max, the written value, its position in percent for speed and chip load, ToolWiz's value and limiting constraint.",
+      "references": [
+        "CAM-FEED-005",
+        "CAM-FEED-010",
+        "CAM-FEED-012",
+        "CAM-FEED-015",
+        "CAM-LIFE-006",
+        "CAM-MACH-003"
+      ]
+    },
+    {
+      "id": "CAM-FEED-014",
+      "area": "FEED",
+      "title": "Compare the maker with similar tools from other vendors",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-12 (\"Sometimes a manufacturer is conservative and other times they are aggressive depending on the company. We can compare to other vendors of similar tools and coating to get a good idea and also check with Tool Wiz\")"
+        },
+        {
+          "type": "repo",
+          "text": "docs/TOOL_RECOMMENDER.md"
+        },
+        {
+          "type": "repo",
+          "text": "data/model_v2/consensus_by_vendor.json"
+        }
+      ],
+      "applies_when": "every tool with maker data, the first time it is used for a material and strategy",
+      "rule": "Compare the maker's range with at least two other vendors' published data for a similar tool: same diameter, flute count, similar flute length and coating family, same material and strategy. Use ToolWiz's vendor charts first (`consensus_by_vendor.json`, `toolwiz_tool_advice`, `toolwiz_alternative_tools`), then the vendors' own published charts. Classify the maker as **conservative** (its maximum is below the others' middle), **typical**, or **aggressive** (its 65 % point is above the others' maximum). Report the classification. For a conservative maker, propose a higher starting point to the owner; for an aggressive maker, propose starting at the top of the other vendors' range instead. Do not apply either without the owner's OK (CAM-PROC-004). Record the classification in `TOOL_LIFE_LOG.md` so it is done once per tool, material and strategy.",
+      "why": "65 % of a cautious chart and 65 % of an optimistic chart are different cuts.",
+      "check": "The hand-off lists the vendors compared, their ranges with sources, and the classification.",
+      "references": [
+        "CAM-PROC-004"
+      ]
+    },
+    {
+      "id": "CAM-FEED-015",
+      "area": "FEED",
+      "title": "Step up after a clean run, step down after a bad one",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-12 (yes to proposing a step up after a tool runs a job cleanly)"
+        },
+        {
+          "type": "practice",
+          "text": "(step size and the clean-run test are this book's starting values, to be tuned from the log)"
+        }
+      ],
+      "applies_when": "planning a job with a tool that has a logged run in the same material and strategy",
+      "rule": "A run is **clean** when the tool reached its planned life (CAM-LIFE-002) with no breakage or chipping, wear at each planned check inside its limit (CAM-LIFE-003), parts in tolerance, and no chatter reported. After a clean run, propose a step up of 5 to 10 points on the maker's scale for the next run, chip load first, then surface speed (CAM-LIFE-006). Never past the maker's maximum or a ToolWiz constraint (CAM-FEED-013), and one step per run. After a run that was not clean, propose a step down of 10 points on the scale that explains the failure (speed for flank wear and heat, chip load or engagement for chipping, breakage and deflection) and log the cause. Every step is shown in the write preview (CAM-PROC-004) and logged (CAM-LIFE-007).",
+      "why": "A fixed starting point is only a guess; the log is what finds the fastest setting that still gives predictable life on this machine.",
+      "check": "Each operating point that differs from 65 % cites its `TOOL_LIFE_LOG.md` entry.",
+      "references": [
+        "CAM-FEED-013",
+        "CAM-LIFE-002",
+        "CAM-LIFE-003",
+        "CAM-LIFE-006",
+        "CAM-LIFE-007",
+        "CAM-PROC-004"
+      ]
+    },
+    {
+      "id": "CAM-FEED-012",
+      "area": "FEED",
+      "title": "Diagnose a significant discrepancy and propose a fix",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-11 (\"we need a mechanism to understand why Tool Wiz is different and propose a solution\")"
+        }
+      ],
+      "applies_when": "CAM-FEED-013 finds ToolWiz outside the maker's range",
+      "rule": "Work through these in order and stop at the first that explains the gap:\n1. **Inputs differ:** tool geometry (diameter, flutes, flute length, neck, corner radius), stickout, holder and runout, coating and grade (CAM-FEED-005), material and temper mapping, the op's real engagement (CAM-FEED-002).\n2. **Conditions differ:** the maker's chart assumes something this setup does not (stickout ratio, rigid machine, coolant, a stated depth / width); read the chart's footnotes.\n3. **Machine limits:** the maker's surface speed needs more than the spindle's max rpm, or the cut needs more power or torque than the 16k spindle has at that rpm (CAM-MACH-002). Here the maker's chip load at the reachable rpm is the answer, not a change to ToolWiz.\n4. **Chart lookup in ToolWiz:** ToolWiz used another maker's chart, the cross-vendor consensus or physics alone (no chart for this brand or size); check the `model_note` and the chart source in its result.\n5. **Engine behaviour:** none of the above; ToolWiz's physics or a constraint disagrees with the maker.\nReport to the owner: the gap (both numbers and percent), the cause found, and the proposed fix: correct the inputs (1), use the maker's value with a stated adjustment (2, 3), add the maker's chart to ToolWiz's vendor charts (`tests/benchmarks/v2/`) with its source (4), or log an engine issue (5). Log every case in `LESSONS_LEARNED.md`; a cause that repeats becomes a rule or a ToolWiz fix.",
+      "why": "A discrepancy is either an input error, which hurts the cut, or a gap in ToolWiz, which hurts every later cut; both are worth finding.",
+      "check": "Each significant discrepancy has a lessons entry naming its cause and fix.",
+      "references": [
+        "CAM-FEED-002",
+        "CAM-FEED-005",
+        "CAM-FEED-013",
+        "CAM-MACH-002"
+      ]
+    },
+    {
+      "id": "CAM-FEED-002",
+      "area": "FEED",
+      "title": "The feed fits the op's own engagement",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "field-log",
+          "text": "docs/FIELD_TEST_LOG.md (entries 3, 9, 10: finishing feeds written for ToolWiz's own 0.002 in skim doubled the feed)"
+        }
+      ],
+      "applies_when": "finishing ops and any op whose stepdown / stepover the agent does not change",
+      "rule": "Compute the feed for the stepdown and stepover the op will actually cut (`at_current_engagement` / `keep_engagement`), never for ToolWiz's default engagement. A finishing op with no stepover gets no feed proposal until its engagement is known.",
+      "check": "For every finishing op, the feed's basis is the op's own engagement.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-FEED-003",
+      "area": "FEED",
+      "title": "A finishing pass too heavy for its tolerance gets a lighter pass, not a slower feed",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (CAUTION `finish_cut_too_heavy`)"
+        }
+      ],
+      "applies_when": "a finishing op whose engagement forces the chip load below 40 % of normal",
+      "rule": "Reduce the stock it removes (add a semi-finish pass) rather than slow the feed into rubbing.",
+      "check": "No `finish_cut_too_heavy` finding.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-FEED-004",
+      "area": "FEED",
+      "title": "Presets carry the strategy",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15"
+        },
+        {
+          "type": "repo",
+          "text": "docs/STRATEGY_DEFINITIONS.md"
+        }
+      ],
+      "applies_when": "every cutting op",
+      "rule": "Link the preset named \"<material> - <strategy>\" for the cut. Fusion's generic presets (\"Aluminum - Roughing\") are not ToolWiz strategies and are replaced.",
+      "check": "Preset names parse; none are Fusion generics.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-FEED-005",
+      "area": "FEED",
+      "title": "Tool grade by brand",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-16"
+        }
+      ],
+      "applies_when": "running ToolWiz for a tool",
+      "rule": "Name-brand tools are HP grade; tools with no name brand are standard grade. Unnamed tools run at 50 % aggressiveness unless the owner says otherwise; name-brand tools start at 65 % (CAM-FEED-013).",
+      "check": "ToolWiz inputs show the grade.",
+      "why": "",
+      "references": [
+        "CAM-FEED-013"
+      ]
+    },
+    {
+      "id": "CAM-FEED-006",
+      "area": "FEED",
+      "title": "Tapping feed equals rpm x pitch",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "field-log",
+          "text": "docs/FIELD_TEST_LOG.md (M1.6 x 0.35 tap programmed at 10.77 and 39.37 in/min instead of 24.32)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md"
+        }
+      ],
+      "applies_when": "tapping ops",
+      "rule": "The tapping feed equals spindle rpm x thread pitch exactly, even if the post computes it from pitch.",
+      "check": "Feed / rpm = pitch within rounding.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-FEED-007",
+      "area": "FEED",
+      "title": "Scallop and chamfer feeds follow the web calculator's model",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-11-15 (third and fourth rounds)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/HANDOFF.md"
+        }
+      ],
+      "applies_when": "scallop-type 3D finishing and chamfer mills",
+      "rule": "Chamfer mills use the \"Chamfering\" calculation; 3D finishing uses the scallop calculation with chip load capped at the chart-guarded v2 finishing chip load.",
+      "check": "The source of the numbers in the hand-off names these models.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-FEED-008",
+      "area": "FEED",
+      "title": "Write cutting data in one place",
+      "file": "70_FEEDS_AND_SPEEDS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md (open question 1, suggested answer)"
+        }
+      ],
+      "applies_when": "an op already has a ToolWiz preset",
+      "rule": "Warn and point to the preset instead of writing different numbers directly on the op, so feeds are set in one place.",
+      "check": "Ops linked to ToolWiz presets show \"(preset)\" values, not \"(custom)\".",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-LIFE-001",
+      "area": "LIFE",
+      "title": "Production pace with predictable tool life is the goal",
+      "file": "75_TOOL_LIFE.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-12 (\"we need to speed up our process as much as possible, but we do not want to push tools so hard that they break unpredictably or they wear too fast and ruin the accuracy of our parts ... a middle of the road solution that keeps tool life reasonable that also lets us machine fast enough to meet our production goals\"; \"we can plan on production as the primary use case\")"
+        }
+      ],
+      "applies_when": "every plan, production or prototype",
+      "rule": "Choose strategies, tools and operating points for the shortest cycle time that meets all three conditions: (1) no tool is expected to fail before its planned life, (2) wear between planned checks stays inside the wear budget of the features the tool finishes, (3) every safety and verification rule passes. When two options meet the conditions, take the faster. When speed and predictable life conflict, predictable life wins and the hand-off says what the faster option would have cost.",
+      "why": "In production a broken tool or an out-of-tolerance batch costs more than the seconds saved; a cycle that is slower than it needs to be costs on every part.",
+      "check": "The plan states, per tool, the operating point (CAM-FEED-013), the planned life (CAM-LIFE-002) and the wear check interval (CAM-LIFE-003).",
+      "references": [
+        "CAM-FEED-013",
+        "CAM-LIFE-002",
+        "CAM-LIFE-003"
+      ]
+    },
+    {
+      "id": "CAM-LIFE-002",
+      "area": "LIFE",
+      "title": "Every production tool has a planned life",
+      "file": "75_TOOL_LIFE.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-12 (tool life must be reasonable and predictable)"
+        },
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "any tool in a setup that will run more than a few parts",
+      "rule": "State a planned life per tool, in parts or in minutes of cutting, with its source: the maker's published life data, the owner's figure, or the last logged run of this tool in this material and strategy (`TOOL_LIFE_LOG.md`). With no source, mark the life \"unknown, first run sets the baseline\" and plan a wear check early in the run (CAM-LIFE-003). Never estimate a life from memory (CAM-PROC-003).",
+      "why": "A tool changed on a plan does not break in the cut; a life that was never written down cannot be improved.",
+      "check": "The plan's tool table has a planned life and a source for every tool.",
+      "references": [
+        "CAM-LIFE-003",
+        "CAM-PROC-003"
+      ]
+    },
+    {
+      "id": "CAM-LIFE-003",
+      "area": "LIFE",
+      "title": "Measure wear on a plan, not all the time",
+      "file": "75_TOOL_LIFE.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-12 (\"Because we have the Blum Laser NT tool setter, we can measure wear and adjust accordingly, but we still don't want to be doing that all of the time\")"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (Laser NT macros O8601-O8688; diameter wear in #12000+T)"
+        }
+      ],
+      "applies_when": "production runs",
+      "rule": "Give each tool a wear check interval and a wear limit. Finishing tools on toleranced features are checked most often; roughing tools only for breakage and at their planned life. The **wear budget** for a finishing tool is the share of the tightest tolerance it finishes that the plan allots to wear; state that share in the plan and ask the owner the first time. At a check, measure with the Laser NT; inside the limit, update the wear offset (diameter wear, CAM-TOOL-009) and carry on; past the limit, change the tool. If offsets need adjusting more often than the planned interval, the operating point is too high: step down (CAM-FEED-015). The post's laser tool-setting output (v3_8_6) is still being tuned, so read those blocks before the first run (CAM-MACH-020).",
+      "why": "The laser makes wear measurable, but every check costs cycle time and attention; the operating point should be set so the planned checks are enough.",
+      "check": "The plan lists, per tool, the check interval, the wear limit and what happens at the limit.",
+      "references": [
+        "CAM-FEED-015",
+        "CAM-MACH-020",
+        "CAM-TOOL-009"
+      ]
+    },
+    {
+      "id": "CAM-LIFE-004",
+      "area": "LIFE",
+      "title": "Check small tools for breakage before the next tool follows them",
+      "file": "75_TOOL_LIFE.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (Laser NT macros)"
+        }
+      ],
+      "applies_when": "unattended or production runs with tools of 1/8 in and under, and any tool whose breakage would wreck the next one (a drill before a tap, a rougher before a small finisher)",
+      "rule": "Run a laser broken-tool check after the tool's last cut and before the dependent tool starts. Stop the program on failure.",
+      "why": "A small tool can break without a sound; the next tool then meets uncut material.",
+      "check": "Posted code shows the breakage check after each listed tool.",
+      "references": []
+    },
+    {
+      "id": "CAM-LIFE-005",
+      "area": "LIFE",
+      "title": "Separate roughing and finishing tools on toleranced features",
+      "file": "75_TOOL_LIFE.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "a feature with a tolerance or finish requirement, in production",
+      "rule": "Finish with a tool that does no roughing in the same run, so it only ever removes finishing stock (CAM-STOCK-012) and wears slowly and evenly. A tool may do both only on untoleranced features or when the magazine is full (21 pockets, 20 and 21 taken, CAM-MACH-004); say so in the plan.",
+      "why": "Roughing wear on a finishing tool changes the size and finish it cuts, and it does so unevenly along the flutes.",
+      "check": "No tool appears in both a roughing and a finishing op on a toleranced feature without a note.",
+      "references": [
+        "CAM-MACH-004",
+        "CAM-STOCK-012"
+      ]
+    },
+    {
+      "id": "CAM-LIFE-006",
+      "area": "LIFE",
+      "title": "Back off the right variable",
+      "file": "75_TOOL_LIFE.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "(general tool-wear behaviour: surface speed drives heat and flank wear, chip load and engagement drive edge load and deflection)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-12 (middle of the road, not overly conservative)"
+        }
+      ],
+      "applies_when": "lowering or raising an operating point for tool life, breakage, deflection or finish",
+      "rule": "Treat surface speed and chip load as separate levers. For flank wear, heat or built-up edge, lower surface speed first. For chipping, breakage, deflection or poor wall accuracy, lower radial or axial engagement first, then chip load. Never run under the maker's minimum chip load: a tool that rubs wears faster than one that cuts, and work-hardens stainless and titanium. When raising (CAM-FEED-015), raise chip load before surface speed. Do not lower both at once \"to be safe\".",
+      "why": "Slowing everything costs cycle time and often shortens life; the right lever fixes the cause.",
+      "check": "Every change from the default operating point names the lever moved and the reason.",
+      "references": [
+        "CAM-FEED-015"
+      ]
+    },
+    {
+      "id": "CAM-LIFE-007",
+      "area": "LIFE",
+      "title": "Log every production run per tool",
+      "file": "75_TOOL_LIFE.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "owner",
+          "text": "2026-12-12 (step up after a clean run needs a record of the run)"
+        },
+        {
+          "type": "repo",
+          "text": "cutlog.py (ToolWiz cut log and calibration)"
+        }
+      ],
+      "applies_when": "after any run the owner reports on",
+      "rule": "Add a row to `TOOL_LIFE_LOG.md` for each tool that ran: tool (part number, T number), material, strategy, operating point in percent for speed and chip load, parts or minutes cut, wear measured at each check, how the run ended (planned change, wear limit, chipping, breakage, chatter), and the next step proposed (CAM-FEED-015). Where the owner uses ToolWiz's cut log, enter the cut there too so the engine's calibration sees it. Ask the owner for the figures; never fill in a result that was not reported.",
+      "why": "The log is the only evidence for stepping up, and the first warning of a setting that is too high.",
+      "check": "Each completed run has rows in the log; each non-default operating point cites one.",
+      "references": [
+        "CAM-FEED-015"
+      ]
+    },
+    {
+      "id": "CAM-LIFE-008",
+      "area": "LIFE",
+      "title": "Sister tools when the run outlasts the tool",
+      "file": "75_TOOL_LIFE.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "a tool's planned life is shorter than the run or the unattended period",
+      "rule": "Plan a scheduled tool change at the planned life, or load a duplicate (sister) tool and switch to it at that point, within the magazine's free pockets. Say which in the plan.",
+      "check": "For every tool, planned life >= run length, or the plan names the change point.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-VER-001",
+      "area": "VER",
+      "title": "All toolpaths valid and current",
+      "file": "80_VERIFICATION.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (an op that is regenerating or invalid is \"not measured\")"
+        },
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md (\"Do not apply a plan while toolpaths are regenerating\")"
+        }
+      ],
+      "applies_when": "before any other check and before any write",
+      "rule": "Regenerate the setup and wait for it to finish. Every non-suppressed op must have a valid, up-to-date toolpath. Suppressed ops are listed with the reason.",
+      "check": "Toolpath status query returns valid for every active op.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-VER-002",
+      "area": "VER",
+      "title": "Generation warnings read",
+      "file": "80_VERIFICATION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        }
+      ],
+      "applies_when": "after generation",
+      "rule": "Read each op's warnings (empty toolpath, tool too large for the selection, stepover exceeds, etc.). Each one is fixed or explained in the hand-off.",
+      "check": "Warnings listed in the hand-off with what was done.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-VER-010",
+      "area": "VER",
+      "title": "Stock simulation",
+      "file": "80_VERIFICATION.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/20_STOCK_AWARENESS.md (CAM-STOCK-030)"
+        }
+      ],
+      "applies_when": "every setup",
+      "rule": "Simulate the whole setup with stock, the fixture and collision detection on (tool, holder, rapid moves). Compare the final stock with the model: no gouge into the part; remaining stock only where the plan says (finishing stock, features cut in a later setup).",
+      "check": "Collision count 0; stock comparison shows no negative (gouge) colours beyond tolerance.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-VER-011",
+      "area": "VER",
+      "title": "Holder and shaft clearance",
+      "file": "80_VERIFICATION.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "cam_rules/40_TOOLING_CAPABILITY.md (CAM-TOOL-004, CAM-TOOL-005)"
+        },
+        {
+          "type": "fusion-docs",
+          "text": "https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/GUIDD505C759-C325-4C99-BBDD-35FE39B3761F.htm (shaft and holder modes; catalogue SIM-01, SIM-02)"
+        }
+      ],
+      "applies_when": "every op deeper than about 2 x the tool diameter, or near the fixture",
+      "rule": "Holder and shaft are included in the collision check. On deep ops set the op's shaft and holder mode: Fail on collision to find problems, Pull away or Trimmed only when the result is reviewed, Detect tool length to size stickout. For drilling with a short then a long tool, use Trimmed plus the remaining-holes option. Since Fusion v.2707.1.23, machine spindle and table are also checked during calculation when the machine is set.",
+      "check": "Simulation reports no holder or shaft contact.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-VER-012",
+      "area": "VER",
+      "title": "Machine simulation",
+      "file": "80_VERIFICATION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "other",
+          "text": "see CAM-MACH-010"
+        }
+      ],
+      "applies_when": "the setup has a machine with kinematics",
+      "rule": "Run machine simulation; check over-travel and collisions with machine parts. If there is no machine model, say so.",
+      "check": "Report in the hand-off.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-VER-020",
+      "area": "VER",
+      "title": "Setup Advisor clean",
+      "file": "80_VERIFICATION.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md (step 5)"
+        },
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md"
+        }
+      ],
+      "applies_when": "every setup with cutting ops",
+      "rule": "Run `toolwiz_setup_advisor` on the live setup. No STOP findings remain. CAUTIONs are fixed or explained. Ops marked `SUB:` are excluded from its plans (CAM-SUB-006).",
+      "check": "Advisor verdict and the list of remaining CAUTIONs in the hand-off.",
+      "why": "",
+      "references": [
+        "CAM-SUB-006"
+      ]
+    },
+    {
+      "id": "CAM-VER-021",
+      "area": "VER",
+      "title": "Every number has a source",
+      "file": "80_VERIFICATION.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "rule",
+          "text": "CAM-PROC-003"
+        }
+      ],
+      "applies_when": "every hand-off",
+      "rule": "Table of every op's rpm, cutting / ramp / plunge feed, stepdown, stepover and stock, each with its source.",
+      "check": "Table present and complete.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-VER-030",
+      "area": "VER",
+      "title": "Post check",
+      "file": "80_VERIFICATION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "rule",
+          "text": "CAM-MACH-020"
+        },
+        {
+          "type": "rule",
+          "text": "CAM-SUB-005"
+        }
+      ],
+      "applies_when": "when NC code is produced, and always when a substitution is used",
+      "rule": "Post with the shop post, then read the tool changes, offsets, spindle direction, coolant, work offset and first moves.",
+      "check": "Relevant code blocks quoted in the hand-off.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-VER-040",
+      "area": "VER",
+      "title": "Cycle time",
+      "file": "80_VERIFICATION.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "field-log",
+          "text": "docs/FIELD_TEST_LOG.md (entry 11, cycle time before and after)"
+        }
+      ],
+      "applies_when": "every hand-off that changes ops",
+      "rule": "Record the setup cycle time before and after the change and per changed op. List the three longest ops and, for each, what was checked to shorten it: a faster tool (CAM-TOOL-040), a better strategy (`toolwiz_strategy_compare`), air cutting and linking (CAM-LINK-020, CAM-STOCK-001), tool-change order (CAM-SETUP-012).",
+      "check": "Times in the hand-off, with the three longest ops and what was checked.",
+      "why": "",
+      "references": [
+        "CAM-LINK-020",
+        "CAM-SETUP-012",
+        "CAM-STOCK-001",
+        "CAM-TOOL-040"
+      ]
+    },
+    {
+      "id": "CAM-VER-050",
+      "area": "VER",
+      "title": "First-run prove-out",
+      "file": "80_VERIFICATION.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "practice",
+          "text": "practice"
+        },
+        {
+          "type": "repo",
+          "text": "cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-007 air-cut for first simultaneous programs)"
+        }
+      ],
+      "applies_when": "the first run of any new program, any program with a changed tool, offset, fixture or post, and every substitution",
+      "rule": "Simulation cannot see a wrong work offset, tool length or fixture position. The hand-off includes a prove-out list for the operator: confirm work offset and each tool's measured length and diameter against the setup sheet; run the first approach of every tool in single block with rapid override low and check distance-to-go above the part; run new substitutions, first rotary moves and first use of a probing or laser cycle as an air cut above the part first; measure the first part's toleranced features before the run continues. The agent writes the list; the owner decides how much of it to run.",
+      "why": "Most crashes on a verified program come from the setup at the machine, not from the toolpath.",
+      "check": "The hand-off has the prove-out list with the tools and blocks to watch.",
+      "references": []
+    },
+    {
+      "id": "CAM-API-001",
+      "area": "API",
+      "title": "After a Fusion update, re-verify before trusting a setup",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "field",
+          "text": "LESSONS-004 (Fusion v90 update: a 2D Contour using `cleanCriticalEdgesToSize` and a Parallel op stopped working in the FLSHLockPawl setup and were suppressed)"
+        }
+      ],
+      "applies_when": "Fusion has updated since the setup was last generated",
+      "rule": "Regenerate every setup, list the ops that fail or change, and read their parameters. Do not suppress a broken op silently: record its name, the parameter involved and the error, and tell the owner. Re-check scripts and the add-in for parameter names that no longer exist (`op.parameters.itemByName` returning None) before writing.",
+      "why": "Fusion updates can rename, remove or change the meaning of operation parameters without warning.",
+      "check": "A short update report: Fusion version, ops regenerated, ops failed, parameters affected.",
+      "references": []
+    },
+    {
+      "id": "CAM-API-002",
+      "area": "API",
+      "title": "Disabled parameters are not written unless forced",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "CHANGELOG.md (\"Fusion 360 CAM Parameter Disabling Trap (`isEnabled` fix)\")"
+        }
+      ],
+      "applies_when": "writing feeds through the API",
+      "rule": "Fusion disables some parameters in the UI depending on others (for example `tool_feedPlunge` when helical ramping is on). Writing them requires bypassing the `isEnabled` check; otherwise the write is silently skipped and Fusion keeps 0. After any write, read the values back.",
+      "check": "Read-back shows every intended value; no feed is 0.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-API-003",
+      "area": "API",
+      "title": "Relative heights are offsets",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "field-log",
+          "text": "docs/FIELD_TEST_LOG.md (2026-11-15, \"Depths of about 3 in\")"
+        },
+        {
+          "type": "other",
+          "text": "see CAM-LINK-001"
+        }
+      ],
+      "applies_when": "reading `topHeight_value` / `bottomHeight_value`",
+      "rule": "Read the height's reference mode with its value. A value \"from selection\" or \"from hole bottom\" is an offset; convert to absolute Z before any arithmetic.",
+      "check": "Depths in the plan are plausible against the flute length.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-API-004",
+      "area": "API",
+      "title": "Ops keep an embedded copy of the tool",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/USER_GUIDE_AND_CAVEATS.md (C.1)"
+        }
+      ],
+      "applies_when": "a tool was changed in a library",
+      "rule": "Operations in an open document keep their own copy of the tool until the tool is re-selected from the library (or updated through the add-in's `curate_setup_tools`). Never assume a library edit reached the document.",
+      "check": "Compare the op's tool JSON to the library tool after any library change.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-API-005",
+      "area": "API",
+      "title": "Use the running server's MCP endpoint, not a stdio copy",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/HANDOFF.md (\"A stdio `python mcp_server.py` has its own bridge queue that Fusion never polls\")"
+        }
+      ],
+      "applies_when": "connecting the agent to ToolWiz",
+      "rule": "Connect to `http://127.0.0.1:5000/api/mcp` on the running ToolWiz server (`.mcp.json`), never to a separately started stdio server.",
+      "check": "`fusion_get_setup_summary` returns the open document.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-API-006",
+      "area": "API",
+      "title": "Do not write while toolpaths regenerate",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/WORKFLOW.md (\"Do not apply a plan while toolpaths are regenerating or right after editing a tool\")"
+        }
+      ],
+      "applies_when": "applying parameter changes",
+      "rule": "Wait until generation finishes and re-read the setup before applying a plan; re-run the advisor after a tool edit.",
+      "check": "Toolpath status is valid for all target ops before the write.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-API-007",
+      "area": "API",
+      "title": "Operation type does not say what the cut is",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "vetted",
+      "sources": [
+        {
+          "type": "field-log",
+          "text": "docs/FIELD_TEST_LOG.md (entries 4, 5: a chamfer-mill Trace and a ball scallop were computed as square end mill roughing)"
+        }
+      ],
+      "applies_when": "classifying an op from the API",
+      "rule": "The tool type decides form tools (chamfer, countersink, engraver, dovetail, lollipop, thread mill, slot mill): those are edge / form ops whatever the strategy. A ball end mill is a ball. The declared strategy (CAM-PROC-002) decides the rest.",
+      "check": "Op classification uses tool type and preset, not strategy name alone.",
+      "why": "",
+      "references": [
+        "CAM-PROC-002"
+      ]
+    },
+    {
+      "id": "CAM-API-008",
+      "area": "API",
+      "title": "Tool type field names",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "proposed",
+      "sources": [
+        {
+          "type": "repo",
+          "text": "docs/SETUP_ADVISOR.md (tool JSON `geometry{DC,NOF,LCF,SFDM,LB,RE}`)"
+        }
+      ],
+      "applies_when": "reading tool geometry through the API",
+      "rule": "Fusion tool JSON uses short keys: DC cutting diameter, NOF flutes, LCF flute length, SFDM shank diameter, LB length below holder, RE corner radius, plus shoulder-length / shoulder-diameter for necks. Units follow the tool's `unit` field, not the document.",
+      "check": "Units read from each tool.",
+      "why": "",
+      "references": []
+    },
+    {
+      "id": "CAM-API-009",
+      "area": "API",
+      "title": "Create ops from the strategy list, set expressions, wait for generation",
+      "file": "90_FUSION_API_GOTCHAS.md",
+      "status": "provisional",
+      "sources": [
+        {
+          "type": "fusion-docs",
+          "text": "https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/CAMIntroduction_UM.htm (catalogue API-01 to API-10)"
+        }
+      ],
+      "applies_when": "creating or editing operations through MCP scripts",
+      "rule": "Create ops with `setup.operations.createInput('<strategy>')` after checking `compatibleStrategies` / `isGenerationAllowed`. Set parameters by name through `.expression` with units (\"0.25 in\"), not `.value` (internal lengths are cm). Generation is asynchronous: wait on the `GenerateToolpathFuture` before reading results or simulating.",
+      "check": "Read-back of each written parameter shows the intended value in the document's units.",
+      "why": "",
+      "references": []
+    }
+  ]
+}

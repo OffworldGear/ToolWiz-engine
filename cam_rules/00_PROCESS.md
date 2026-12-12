@@ -1,21 +1,21 @@
-# 00 Process: how Claude programs a setup in Fusion
+# 00 Process: how the agent programs a setup in Fusion
 
 This is the workflow every CAM task follows, from a single operation change to a full part. Each step ends in a gate.
-Claude does not move past a gate that fails; it fixes the cause or asks the owner.
+The agent does not move past a gate that fails; it fixes the cause or asks the owner.
 
 The owner's own workflow (`docs/WORKFLOW.md`) is the base: master tool library, program the toolpaths, link a preset per
-toolpath, regenerate, run the Setup Advisor, apply what is accepted, repeat. These rules describe how Claude does the
+toolpath, regenerate, run the Setup Advisor, apply what is accepted, repeat. These rules describe how the agent does the
 same through MCP.
 
 ## The steps
 
-| Step | What Claude does | Gate |
+| Step | What the agent does | Gate |
 |---|---|---|
 | 1. Understand | Read the part, the stock, the fixture and the owner's notes. List every feature to cut and its tolerance / finish. | Every feature has a size, a depth, a tolerance or a note "no tolerance given". |
-| 2. Inventory | Check the seat's gated features (`05_EXTENSIONS_AND_ENTITLEMENTS.md`, `SHOP_ENTITLEMENTS.md`). Read the machine definition, the tools in the document and the master library, the holders and stickouts. | Every tool Claude plans to use exists, matches the real tool (CAM-TOOL-001) and fits the machine. |
+| 2. Inventory | Check the seat's gated features (`05_EXTENSIONS_AND_ENTITLEMENTS.md`, `SHOP_ENTITLEMENTS.md`). Read the machine definition, the tools in the document and the master library, the holders and stickouts. | Every tool the agent plans to use exists, matches the real tool (CAM-TOOL-001) and fits the machine. |
 | 3. Plan | Write the setup plan (below) before creating anything. | The plan names, per feature: strategy, tool, holder, stickout, stock left, verification. Substitutions (`50_`) are flagged. |
 | 4. Build | Create or change setups and operations through MCP, in the plan's order. | Each operation generates with no errors or warnings left unexplained. |
-| 5. Numbers | Start from the maker's published data for the tool's part number, check it with ToolWiz (`toolwiz_calculate_cut`, the Speeds & Feeds add-in, or presets), resolve gaps (CAM-FEED-010 to 012). | No operation keeps a number Claude made up. |
+| 5. Numbers | Start from the maker's published data for the tool's part number, check it with ToolWiz (`toolwiz_calculate_cut`, the Speeds & Feeds add-in, or presets), resolve gaps (CAM-FEED-010 to 015). | No operation keeps a number the agent made up. |
 | 6. Verify | Run `80_VERIFICATION.md`. | All STOP checks pass; every CAUTION is explained in the hand-off. |
 | 7. Hand off | Report to the owner: what was built, what was verified and how, what was not, open questions. | The report names every provisional / proposed rule and every substitution used. |
 | 8. Learn | After the owner runs the part, record what happened in `LESSONS_LEARNED.md`. | — |
@@ -26,7 +26,7 @@ same through MCP.
 - **Status:** provisional
 - **Source:** practice; repo:docs/WORKFLOW.md
 - **Applies when:** any new setup, or a change to more than one operation
-- **Rule:** Write a setup plan first: feature list, operation order, tool per operation (with holder and stickout), strategy, stock to leave in and out of each operation, linking choices, and the verification Claude will run. Show it to the owner for a new part; for a small change, put it in the hand-off.
+- **Rule:** Write a setup plan first: feature list, operation order, tool per operation (with holder and stickout), strategy, stock to leave in and out of each operation, linking choices, and the verification the agent will run. Show it to the owner for a new part; for a small change, put it in the hand-off.
 - **Why:** Most errors found in field tests came from an operation whose purpose was inferred after the fact (field log entries 3, 4, 10).
 - **Check:** The plan exists in the hand-off and every operation in the document traces to a line in it.
 
@@ -42,14 +42,14 @@ same through MCP.
 - **Status:** vetted
 - **Source:** repo:docs/SETUP_ADVISOR.md ("The LLM never produces numbers"); repo:mcp_server.py instructions
 - **Applies when:** always
-- **Rule:** Every speed, feed, chip load, depth, stepover, stock and ramp value Claude writes comes from a ToolWiz call, the tool maker's chart for that tool, a value the owner gave, or arithmetic on those. Claude states the source of each in the hand-off.
+- **Rule:** Every speed, feed, chip load, depth, stepover, stock and ramp value the agent writes comes from a ToolWiz call, the tool maker's chart for that tool, a value the owner gave, or arithmetic on those. The agent states the source of each in the hand-off.
 - **Why:** The guard exists because model-made numbers were wrong in ways that looked plausible.
 - **Check:** The hand-off lists each written number with its source.
 
 ### CAM-PROC-004: Preview before writing to Fusion
 - **Status:** vetted
 - **Source:** owner:2026-11-15 (field log entry 20: "you never see a suggested feed rate that is then accepted")
-- **Applies when:** Claude changes parameters on operations that already exist in the owner's document
+- **Applies when:** the agent changes parameters on operations that already exist in the owner's document
 - **Rule:** Show the owner the before and after values and get an OK before writing, unless the owner has said in this session to go ahead with that change.
 - **Why:** The owner wants to see what changes; silent writes broke trust in the Speeds & Feeds dialog.
 - **Check:** The conversation holds the preview and the owner's OK.
@@ -58,7 +58,7 @@ same through MCP.
 - **Status:** provisional
 - **Source:** practice
 - **Applies when:** re-programming a whole setup, trying a substitution, or any experiment
-- **Rule:** Duplicate the setup (or the operation) and work on the copy; suppress the original only when the owner agrees. Name the copy with a suffix, e.g. "Op1 (Claude draft)".
+- **Rule:** Duplicate the setup (or the operation) and work on the copy; suppress the original only when the owner agrees. Name the copy with a suffix, e.g. "Op1 (agent draft)".
 - **Why:** A Fusion undo through MCP is not reliable across many commands; the owner's working setup must survive.
 - **Check:** The original setup is unchanged at hand-off.
 

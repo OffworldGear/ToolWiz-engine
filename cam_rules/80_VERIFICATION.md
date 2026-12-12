@@ -1,8 +1,8 @@
 # 80 Verification
 
 Nothing is handed to the owner as ready to run until these checks pass. STOP checks must pass; a CAUTION may remain if
-the hand-off explains it. Each check says how Claude runs it through MCP; where a check cannot be run through MCP,
-Claude asks the owner to run it and says so.
+the hand-off explains it. Each check says how the agent runs it through MCP; where a check cannot be run through MCP,
+The agent asks the owner to run it and says so.
 
 ## The checklist
 
@@ -16,7 +16,8 @@ Claude asks the owner to run it and says so.
 | CAM-VER-020 | Setup Advisor on the whole setup | STOP findings block |
 | CAM-VER-021 | Numbers traced to sources | STOP |
 | CAM-VER-030 | Post and read the tool changes | CAUTION (STOP for substitutions) |
-| CAM-VER-040 | Cycle time recorded | INFO |
+| CAM-VER-040 | Cycle time recorded and the longest ops reviewed | INFO |
+| CAM-VER-050 | First-run prove-out plan in the hand-off | STOP for a new or changed program |
 
 ### CAM-VER-001: All toolpaths valid and current
 - **Status:** vetted
@@ -78,8 +79,16 @@ Claude asks the owner to run it and says so.
 - **Status:** provisional
 - **Source:** field-log:docs/FIELD_TEST_LOG.md (entry 11, cycle time before and after)
 - **Applies when:** every hand-off that changes ops
-- **Rule:** Record the setup cycle time before and after the change and per changed op.
-- **Check:** Times in the hand-off.
+- **Rule:** Record the setup cycle time before and after the change and per changed op. List the three longest ops and, for each, what was checked to shorten it: a faster tool (CAM-TOOL-040), a better strategy (`toolwiz_strategy_compare`), air cutting and linking (CAM-LINK-020, CAM-STOCK-001), tool-change order (CAM-SETUP-012).
+- **Check:** Times in the hand-off, with the three longest ops and what was checked.
+
+### CAM-VER-050: First-run prove-out
+- **Status:** proposed
+- **Source:** practice; repo:cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-007 air-cut for first simultaneous programs)
+- **Applies when:** the first run of any new program, any program with a changed tool, offset, fixture or post, and every substitution
+- **Rule:** Simulation cannot see a wrong work offset, tool length or fixture position. The hand-off includes a prove-out list for the operator: confirm work offset and each tool's measured length and diameter against the setup sheet; run the first approach of every tool in single block with rapid override low and check distance-to-go above the part; run new substitutions, first rotary moves and first use of a probing or laser cycle as an air cut above the part first; measure the first part's toleranced features before the run continues. The agent writes the list; the owner decides how much of it to run.
+- **Why:** Most crashes on a verified program come from the setup at the machine, not from the toolpath.
+- **Check:** The hand-off has the prove-out list with the tools and blocks to watch.
 
 ## Hand-off report template
 

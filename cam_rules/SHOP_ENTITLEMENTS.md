@@ -1,6 +1,6 @@
 # Shop entitlements (what this Fusion seat can do)
 
-Filled in by Claude under CAM-EXT-001, from the shop's own Fusion, and confirmed by the owner. Update it after any
+Filled in by the agent under CAM-EXT-001, from the shop's own Fusion, and confirmed by the owner. Update it after any
 licence change or Fusion update.
 
 Last checked: _not yet_ (Fusion version: _unknown_)

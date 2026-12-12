@@ -35,7 +35,7 @@ the ToolWiz add-in, and after every Fusion update.
 ### CAM-API-005: Use the running server's MCP endpoint, not a stdio copy
 - **Status:** vetted
 - **Source:** repo:docs/HANDOFF.md ("A stdio `python mcp_server.py` has its own bridge queue that Fusion never polls")
-- **Applies when:** connecting Claude to ToolWiz
+- **Applies when:** connecting the agent to ToolWiz
 - **Rule:** Connect to `http://127.0.0.1:5000/api/mcp` on the running ToolWiz server (`.mcp.json`), never to a separately started stdio server.
 - **Check:** `fusion_get_setup_summary` returns the open document.
 

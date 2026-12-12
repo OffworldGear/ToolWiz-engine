@@ -22,7 +22,7 @@ therefore follows the general rules below, and then the specific pattern's check
 - **Source:** owner:2026-12-11 (substitution as a deliberate technique); practice
 - **Applies when:** considering any substitution
 - **Rule:** First check whether a native option exists: the real tool's own type in another operation, a Form Mill tool with the real profile (CAM-SUB-004), or a different strategy. Substitute only when none gives the needed path. Record why in the plan.
-- **Why:** Each substitution moves checks from Fusion to Claude and the operator.
+- **Why:** Each substitution moves checks from Fusion to the agent and the operator.
 - **Check:** The plan names the native options tried and why each failed.
 
 ### CAM-SUB-002: Declared cutting profile equals the real one where it cuts
