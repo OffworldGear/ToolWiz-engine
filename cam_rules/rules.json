@@ -512,7 +512,7 @@
       "area": "SETUP",
       "title": "The feature's tolerance sets the number of passes",
       "file": "10_SETUP_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -525,10 +525,14 @@
         {
           "type": "fusion-docs",
           "text": "docs/fusion-reference/06-common-passes-linking.md PAS-08"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "planning any feature with a tolerance or finish requirement",
-      "rule": "Classify each feature in the plan and give it the matching pass plan. **Open** (no tolerance given, clearance features): rough to size where the rougher's predicted error allows, else one finishing pass. **Standard** (the drawing's general tolerance): rough, then one finishing pass at the stock CAM-STOCK-010 and CAM-STOCK-012 give. **Tight** (anything the owner or drawing calls out tighter than general, fits, bearing bores, sealing faces): rough, semi-finish to an even stock, finish with wear compensation (CAM-TOOL-009), and a repeat finishing pass only where the material allows it (not a rubbing pass in stainless or titanium, CAM-MAT-012). The owner sets where \"tight\" starts; ask once and record it here.",
+      "rule": "Classify each feature in the plan and give it the matching pass plan. **Open** (no tolerance given, clearance features): rough to size where the rougher's predicted error allows, else one finishing pass. **Standard** (the drawing's general tolerance): rough, then one finishing pass at the stock CAM-STOCK-010 and CAM-STOCK-012 give. **Tight** (anything the owner or drawing calls out tighter than general, fits, bearing bores, sealing faces): rough, semi-finish to an even stock, finish with wear compensation (CAM-TOOL-009), and a repeat finishing pass only where the material allows it (not a rubbing pass in stainless or titanium, CAM-MAT-012). Until measured parts say otherwise, \"tight\" starts at a total tolerance band of 0.002 in (0.05 mm, that is +-0.001 in) or narrower, and includes any fit, bearing bore or sealing face whatever its band (set by the agent under the owner's delegation, 2026-12-13; the owner may change it).",
       "why": "Extra passes on open features waste cycle time; a single pass on a tight feature leaves the rougher's uneven stock and deflection in the result.",
       "check": "The plan's feature table has class, tolerance and pass plan for every feature.",
       "references": [
@@ -543,7 +547,7 @@
       "area": "SETUP",
       "title": "Predicted deflection on the finishing pass fits inside the tolerance",
       "file": "10_SETUP_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "repo",
@@ -552,10 +556,14 @@
         {
           "type": "practice",
           "text": "practice"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "finishing walls and bores with a tolerance",
-      "rule": "Get ToolWiz's predicted wall error for the finishing pass at its real engagement (CAM-FEED-002). It must use no more than the share of the tolerance band the plan allots to deflection (stated in the plan, with the share allotted to wear, CAM-LIFE-003). If it does not fit: shorten stickout, use a larger or stiffer tool, reduce the finishing stock with a semi-finish pass, or reduce axial depth per pass, in that order, before lowering the feed (CAM-FEED-003).",
+      "rule": "Get ToolWiz's predicted wall error for the finishing pass at its real engagement (CAM-FEED-002). It must use no more than the share of the tolerance band allotted to deflection: 25 % by default, alongside 25 % for wear (CAM-LIFE-003), which leaves half the band for the machine, temperature, workholding and measurement. Both shares are starting values set by the agent under the owner's delegation (2026-12-13) and are tuned from measured parts. If it does not fit: shorten stickout, use a larger or stiffer tool, reduce the finishing stock with a semi-finish pass, or reduce axial depth per pass, in that order, before lowering the feed (CAM-FEED-003).",
       "check": "The plan shows predicted wall error against the allotted share for each toleranced wall.",
       "why": "",
       "references": [
@@ -569,7 +577,7 @@
       "area": "SETUP",
       "title": "Toolpath tolerance and smoothing match the operation",
       "file": "10_SETUP_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "fusion-docs",
@@ -578,6 +586,10 @@
         {
           "type": "repo",
           "text": "cam_rules/sources/BROTHER_S500X2_T200A.md (M298 smoothing level chosen by the post from stock to leave)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "every op, most of all 3D finishing",
@@ -593,7 +605,7 @@
       "area": "SETUP",
       "title": "Probe critical features in process",
       "file": "10_SETUP_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "fusion-docs",
@@ -602,6 +614,10 @@
         {
           "type": "repo",
           "text": "cam_rules/05_EXTENSIONS_AND_ENTITLEMENTS.md (gated features need a fallback)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "production runs with tight features, and second setups located from first-setup features",
@@ -1435,7 +1451,7 @@
       "area": "MAT",
       "title": "Use the maker's tool series for the material",
       "file": "45_MATERIAL_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -1448,6 +1464,10 @@
         {
           "type": "owner",
           "text": "2026-12-12 (tools that make the most sense for the materials being cut)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "choosing a tool for a cutting op",
@@ -1461,11 +1481,15 @@
       "area": "MAT",
       "title": "Flute count follows chip room",
       "file": "45_MATERIAL_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
           "text": "practice"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "choosing between tools of the same diameter",
@@ -1509,11 +1533,15 @@
       "area": "MAT",
       "title": "Corner radius for roughing tough alloys",
       "file": "45_MATERIAL_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
           "text": "practice"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "roughing steels, stainless or titanium where the part allows a floor radius or a finishing pass follows",
@@ -1556,7 +1584,7 @@
       "area": "MAT",
       "title": "Aluminium: clear the chips, use the spindle",
       "file": "45_MATERIAL_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -1565,6 +1593,10 @@
         {
           "type": "repo",
           "text": "cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-002, CAM-MACH-003)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "aluminium and other free-cutting non-ferrous alloys",
@@ -1583,11 +1615,15 @@
       "area": "MAT",
       "title": "Steels: steady load and heat into the chip",
       "file": "45_MATERIAL_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
           "text": "practice"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "carbon, alloy and tool steels",
@@ -1653,7 +1689,7 @@
       "area": "MAT",
       "title": "Coolant is chosen per material and tool, and checked in the code",
       "file": "45_MATERIAL_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -1662,6 +1698,10 @@
         {
           "type": "repo",
           "text": "cam_rules/80_VERIFICATION.md (CAM-VER-030 reads coolant in the posted code)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "every cutting op",
@@ -1677,7 +1717,7 @@
       "area": "MAT",
       "title": "Chatter is a finding, with a fixed order of fixes",
       "file": "45_MATERIAL_STRATEGY.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -1686,6 +1726,10 @@
         {
           "type": "repo",
           "text": "cutlog.py (chatter is logged per cut)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "the owner reports chatter, or a finish shows it",
@@ -2227,7 +2271,7 @@
       "area": "HOLE",
       "title": "Every hole has a stated process",
       "file": "65_HOLES_AND_THREADS.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -2236,6 +2280,10 @@
         {
           "type": "fusion-docs",
           "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-01, DRL-03"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "planning any hole",
@@ -2249,11 +2297,15 @@
       "area": "HOLE",
       "title": "Start the hole so the drill does not walk",
       "file": "65_HOLES_AND_THREADS.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
           "text": "practice"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "drilling",
@@ -2285,7 +2337,7 @@
       "area": "HOLE",
       "title": "Drill depth accounts for the point and the next tool",
       "file": "65_HOLES_AND_THREADS.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -2294,6 +2346,10 @@
         {
           "type": "repo",
           "text": "cam_rules/60_LINKING_AND_ENTRY.md (CAM-LINK-001)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "setting drill depth",
@@ -2331,7 +2387,7 @@
       "area": "HOLE",
       "title": "Toleranced holes are finished, not just drilled",
       "file": "65_HOLES_AND_THREADS.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -2344,6 +2400,10 @@
         {
           "type": "fusion-docs",
           "text": "docs/fusion-reference/06-common-passes-linking.md PAS-05, PAS-08"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "a hole with a size, position or finish tolerance tighter than a drill holds",
@@ -2388,7 +2448,7 @@
       "area": "HOLE",
       "title": "Choose thread milling where a broken tap would scrap the part",
       "file": "65_HOLES_AND_THREADS.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -2401,6 +2461,10 @@
         {
           "type": "fusion-docs",
           "text": "docs/fusion-reference/05-holes-drilling-threads.md DRL-05"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "threads in stainless, titanium or hardened steel, threads near the bottom of a blind hole, large or adjustable-fit threads, and expensive parts late in the process",
@@ -2416,7 +2480,7 @@
       "area": "HOLE",
       "title": "Chamfer or deburr hole entries in the cycle",
       "file": "65_HOLES_AND_THREADS.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -2425,6 +2489,10 @@
         {
           "type": "repo",
           "text": "cam_rules/10_SETUP_STRATEGY.md (CAM-SETUP-013)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "drilled and tapped holes",
@@ -2786,7 +2854,7 @@
       "area": "LIFE",
       "title": "Every production tool has a planned life",
       "file": "75_TOOL_LIFE.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "owner",
@@ -2795,6 +2863,10 @@
         {
           "type": "practice",
           "text": "practice"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "any tool in a setup that will run more than a few parts",
@@ -2823,7 +2895,7 @@
         }
       ],
       "applies_when": "production runs",
-      "rule": "Give each tool a wear check interval and a wear limit. Finishing tools on toleranced features are checked most often; roughing tools only for breakage and at their planned life. The **wear budget** for a finishing tool is the share of the tightest tolerance it finishes that the plan allots to wear; state that share in the plan and ask the owner the first time. At a check, measure with the Laser NT; inside the limit, update the wear offset (diameter wear, CAM-TOOL-009) and carry on; past the limit, change the tool. If offsets need adjusting more often than the planned interval, the operating point is too high: step down (CAM-FEED-015). The post's laser tool-setting output (v3_8_6) is still being tuned, so read those blocks before the first run (CAM-MACH-020).",
+      "rule": "Give each tool a wear check interval and a wear limit. Finishing tools on toleranced features are checked most often; roughing tools only for breakage and at their planned life. The **wear budget** for a finishing tool is the share of the tightest tolerance band it finishes that the plan allots to wear: 25 % by default (set by the agent under the owner's delegation, 2026-12-13; a starting value to tune from `TOOL_LIFE_LOG.md`, and the owner may change it). State the resulting wear limit in the plan. At a check, measure with the Laser NT; inside the limit, update the wear offset (diameter wear, CAM-TOOL-009) and carry on; past the limit, change the tool. If offsets need adjusting more often than the planned interval, the operating point is too high: step down (CAM-FEED-015). The post's laser tool-setting output (v3_8_6) is still being tuned, so read those blocks before the first run (CAM-MACH-020).",
       "why": "The laser makes wear measurable, but every check costs cycle time and attention; the operating point should be set so the planned checks are enough.",
       "check": "The plan lists, per tool, the check interval, the wear limit and what happens at the limit.",
       "references": [
@@ -2928,11 +3000,15 @@
       "area": "LIFE",
       "title": "Sister tools when the run outlasts the tool",
       "file": "75_TOOL_LIFE.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
           "text": "practice"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "a tool's planned life is shorter than the run or the unattended period",
@@ -3139,7 +3215,7 @@
       "area": "VER",
       "title": "First-run prove-out",
       "file": "80_VERIFICATION.md",
-      "status": "proposed",
+      "status": "provisional",
       "sources": [
         {
           "type": "practice",
@@ -3148,6 +3224,10 @@
         {
           "type": "repo",
           "text": "cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-007 air-cut for first simultaneous programs)"
+        },
+        {
+          "type": "owner",
+          "text": "2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)"
         }
       ],
       "applies_when": "the first run of any new program, any program with a changed tool, offset, fixture or post, and every substitution",

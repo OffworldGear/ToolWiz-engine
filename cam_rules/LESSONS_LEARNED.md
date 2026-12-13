@@ -92,3 +92,10 @@ Format:
 - **Cause:** The book was written as guards against mistakes, not as a way to reach the best setting.
 - **Rule change:** CAM-FEED-011 retired; CAM-FEED-013, CAM-FEED-014 (vetted) and CAM-FEED-015 (provisional) added; CAM-FEED-010 and CAM-FEED-005 reworded; new `75_TOOL_LIFE.md` (CAM-LIFE-001 vetted, CAM-LIFE-002 to 008 provisional or proposed) and `TOOL_LIFE_LOG.md`; CAM-TOOL-040 added; "Claude" replaced by "the agent" throughout; `rules.json` export and `AGENTS.md` added. Remaining review gaps drafted as proposed or provisional rules: `45_MATERIAL_STRATEGY.md` (CAM-MAT-001 to 030), `65_HOLES_AND_THREADS.md` (CAM-HOLE-001 to 012), CAM-SETUP-030 to 033 (tolerance to pass plan), CAM-VER-050 (first-run prove-out); CAM-VER-040 now reviews the three longest ops.
 - **Evidence:** project thread, 2026-12-12.
+
+### LESSONS-013 (2026-12-13): Owner delegated the review of unvetted rules
+- **Where:** project thread, after PR 5 listed 97 rules not yet vetted
+- **What happened:** The owner said: "I need to trust you on this one. You are more of an expert than me."
+- **Cause:** The owner cannot judge each machining-practice rule himself; evidence has to come from cuts, not from a read-through.
+- **Rule change:** The agent reviewed the 30 proposed rules. 20 promoted to `provisional` (followed, and named in each hand-off). 10 stay `proposed` because they need a test in the shop's Fusion or on the machine, or an owner decision that is still open: CAM-SUB-101 to 105, CAM-API-008, CAM-SETUP-024, CAM-FEED-008, CAM-CAD-003, CAM-LIFE-004. No rule was promoted to `vetted`: that status still means the owner confirmed the specific rule or a logged cut proved it. Defaults set under the delegation: wear and deflection each get 25 % of a tolerance band (CAM-LIFE-003, CAM-SETUP-031); "tight" starts at a 0.002 in total band (CAM-SETUP-030). Unbranded tools stay at 50 % (CAM-FEED-005, the owner's own earlier decision).
+- **Evidence:** project thread, 2026-12-13.

@@ -17,8 +17,8 @@ the maker, the owner or `TOOL_LIFE_LOG.md`.
 - **Check:** The plan states, per tool, the operating point (CAM-FEED-013), the planned life (CAM-LIFE-002) and the wear check interval (CAM-LIFE-003).
 
 ### CAM-LIFE-002: Every production tool has a planned life
-- **Status:** proposed
-- **Source:** owner:2026-12-12 (tool life must be reasonable and predictable); practice
+- **Status:** provisional
+- **Source:** owner:2026-12-12 (tool life must be reasonable and predictable); practice; owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** any tool in a setup that will run more than a few parts
 - **Rule:** State a planned life per tool, in parts or in minutes of cutting, with its source: the maker's published life data, the owner's figure, or the last logged run of this tool in this material and strategy (`TOOL_LIFE_LOG.md`). With no source, mark the life "unknown, first run sets the baseline" and plan a wear check early in the run (CAM-LIFE-003). Never estimate a life from memory (CAM-PROC-003).
 - **Why:** A tool changed on a plan does not break in the cut; a life that was never written down cannot be improved.
@@ -28,7 +28,7 @@ the maker, the owner or `TOOL_LIFE_LOG.md`.
 - **Status:** provisional
 - **Source:** owner:2026-12-12 ("Because we have the Blum Laser NT tool setter, we can measure wear and adjust accordingly, but we still don't want to be doing that all of the time"); repo:cam_rules/sources/BROTHER_S500X2_T200A.md (Laser NT macros O8601-O8688; diameter wear in #12000+T)
 - **Applies when:** production runs
-- **Rule:** Give each tool a wear check interval and a wear limit. Finishing tools on toleranced features are checked most often; roughing tools only for breakage and at their planned life. The **wear budget** for a finishing tool is the share of the tightest tolerance it finishes that the plan allots to wear; state that share in the plan and ask the owner the first time. At a check, measure with the Laser NT; inside the limit, update the wear offset (diameter wear, CAM-TOOL-009) and carry on; past the limit, change the tool. If offsets need adjusting more often than the planned interval, the operating point is too high: step down (CAM-FEED-015). The post's laser tool-setting output (v3_8_6) is still being tuned, so read those blocks before the first run (CAM-MACH-020).
+- **Rule:** Give each tool a wear check interval and a wear limit. Finishing tools on toleranced features are checked most often; roughing tools only for breakage and at their planned life. The **wear budget** for a finishing tool is the share of the tightest tolerance band it finishes that the plan allots to wear: 25 % by default (set by the agent under the owner's delegation, 2026-12-13; a starting value to tune from `TOOL_LIFE_LOG.md`, and the owner may change it). State the resulting wear limit in the plan. At a check, measure with the Laser NT; inside the limit, update the wear offset (diameter wear, CAM-TOOL-009) and carry on; past the limit, change the tool. If offsets need adjusting more often than the planned interval, the operating point is too high: step down (CAM-FEED-015). The post's laser tool-setting output (v3_8_6) is still being tuned, so read those blocks before the first run (CAM-MACH-020).
 - **Why:** The laser makes wear measurable, but every check costs cycle time and attention; the operating point should be set so the planned checks are enough.
 - **Check:** The plan lists, per tool, the check interval, the wear limit and what happens at the limit.
 
@@ -65,8 +65,8 @@ the maker, the owner or `TOOL_LIFE_LOG.md`.
 - **Check:** Each completed run has rows in the log; each non-default operating point cites one.
 
 ### CAM-LIFE-008: Sister tools when the run outlasts the tool
-- **Status:** proposed
-- **Source:** practice
+- **Status:** provisional
+- **Source:** practice; owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** a tool's planned life is shorter than the run or the unattended period
 - **Rule:** Plan a scheduled tool change at the planned life, or load a duplicate (sister) tool and switch to it at that point, within the magazine's free pockets. Say which in the plan.
 - **Check:** For every tool, planned life >= run length, or the plan names the change point.

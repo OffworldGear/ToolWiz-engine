@@ -11,16 +11,16 @@ the plan; never plan from "aluminium" or "steel" alone.
 ## Choosing the tool for the material
 
 ### CAM-MAT-001: Use the maker's tool series for the material
-- **Status:** proposed
-- **Source:** practice; repo:docs/TOOL_RECOMMENDER.md; owner:2026-12-12 (tools that make the most sense for the materials being cut)
+- **Status:** provisional
+- **Source:** practice; repo:docs/TOOL_RECOMMENDER.md; owner:2026-12-12 (tools that make the most sense for the materials being cut); owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** choosing a tool for a cutting op
 - **Rule:** Pick, from the master library, a tool whose maker lists this material group as a primary application for that series (geometry, flute count, helix, coating and grade are designed together). A general-purpose tool is the fallback and is flagged in the plan. If the library has no tool for the material, say so and propose one (`toolwiz_tool_advice`, `toolwiz_alternative_tools`) instead of running a tool the maker rates as unsuitable.
 - **Why:** The series, not one attribute, is what the maker's speeds and tool life are published for.
 - **Check:** The plan's tool table has a column "maker's rating for this material" with the catalog page.
 
 ### CAM-MAT-002: Flute count follows chip room
-- **Status:** proposed
-- **Source:** practice
+- **Status:** provisional
+- **Source:** practice; owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** choosing between tools of the same diameter
 - **Rule:** Aluminium and other gummy non-ferrous alloys need large flute valleys: use the low flute counts the maker offers for them, and the lowest count for slotting and deep pockets. Steels, stainless and titanium use higher flute counts for a stiffer core, and the highest counts only where radial engagement is light (adaptive roughing, finishing), never in a full slot. Take the actual counts from the maker's series for the material (CAM-MAT-001) and let `toolwiz_alternative_tools` compare them.
 - **Why:** Packed chips break small tools; too few flutes in a hard alloy wastes feed and stiffness.
@@ -35,8 +35,8 @@ the plan; never plan from "aluminium" or "steel" alone.
 - **Check:** No coating-fit finding from the Setup Advisor.
 
 ### CAM-MAT-004: Corner radius for roughing tough alloys
-- **Status:** proposed
-- **Source:** practice
+- **Status:** provisional
+- **Source:** practice; owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** roughing steels, stainless or titanium where the part allows a floor radius or a finishing pass follows
 - **Rule:** Prefer a corner-radius end mill over a sharp-corner one for roughing. Check that the radius is no larger than the model's floor fillet or that a finishing op removes what it leaves (CAM-STOCK-012).
 - **Why:** A sharp corner is the first part of the tool to chip, and a chipped corner ends the tool's life early and unpredictably.
@@ -53,16 +53,16 @@ the plan; never plan from "aluminium" or "steel" alone.
 ## Strategy by material
 
 ### CAM-MAT-010: Aluminium: clear the chips, use the spindle
-- **Status:** proposed
-- **Source:** practice; repo:cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-002, CAM-MACH-003)
+- **Status:** provisional
+- **Source:** practice; repo:cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-002, CAM-MACH-003); owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** aluminium and other free-cutting non-ferrous alloys
 - **Rule:** The limits are usually spindle speed, chip evacuation and chip welding, not tool wear. Plan for the top of the spindle's range where the maker's data allows (CAM-MACH-002), keep chips out of pockets and slots (coolant or air aimed at the cut, CAM-MAT-020; helical entry sized per CAM-LINK-016; fewer flutes in slots, CAM-MAT-002), and never recut chips in a deep pocket.
 - **Why:** Welded or recut chips, not abrasion, are what break small tools in aluminium.
 - **Check:** The plan names how chips leave each pocket and slot deeper than about one tool diameter.
 
 ### CAM-MAT-011: Steels: steady load and heat into the chip
-- **Status:** proposed
-- **Source:** practice
+- **Status:** provisional
+- **Source:** practice; owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** carbon, alloy and tool steels
 - **Rule:** Rough with constant-engagement strategies (Adaptive) at the maker's radial engagement for the series, so heat leaves in the chip. Do not mix intermittent coolant with high-speed dry cutting on coated carbide: follow the maker's coolant statement for the series (CAM-MAT-020). On hardened steel, use only tools the maker rates for that hardness.
 - **Why:** Uneven engagement and thermal shock chip carbide edges.
@@ -87,16 +87,16 @@ the plan; never plan from "aluminium" or "steel" alone.
 ## Coolant
 
 ### CAM-MAT-020: Coolant is chosen per material and tool, and checked in the code
-- **Status:** proposed
-- **Source:** practice; repo:cam_rules/80_VERIFICATION.md (CAM-VER-030 reads coolant in the posted code)
+- **Status:** provisional
+- **Source:** practice; repo:cam_rules/80_VERIFICATION.md (CAM-VER-030 reads coolant in the posted code); owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** every cutting op
 - **Rule:** Set each op's coolant from the maker's statement for the tool series in this material (flood, air, mist, through-tool, or dry) and the machine's fitted options, which the owner confirms once in `SHOP_ENTITLEMENTS.md`. Deep holes, slots and pockets need coolant or air that reaches the cut. Never leave Fusion's default coolant unreviewed. If a chatter or wear problem is reported, check coolant before changing feeds.
 - **Why:** Coolant decides chip evacuation in aluminium and tool life in stainless and titanium; the wrong mode on coated carbide in steel cracks edges.
 - **Check:** The plan's tool table has a coolant column with its source; the posted coolant codes match (CAM-VER-030).
 
 ### CAM-MAT-030: Chatter is a finding, with a fixed order of fixes
-- **Status:** proposed
-- **Source:** practice; repo:cutlog.py (chatter is logged per cut)
+- **Status:** provisional
+- **Source:** practice; repo:cutlog.py (chatter is logged per cut); owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** the owner reports chatter, or a finish shows it
 - **Rule:** Log it (`LESSONS_LEARNED.md`, and the tool's row in `TOOL_LIFE_LOG.md`). Fix in this order and change one thing at a time: (1) shorten stickout or use a stiffer holder (CAM-TOOL-005, CAM-TOOL-006), (2) reduce radial engagement and keep the chip load, (3) change spindle speed up or down by a step the owner agrees, (4) change to a variable-pitch or different flute-count tool. Do not answer chatter by lowering the feed alone.
 - **Why:** Lower feed with the same speed thins the chip and often makes chatter and wear worse.

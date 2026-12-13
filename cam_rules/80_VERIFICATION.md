@@ -83,8 +83,8 @@ The agent asks the owner to run it and says so.
 - **Check:** Times in the hand-off, with the three longest ops and what was checked.
 
 ### CAM-VER-050: First-run prove-out
-- **Status:** proposed
-- **Source:** practice; repo:cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-007 air-cut for first simultaneous programs)
+- **Status:** provisional
+- **Source:** practice; repo:cam_rules/30_MACHINE_AWARENESS.md (CAM-MACH-007 air-cut for first simultaneous programs); owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
 - **Applies when:** the first run of any new program, any program with a changed tool, offset, fixture or post, and every substitution
 - **Rule:** Simulation cannot see a wrong work offset, tool length or fixture position. The hand-off includes a prove-out list for the operator: confirm work offset and each tool's measured length and diameter against the setup sheet; run the first approach of every tool in single block with rapid override low and check distance-to-go above the part; run new substitutions, first rotary moves and first use of a probing or laser cycle as an air cut above the part first; measure the first part's toleranced features before the run continues. The agent writes the list; the owner decides how much of it to run.
 - **Why:** Most crashes on a verified program come from the setup at the machine, not from the toolpath.
