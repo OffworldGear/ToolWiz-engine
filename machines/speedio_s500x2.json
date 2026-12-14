@@ -222,15 +222,15 @@
       "spindle max 16000 rpm",
       "21 tools, L1 <= 160 mm, L2 <= 145 mm, D2 <= 55 mm",
       "multi-axis feed mode: inverse time (not programmed feedrate)",
-      "post: v3_8_6, with hasAAxis off while this definition is on the setup",
-      "verify A pivot Z (definition 978.6 mm vs design 995 mm)",
+      "post: one current post (v3_8_6) for all setups and programs (six different posts in use as of 2026-12-14), with hasAAxis off while this definition is on the setup",
       "riser parts attached so they do not rotate with A"
     ],
     "not_modelled": [
       "Blum laser tool setter, back-left corner"
     ],
     "other_definitions": "Other Brother definitions in the cloud library are not to be used (see cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md).",
-    "source": "cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md, cam_rules/sources/MACHINE_DEFINITION_FIXES.md"
+    "source": "cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md, cam_rules/sources/MACHINE_DEFINITION_FIXES.md",
+    "in_use": "All 15 production setups use a document copy of this definition; its A pivot (Y 432.98, Z 978.61 mm) matches its own simulation model (2026-12-14)."
   },
   "post_processor": "v3_8_6 (owner's current post, 2026-12-11; Blum laser tool-setting still being tuned). The older OWGMods v3_3 sits in PostProcessors\\LatestOWGPost-USE THIS on the shop PC.",
   "spindle_installed": "optional_16k (16,000 rpm max, non-dual-contact; owner 2026-12-11, max rpm reconfirmed 2026-12-14)",

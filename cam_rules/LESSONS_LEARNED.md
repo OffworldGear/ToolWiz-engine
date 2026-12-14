@@ -95,5 +95,5 @@ Format:
 ### LESSONS-013 (2026-12-14): Reference machine definition chosen
 - **Where:** owner's answer in the project thread
 - **What happened:** The owner picked "Speedio S500X2 T200A" (cloud library) as the real definition. Fixes proposed: 16,000 rpm, 21-tool limits, inverse-time multi-axis feed, v3_8_6 post with hasAAxis off, A pivot Z check, riser not rotating with A.
-- **Rule change:** CAM-MACH-011 and 015 updated; machine profile `fusion_machine_definition` records the reference and pending fixes.
+- **Rule change:** CAM-MACH-011 and 015 updated; CAM-MACH-016 added (older 4axisTest rotary programs had no machine and hasAAxis on, so were never machine-simulated; six posts in use); CAM-API-010 notes mixed tool units within one setup. Pivot concern dropped: the 15 production setups' document copy has a pivot matching its own model. Machine profile `fusion_machine_definition` records the reference and pending fixes.
 - **Evidence:** cam_rules/sources/MACHINE_DEFINITION_FIXES.md.
