@@ -1,7 +1,8 @@
 # 30 Machine awareness
 
 The shop's machine is a Brother Speedio S500X2 (BT30, non-dual-contact on the 16k spindle option) with a CNC-C00
-controller (High Accuracy, Sub-micron and G54.2 options installed), a 16k non-dual-contact spindle, and a Brother
+controller (simultaneous 4-axis, High Accuracy, Sub-micron and G54.2 options installed; metric only), a 16k
+non-dual-contact spindle (16,000 rpm max), and a Brother
 T-200A rotary table on the A axis, right side of the table (owner, 2026-12-11). Facts from the shop's Brother manuals,
 machine backup and post are in `sources/BROTHER_S500X2_T200A.md`. Its ToolWiz profile is `machines/speedio_s500x2.json`;
 read limits from there, not from memory.
@@ -51,10 +52,10 @@ read limits from there, not from memory.
 
 ### CAM-MACH-007: Simultaneous 4-axis output limits
 - **Status:** provisional
-- **Source:** repo:cam_rules/sources/BROTHER_S500X2_T200A.md (NC Programming manual 3.3.1, 3.3.2.5, 9.1.3)
+- **Source:** owner:2026-12-14 (4-axis option ON); repo:cam_rules/sources/BROTHER_S500X2_T200A.md (NC Programming manual 3.3.1, 3.3.2.5, 9.1.3)
 - **Applies when:** simultaneous XYZA toolpaths
-- **Rule:** The C00 accepts 3 linear axes plus one additional axis per G01 block (two rotary axes in one block alarm); rotary feed is deg/min. With inverse-time feed (G93) the control rejects helical, spiral, conical and circle-cutting moves, so the post must linearise arcs in those sections. The post has no TCP for the A axis. Whether the simultaneous option is enabled on this machine is unconfirmed: prove it with a short air-cut program before the first real job.
-- **Check:** Posted simultaneous sections contain no G02/G03 under G93; the owner has confirmed the option or air-cut it.
+- **Rule:** The C00 accepts 3 linear axes plus one additional axis per G01 block (two rotary axes in one block alarm); rotary feed is deg/min. With inverse-time feed (G93) the control rejects helical, spiral, conical and circle-cutting moves, so the post must linearise arcs in those sections. The post has no TCP for the A axis. The simultaneous 4-axis option is on (owner, 2026-12-14); still air-cut the first simultaneous program before a real job.
+- **Check:** Posted simultaneous sections contain no G02/G03 under G93; the first program was air-cut.
 
 ### CAM-MACH-008: Rotary work offsets (G54.2)
 - **Status:** provisional
@@ -70,12 +71,26 @@ read limits from there, not from memory.
 - **Rule:** Run "Simulate with Machine": it uses the machine's kinematics and post and checks machine against stock and fixture, internal collisions, axis over-travel and rapids into stock. Clear "Skip Collision Detection for Visual Stock Simulation", or collisions are not checked during the animation. Read the issues (timeline red / orange, Process Issues). If the machine has no kinematic model, use stock simulation with the fixture modelled and "Stock Simulation Improvements" on, and say so.
 - **Check:** The simulation report is in the hand-off with collisions = 0.
 
-### CAM-MACH-011: Use the shop's Speedio machine model, not Generic 3-axis
+### CAM-MACH-011: Simulate with a Machine Definition built on "SpeedioWithRotary"
 - **Status:** vetted
-- **Source:** owner:2026-12-11 ("Rotary is on the right side of the table ... It is correct in the machine model in Fusion"); repo:cam_rules/sources/BROTHER_S500X2_T200A.md (older programs posted from "Generic 3-axis")
+- **Source:** owner:2026-12-11 (rotary on the right, correct in the Fusion model); owner:2026-12-14 ("SpeedioWithRotary" is the intended simulation model); repo:cam_rules/sources/POST_GUIDE_AND_UNITS.md (guide 1.5.3, 9.1)
 - **Applies when:** every setup for the Speedio
-- **Rule:** Assign the owner's Fusion machine model for the S500X2 with the T-200A (rotary on the right side of the table, facing the machine) to the setup, so machine simulation, travel checks and the post's axis settings apply. Do not post from "Generic 3-axis".
-- **Check:** Setup > Machine names the Speedio model.
+- **Rule:** Assign a Machine Definition for the S500X2 with the T-200A, built on the owner's Fusion design "SpeedioWithRotary" (rotary on the right side of the table facing the machine), with the A axis in its kinematics. Do not post from "Generic 3-axis". The shop PC's local machines folder is empty, so look in the document and the linked / cloud machine libraries first; if no definition references the design yet, say so and ask the owner before building one. Place the part with the setup's Part Attach Point and Table Attach Point.
+- **Check:** Setup > Machine names the Speedio definition and it shows the A axis.
+
+### CAM-MACH-013: Rotary axis from the Machine Definition, not the post property
+- **Status:** provisional
+- **Source:** repo:cam_rules/sources/POST_GUIDE_AND_UNITS.md (guide 9.1, 8.7; OWG post lines 682-704)
+- **Applies when:** any 4-axis work that should be simulation-aware
+- **Rule:** Autodesk: a rotary axis defined by a post property cannot be used with machine simulation. In the OWG post the `hasAAxis` path calls setMachineConfiguration and errors when a CAM machine is also set. So: `hasAAxis` off, A axis defined in the Machine Definition. With a received definition the post skips its own feed-mode setup, so set the multi-axis feed mode (degrees per minute or inverse time) on the definition's Multi-Axis tab. If inverse time is chosen, the C00 rejects arcs under G93, so arcs in simultaneous sections must be linearised (CAM-MACH-007).
+- **Check:** Post properties show `hasAAxis` off; the definition's Multi-Axis tab names the feed mode; no G02 / G03 under G93 in the posted code.
+
+### CAM-MACH-014: Metric output for the Brother
+- **Status:** vetted
+- **Source:** owner:2026-12-14 ("Machine runs metric only"); repo:cam_rules/sources/POST_GUIDE_AND_UNITS.md (guide 1.5.1, 5.2.1)
+- **Applies when:** every post for the Speedio
+- **Rule:** Output is always millimetres (G21). Either the post forces `unit = MM` in onOpen, or the Post dialog's unit is checked as mm every time (it defaults to the model's unit and can be overridden). Numeric post properties are unitless unless declared spatial, so properties such as `safeProbeFeedrate` and `toolBreakageTolerance` must be entered in mm.
+- **Check:** First lines of the posted program show G21; no inch values in properties.
 
 ### CAM-MACH-012: The laser tool setter is not in the model
 - **Status:** vetted
@@ -88,7 +103,7 @@ read limits from there, not from memory.
 - **Status:** provisional
 - **Source:** practice; repo:cam_rules/sources/BROTHER_S500X2_T200A.md (post section 7)
 - **Applies when:** the owner asks for NC code, or a substitution is used
-- **Rule:** Post with the shop's current Brother post, v3_8_6 (owner, 2026-12-11; its Blum laser tool-setting part is still being tuned, so check tool-setting blocks by eye). The facts below were read from the older v3_3 in "LatestOWGPost-USE THIS" on the shop PC; recheck them against v3_8_6. It needs user parameters 0039 and 0053 on; tool change is one `G100 T.. X Y G43 Z H D S M3` block; G49 is only output after a `G91 G28 Z0` retract (else alarm SM4054); M298 smoothing level is chosen from stock to leave. Read the start of the program and every tool change: tool number, H and D offset numbers, spindle speed and direction, coolant, work offset, first move (a safe Z before XY). For substituted tools, check the comment names the real tool.
+- **Rule:** In post edits, convert real dimensions with `toPreciseUnit()` (25.4 mm/in), never `toUnit()` (25 mm/in, guide 3.3.1). Post with the shop's current Brother post, v3_8_6 (owner, 2026-12-11; its Blum laser tool-setting part is still being tuned, so check tool-setting blocks by eye). The facts below were read from the older v3_3 in "LatestOWGPost-USE THIS" on the shop PC; recheck them against v3_8_6. It needs user parameters 0039 and 0053 on; tool change is one `G100 T.. X Y G43 Z H D S M3` block; G49 is only output after a `G91 G28 Z0` retract (else alarm SM4054); M298 smoothing level is chosen from stock to leave. Read the start of the program and every tool change: tool number, H and D offset numbers, spindle speed and direction, coolant, work offset, first move (a safe Z before XY). For substituted tools, check the comment names the real tool.
 - **Check:** The hand-off quotes the tool-change blocks for any substituted or new tool.
 
 ## Slots for imported techniques

@@ -134,7 +134,7 @@
   "rotary_axes": [
     {
       "model": "Brother T-200A NC rotary table",
-      "status": "Installed (owner, 2026-12-11). A axis parallel to X, mounted on the right side of the table facing the machine (owner). G54.2 rotary fixture offset option is on (owner). Simultaneous 4-axis option not yet confirmed.",
+      "status": "Installed (owner). A axis parallel to X, right side of the table facing the machine. Simultaneous 4-axis and G54.2 options ON (owner, 2026-12-14).",
       "source": "https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad (retrieved 2026-12-11); T-200A catalog and NC Programming manual 12.5 on the shop PC (cam_rules/sources/BROTHER_S500X2_T200A.md)",
       "type": "single rotary axis (4th axis), right-hand mounting",
       "max_rpm": 100,
@@ -205,9 +205,9 @@
     "source": "SX2 advanced manual p.3-24 (21-tool spec)"
   },
   "controller_notes": {
-    "units": "G21 metric",
+    "units": "metric only (G21); the owner's tool library is usually in inches, so convert every tool value (owner, 2026-12-14)",
     "tool_memory": "Type C, tools 1-99; diameter wear stored as diameter in #12000+T, geometry diameter #13000+T kept 0 (Fusion wear-mode compensation)",
-    "g01_axes": "3 linear + 1 additional axis per block (simultaneous XYZA supported by the control; option enablement unconfirmed)",
+    "g01_axes": "3 linear + 1 additional axis per block; simultaneous 4-axis option is ON (owner, 2026-12-14)",
     "g93": "inverse-time feed available; helical, spiral, conical and circle-cutting commands alarm under G93, so arcs must be linearised",
     "required_user_params_for_post": [
       "0039 (allow G49 without Z)",
@@ -215,19 +215,17 @@
     ],
     "source": "NC Programming manual 3.3.1, 3.3.2.5, 9.1.3; MACRO_VARIABLES_REFERENCE.md; OWG post header"
   },
-  "fusion_machine_definition": "Exists in the owner's Fusion with the rotary on the right side (owner, 2026-12-11). Not modelled: the Blum laser tool setter in the back-left corner of the table. Older programs on the control were posted from 'Generic 3-axis'.",
+  "fusion_machine_definition": "The owner's Fusion design 'SpeedioWithRotary' is the intended machine-simulation model (owner, 2026-12-14). A Machine Definition with the A axis must reference it for simulation; the shop PC's local machines folder (%APPDATA%\\Autodesk\\CAM360\\machines) is empty, so check the document and cloud machine libraries. Not modelled: the Blum laser tool setter (back-left). Older programs were posted from 'Generic 3-axis'.",
   "post_processor": "v3_8_6 (owner's current post, 2026-12-11; Blum laser tool-setting still being tuned). The older OWGMods v3_3 sits in PostProcessors\\LatestOWGPost-USE THIS on the shop PC.",
-  "spindle_installed": "optional_16k (16k, non-dual-contact; owner 2026-12-11; a dual-contact spindle may come later)",
+  "spindle_installed": "optional_16k (16,000 rpm max, non-dual-contact; owner 2026-12-11, max rpm reconfirmed 2026-12-14)",
   "controller_options": {
     "installed": [
+      "simultaneous 4-axis",
       "G54.2 rotary fixture offset",
       "High Accuracy",
       "Sub-micron"
     ],
-    "unconfirmed": [
-      "simultaneous 4-axis"
-    ],
-    "source": "owner 2026-12-11"
+    "source": "owner 2026-12-11 and 2026-12-14"
   },
   "fixed_obstacles": [
     {
