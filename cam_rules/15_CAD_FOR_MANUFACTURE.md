@@ -1,6 +1,6 @@
 # 15 CAD for manufacture
 
-Modeling work Claude does in the Design workspace to make CAM reliable: selections that survive edits, geometry that
+Modeling work the agent does in the Design workspace to make CAM reliable: selections that survive edits, geometry that
 gives toolpaths clean boundaries, and fixture models for simulation. Techniques from Autodesk's manuals go in
 `sources/FUSION_DOCS.md` first and are promoted here.
 

@@ -4,7 +4,7 @@ Many Fusion capabilities depend on what the licence includes, not only on the so
 extensions (Manufacturing Extension, Design Extension, Simulation Extension and others). Autodesk has announced four
 plans (Starter, Standard, Professional, Enterprise) for January 2027 that "bring together capabilities previously spread
 across subscriptions, extensions, and bundles", so the extension names may disappear while the features stay gated.
-Claude therefore checks **capabilities**, not names.
+The agent therefore checks **capabilities**, not names.
 
 ## Known gated features
 
@@ -27,7 +27,7 @@ holder checks, turning and turn-mill, posting, Probe WCS, and 3+1 / 3+2 tool-axi
 | Probe Geometry, Inspect Surface, Part Alignment, Live Part Alignment, Live Connection | Manufacturing Extension | Probe WCS (base), a control probing cycle via a Drill "Probing" op, inspection at the machine |
 | Batch process simulation | Manufacturing Extension | Simulate setup by setup |
 | PMI Hole / Thread authoring | Manufacturing or Design Extension | 2D drawing callouts |
-| Design Advice (manufacturability checks), Configuration Rules | Design Extension | Claude's own review against CAM-CAD-005 |
+| Design Advice (manufacturability checks), Configuration Rules | Design Extension | The agent's own review against CAM-CAD-005 |
 | Simulation Extension | No CAM-prep features found | Not needed for CAM |
 
 **From 28 January 2027** extensions are retired into plans: Starter (free, non-commercial), Standard (commercial CAD and
