@@ -232,7 +232,7 @@
     "source": "cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md, cam_rules/sources/MACHINE_DEFINITION_FIXES.md",
     "in_use": "All 15 production setups use a document copy of this definition; its A pivot (Y 432.98, Z 978.61 mm) matches its own simulation model (2026-12-14)."
   },
-  "post_processor": "v3_8_6 (owner's current post, 2026-12-11; Blum laser tool-setting still being tuned). The older OWGMods v3_3 sits in PostProcessors\\LatestOWGPost-USE THIS on the shop PC.",
+  "post_processor": "v3_8_6 is the post in use (owner, 2026-12-14), in C:\\Users\\matti\\OneDrive\\CNC\\Brother\\PostProcessors on the shop PC. Its recent Blum laser and Z-Nano tool-measurement updates are untested. Older OWGMods v3_3 sits in LatestOWGPost-USE THIS.",
   "spindle_installed": "optional_16k (16,000 rpm max, non-dual-contact; owner 2026-12-11, max rpm reconfirmed 2026-12-14)",
   "controller_options": {
     "installed": [

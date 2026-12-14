@@ -97,3 +97,9 @@ Format:
 - **What happened:** The owner picked "Speedio S500X2 T200A" (cloud library) as the real definition. Fixes proposed: 16,000 rpm, 21-tool limits, inverse-time multi-axis feed, v3_8_6 post with hasAAxis off, A pivot Z check, riser not rotating with A.
 - **Rule change:** CAM-MACH-011 and 015 updated; CAM-MACH-016 added (older 4axisTest rotary programs had no machine and hasAAxis on, so were never machine-simulated; six posts in use); CAM-API-010 notes mixed tool units within one setup. Pivot concern dropped: the 15 production setups' document copy has a pivot matching its own model. Machine profile `fusion_machine_definition` records the reference and pending fixes.
 - **Evidence:** cam_rules/sources/MACHINE_DEFINITION_FIXES.md.
+
+### LESSONS-014 (2026-12-14): Slow regeneration and document hygiene; post status
+- **Where:** owner's message in the project thread
+- **What happened:** The owner noted Fusion can take a long time to regenerate CAM after design changes or for no clear reason, and asked that stale setups, manufacturing models, workholding and joints be reviewed and raised with him before removal. Current post is v3_8_6 (PostProcessors folder on the shop PC); its Blum laser and Z-Nano tool-measurement updates are untested.
+- **Rule change:** CAM-PROC-008 and CAM-CAD-006 added (review, ask, never delete alone); CAM-MACH-020 updated.
+- **Evidence:** owner:2026-12-14.
