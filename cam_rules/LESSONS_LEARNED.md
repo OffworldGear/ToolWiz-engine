@@ -103,3 +103,9 @@ Format:
 - **What happened:** The owner noted Fusion can take a long time to regenerate CAM after design changes or for no clear reason, and asked that stale setups, manufacturing models, workholding and joints be reviewed and raised with him before removal. Current post is v3_8_6 (PostProcessors folder on the shop PC); its Blum laser and Z-Nano tool-measurement updates are untested.
 - **Rule change:** CAM-PROC-008 and CAM-CAD-006 added (review, ask, never delete alone); CAM-MACH-020 updated.
 - **Evidence:** owner:2026-12-14.
+
+### LESSONS-015 (2026-12-14): Cleanup review of FLSHSliderPawlsManufacture
+- **Where:** FLSHSliderPawlsManufacture and 4axisTest (read-only review)
+- **What happened:** Three O-numbers (0095, 0098, 0099) shared with another job in the same output folder, with the files on disk belonging to the other job; 30 empty NC programs; 2 unused models and 2 unused machines; 508 document tool entries for 41 distinct tools; broken joints; some adaptives at 0.005 mm tolerance. The v3_8_6 post file sits in a different folder than the owner named, next to a newer v3_8_7.
+- **Rule change:** CAM-VER-031 added (unique O-numbers, STOP); CAM-SETUP-025 added (tolerance); CAM-PROC-008 and CAM-CAD-006 lists extended; CAM-MACH-020 post location to confirm.
+- **Evidence:** cam_rules/sources/FILE_REVIEW_2026-12-14.md.

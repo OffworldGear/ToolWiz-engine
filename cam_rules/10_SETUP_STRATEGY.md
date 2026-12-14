@@ -99,6 +99,13 @@ they are confirmed.
 - **Rule:** Prefer drilling a pilot and finishing with Bore or Circular. Helical bore roughing from solid is allowed at a 1 to 3 deg helix with the feed corrected for the bore: programmed feed = edge feed x (bore D - tool D) / bore D.
 - **Check:** The op's helix angle and feed are stated in the hand-off with this formula.
 
+### CAM-SETUP-025: Calculation tolerance no tighter than the operation needs
+- **Status:** provisional
+- **Source:** repo:cam_rules/sources/FILE_REVIEW_2026-12-14.md (adaptives at 0.005 mm slow calculation); practice
+- **Applies when:** setting an op's tolerance
+- **Rule:** Roughing and adaptive ops use a tolerance of about 0.01 mm or coarser; finishing ops use what the surface needs (the shop's finishing passes run 0.005 mm). A roughing tolerance tighter than about 0.01 mm is flagged, because it slows calculation without improving the part.
+- **Check:** No roughing op below about 0.01 mm tolerance, or the reason is stated.
+
 ## Slots for imported techniques
 
 Rules confirmed from Autodesk documentation go here (from `sources/FUSION_DOCS.md`) with `fusion-docs:` sources, for

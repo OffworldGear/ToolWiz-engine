@@ -16,6 +16,7 @@ Claude asks the owner to run it and says so.
 | CAM-VER-020 | Setup Advisor on the whole setup | STOP findings block |
 | CAM-VER-021 | Numbers traced to sources | STOP |
 | CAM-VER-030 | Post and read the tool changes | CAUTION (STOP for substitutions) |
+| CAM-VER-031 | NC program numbers unique in the output folder | STOP |
 | CAM-VER-040 | Cycle time recorded | INFO |
 
 ### CAM-VER-001: All toolpaths valid and current
@@ -73,6 +74,13 @@ Claude asks the owner to run it and says so.
 - **Applies when:** when NC code is produced, and always when a substitution is used
 - **Rule:** Post with the shop post, then read the tool changes, offsets, spindle direction, coolant, work offset and first moves.
 - **Check:** Relevant code blocks quoted in the hand-off.
+
+### CAM-VER-031: NC program numbers are unique
+- **Status:** vetted
+- **Source:** repo:cam_rules/sources/FILE_REVIEW_2026-12-14.md (three O-numbers shared across jobs in one output folder; the files on disk belonged to the other job)
+- **Applies when:** before posting any NC program
+- **Rule:** No two NC programs that post to the same output folder share an O-number, across all documents that use that folder. If one does, stop and ask the owner which job keeps the number; never overwrite a file on disk that belongs to another job.
+- **Check:** List O-numbers of every NC program targeting the folder, plus the files already there; no duplicates.
 
 ### CAM-VER-040: Cycle time
 - **Status:** provisional
