@@ -215,7 +215,23 @@
     ],
     "source": "NC Programming manual 3.3.1, 3.3.2.5, 9.1.3; MACRO_VARIABLES_REFERENCE.md; OWG post header"
   },
-  "fusion_machine_definition": "Owner's cloud machine library holds several Brother definitions with an A axis ('Speedio S500X2 T200A' with the v3_3 post but no limits; 'S500X2 with Rotary v2' with 16k / tool limits but an old post and a pivot possibly 250 mm off). None fully matches; all use 'programmed feedrate' multi-axis feed with TCP off. The design 'SpeedioWithRotary' (T200A right, A on the table Y centreline 220 mm above the table top) is the intended model; it has no motion joints and uses the S500X1 CAD. Blum laser tool setter (back-left) not modelled. Details: cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md (2026-12-14). Older programs were posted from 'Generic 3-axis'.",
+  "fusion_machine_definition": {
+    "reference": "Speedio S500X2 T200A (owner's cloud machine library; chosen by the owner 2026-12-14)",
+    "design": "SpeedioWithRotary (T200A right, A on the table Y centreline 220 mm above the table top; S500X1 CAD; no motion joints)",
+    "pending_fixes": [
+      "spindle max 16000 rpm",
+      "21 tools, L1 <= 160 mm, L2 <= 145 mm, D2 <= 55 mm",
+      "multi-axis feed mode: inverse time (not programmed feedrate)",
+      "post: v3_8_6, with hasAAxis off while this definition is on the setup",
+      "verify A pivot Z (definition 978.6 mm vs design 995 mm)",
+      "riser parts attached so they do not rotate with A"
+    ],
+    "not_modelled": [
+      "Blum laser tool setter, back-left corner"
+    ],
+    "other_definitions": "Other Brother definitions in the cloud library are not to be used (see cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md).",
+    "source": "cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md, cam_rules/sources/MACHINE_DEFINITION_FIXES.md"
+  },
   "post_processor": "v3_8_6 (owner's current post, 2026-12-11; Blum laser tool-setting still being tuned). The older OWGMods v3_3 sits in PostProcessors\\LatestOWGPost-USE THIS on the shop PC.",
   "spindle_installed": "optional_16k (16,000 rpm max, non-dual-contact; owner 2026-12-11, max rpm reconfirmed 2026-12-14)",
   "controller_options": {

@@ -91,3 +91,9 @@ Format:
 - **What happened:** Spindle max 16,000 rpm; simultaneous 4-axis option ON; machine metric only while the tool library is usually inch; "SpeedioWithRotary" is the intended simulation model. The guide says a rotary from a post property cannot be machine-simulated, a received Machine Definition sets the multi-axis feed mode, numeric post properties are unitless, and `toUnit()` converts at 25 mm/in.
 - **Rule change:** CAM-MACH-011 rewritten, CAM-MACH-013, 014, 015 and CAM-API-010 added (015 from a read-only MCP read of the owner's machine definitions: none fully matches, all use programmed-feedrate multi-axis feed), CAM-MACH-007, 020 and CAM-EXT-004 updated; machine profile and SHOP_ENTITLEMENTS updated.
 - **Evidence:** cam_rules/sources/POST_GUIDE_AND_UNITS.md.
+
+### LESSONS-013 (2026-12-14): Reference machine definition chosen
+- **Where:** owner's answer in the project thread
+- **What happened:** The owner picked "Speedio S500X2 T200A" (cloud library) as the real definition. Fixes proposed: 16,000 rpm, 21-tool limits, inverse-time multi-axis feed, v3_8_6 post with hasAAxis off, A pivot Z check, riser not rotating with A.
+- **Rule change:** CAM-MACH-011 and 015 updated; machine profile `fusion_machine_definition` records the reference and pending fixes.
+- **Evidence:** cam_rules/sources/MACHINE_DEFINITION_FIXES.md.

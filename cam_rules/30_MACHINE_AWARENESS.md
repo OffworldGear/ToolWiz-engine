@@ -73,10 +73,10 @@ read limits from there, not from memory.
 
 ### CAM-MACH-011: Simulate with a Machine Definition built on "SpeedioWithRotary"
 - **Status:** vetted
-- **Source:** repo:cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md; owner:2026-12-11 (rotary on the right, correct in the Fusion model); owner:2026-12-14 ("SpeedioWithRotary" is the intended simulation model); repo:cam_rules/sources/POST_GUIDE_AND_UNITS.md (guide 1.5.3, 9.1)
+- **Source:** owner:2026-12-14 (picked "Speedio S500X2 T200A"); repo:cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md; owner:2026-12-11 (rotary on the right, correct in the Fusion model); owner:2026-12-14 ("SpeedioWithRotary" is the intended simulation model); repo:cam_rules/sources/POST_GUIDE_AND_UNITS.md (guide 1.5.3, 9.1)
 - **Applies when:** every setup for the Speedio
-- **Rule:** Assign a Machine Definition for the S500X2 with the T-200A, built on the owner's Fusion design "SpeedioWithRotary" (rotary on the right side of the table facing the machine), with the A axis in its kinematics. Do not post from "Generic 3-axis". The definitions are in the owner's cloud machine library (local library empty). As of 2026-12-14 none fully matches the machine (`sources/FUSION_MACHINE_DEFINITIONS.md`): "Speedio S500X2 T200A" has the current post but no spindle or tool limits; "S500X2 with Rotary v2" has the limits but an old post and an A pivot that may be 250 mm off the design's A axis. Until the owner names the real one and it is corrected, say which definition was used and what it lacks. Place the part with the setup's Part Attach Point and Table Attach Point.
-- **Check:** Setup > Machine names the Speedio definition and it shows the A axis.
+- **Rule:** Assign a Machine Definition for the S500X2 with the T-200A, built on the owner's Fusion design "SpeedioWithRotary" (rotary on the right side of the table facing the machine), with the A axis in its kinematics. Do not post from "Generic 3-axis". The definitions are in the owner's cloud machine library (local library empty). The reference definition is **"Speedio S500X2 T200A"** in the owner's cloud machine library (owner, 2026-12-14). It still needs the fixes in `sources/MACHINE_DEFINITION_FIXES.md` (spindle and tool limits, inverse-time feed, v3_8_6 post, A pivot check, riser attach); until they are made, say which are missing in the hand-off. Do not use the other Brother definitions in the library. Place the part with the setup's Part Attach Point and Table Attach Point.
+- **Check:** Setup > Machine is "Speedio S500X2 T200A" and it shows the A axis.
 
 ### CAM-MACH-013: Rotary axis from the Machine Definition, not the post property
 - **Status:** provisional
@@ -89,7 +89,7 @@ read limits from there, not from memory.
 - **Status:** provisional
 - **Source:** repo:cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md; repo:cam_rules/sources/POST_GUIDE_AND_UNITS.md (guide 8.7)
 - **Applies when:** creating or using a Speedio Machine Definition
-- **Rule:** The definition must have: A along X with its pivot on the real rotary centreline (the design puts it on the table's Y centreline, 220 mm above the table top), travels X 500 / Y 400 / Z 300, spindle 16,000 rpm, 21 tools with L1 <= 160 mm, the current OWG post (v3_8_6), and the fixture parts that rotate with A attached under A. With TCP off, the multi-axis feed mode must be degrees per minute or inverse time, never "programmed feedrate" (all the cloud definitions read on 2026-12-14 use programmed feedrate). Mismatches are reported, not silently accepted.
+- **Rule:** The definition must have: A along X with its pivot on the real rotary centreline (the design puts it on the table's Y centreline, 220 mm above the table top), travels X 500 / Y 400 / Z 300, spindle 16,000 rpm, 21 tools with L1 <= 160 mm, the current OWG post (v3_8_6), and the fixture parts that rotate with A attached under A. With TCP off, the multi-axis feed mode must be degrees per minute or inverse time, never "programmed feedrate"; the proposed setting for the reference definition is inverse time (arcs then linearised, CAM-MACH-007). Verify the A pivot height (definition Z 978.6 mm vs design Z 995 mm). Fixture parts that do not ride on the rotary (the zero-point riser) must not be attached under A. Mismatches are reported, not silently accepted.
 - **Check:** A one-line comparison of the definition against this list in the hand-off.
 
 ### CAM-MACH-014: Metric output for the Brother
