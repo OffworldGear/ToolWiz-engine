@@ -89,5 +89,5 @@ Format:
 ### LESSONS-012 (2026-12-14): Post guide, units and the 4-axis option
 - **Where:** owner's answers and the Autodesk Post Processor Training Guide he uploaded
 - **What happened:** Spindle max 16,000 rpm; simultaneous 4-axis option ON; machine metric only while the tool library is usually inch; "SpeedioWithRotary" is the intended simulation model. The guide says a rotary from a post property cannot be machine-simulated, a received Machine Definition sets the multi-axis feed mode, numeric post properties are unitless, and `toUnit()` converts at 25 mm/in.
-- **Rule change:** CAM-MACH-011 rewritten, CAM-MACH-013 and 014 and CAM-API-010 added, CAM-MACH-007, 020 and CAM-EXT-004 updated; machine profile and SHOP_ENTITLEMENTS updated.
+- **Rule change:** CAM-MACH-011 rewritten, CAM-MACH-013, 014, 015 and CAM-API-010 added (015 from a read-only MCP read of the owner's machine definitions: none fully matches, all use programmed-feedrate multi-axis feed), CAM-MACH-007, 020 and CAM-EXT-004 updated; machine profile and SHOP_ENTITLEMENTS updated.
 - **Evidence:** cam_rules/sources/POST_GUIDE_AND_UNITS.md.

@@ -30,6 +30,7 @@ When Claude starts any Fusion CAM or CAD task, read in this order and stop at wh
 | [sources/FUSION_DOCS.md](sources/FUSION_DOCS.md) | Techniques from Autodesk's manuals, blog and AskFusion videos (CAD and CAM), with links |
 | [sources/BROTHER_S500X2_T200A.md](sources/BROTHER_S500X2_T200A.md) | Speedio S500X2, CNC-C00 and T-200A facts from the shop's Brother manuals, machine backup and post, each with its file |
 | [sources/POST_GUIDE_AND_UNITS.md](sources/POST_GUIDE_AND_UNITS.md) | Autodesk Post Processor Training Guide facts and the owner's unit and machine answers (2026-12-14) |
+| [sources/FUSION_MACHINE_DEFINITIONS.md](sources/FUSION_MACHINE_DEFINITIONS.md) | The owner's Fusion machine definitions and the SpeedioWithRotary design, as read on 2026-12-14 |
 | [sources/ANTIGRAVITY_IMPORT.md](sources/ANTIGRAVITY_IMPORT.md) | Rules reviewed from the owner's Antigravity (Gemini) skills, with keep / fix / drop |
 | [UPDATE_RUNBOOK.md](UPDATE_RUNBOOK.md) | The weekly scheduled check of official Fusion updates and how it changes this book |
 | [MCP_SETUP.md](MCP_SETUP.md) | How to connect Claude Code to the Fusion MCP server and the ToolWiz MCP server |

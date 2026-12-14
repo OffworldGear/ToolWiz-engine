@@ -24,4 +24,4 @@ Last checked: _not yet_ (Fusion version: _unknown_)
 | C00 rotary fixture offset (G54.2) option | yes | owner | 2026-12-11 |
 | C00 High Accuracy and Sub-micron options | yes | owner | 2026-12-11 |
 | Spindle | 16k, non-dual-contact | owner | 2026-12-11 |
-| Fusion machine model for S500X2 + T-200A | design "SpeedioWithRotary", rotary on the right; Blum laser tool setter (back-left) not modelled; Machine Definition referencing it to be confirmed | owner | 2026-12-14 |
+| Fusion machine model for S500X2 + T-200A | design "SpeedioWithRotary", rotary on the right; Blum laser tool setter (back-left) not modelled; cloud library has several A-axis definitions, none fully matching (see sources/FUSION_MACHINE_DEFINITIONS.md); owner to name the real one | owner; MCP read | 2026-12-14 |

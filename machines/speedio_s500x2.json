@@ -215,7 +215,7 @@
     ],
     "source": "NC Programming manual 3.3.1, 3.3.2.5, 9.1.3; MACRO_VARIABLES_REFERENCE.md; OWG post header"
   },
-  "fusion_machine_definition": "The owner's Fusion design 'SpeedioWithRotary' is the intended machine-simulation model (owner, 2026-12-14). A Machine Definition with the A axis must reference it for simulation; the shop PC's local machines folder (%APPDATA%\\Autodesk\\CAM360\\machines) is empty, so check the document and cloud machine libraries. Not modelled: the Blum laser tool setter (back-left). Older programs were posted from 'Generic 3-axis'.",
+  "fusion_machine_definition": "Owner's cloud machine library holds several Brother definitions with an A axis ('Speedio S500X2 T200A' with the v3_3 post but no limits; 'S500X2 with Rotary v2' with 16k / tool limits but an old post and a pivot possibly 250 mm off). None fully matches; all use 'programmed feedrate' multi-axis feed with TCP off. The design 'SpeedioWithRotary' (T200A right, A on the table Y centreline 220 mm above the table top) is the intended model; it has no motion joints and uses the S500X1 CAD. Blum laser tool setter (back-left) not modelled. Details: cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md (2026-12-14). Older programs were posted from 'Generic 3-axis'.",
   "post_processor": "v3_8_6 (owner's current post, 2026-12-11; Blum laser tool-setting still being tuned). The older OWGMods v3_3 sits in PostProcessors\\LatestOWGPost-USE THIS on the shop PC.",
   "spindle_installed": "optional_16k (16,000 rpm max, non-dual-contact; owner 2026-12-11, max rpm reconfirmed 2026-12-14)",
   "controller_options": {
