@@ -30,7 +30,7 @@ and what this operation must leave for the next one.
 - **Status:** vetted
 - **Source:** owner:2026-11-13 (repo:docs/HANDOFF.md: "the owner's stock to leave is kept")
 - **Applies when:** changing an existing op
-- **Rule:** Never change stock to leave the owner set, including negative stock (for example -0.005 in for anodize allowance). Claude may propose stock only on a roughing op with stock enabled and zero.
+- **Rule:** Never change stock to leave the owner set, including negative stock (for example -0.005 in for anodize allowance). The agent may propose stock only on a roughing op with stock enabled and zero.
 - **Check:** Stock values on existing ops are unchanged in the write preview.
 
 ### CAM-STOCK-012: A finishing pass gets the stock it expects

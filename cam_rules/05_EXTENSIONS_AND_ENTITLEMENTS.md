@@ -4,7 +4,7 @@ Many Fusion capabilities depend on what the licence includes, not only on the so
 extensions (Manufacturing Extension, Design Extension, Simulation Extension and others). Autodesk has announced four
 plans (Starter, Standard, Professional, Enterprise) for January 2027 that "bring together capabilities previously spread
 across subscriptions, extensions, and bundles", so the extension names may disappear while the features stay gated.
-Claude therefore checks **capabilities**, not names.
+The agent therefore checks **capabilities**, not names.
 
 ## Known gated features
 
@@ -27,7 +27,7 @@ holder checks, turning and turn-mill, posting, Probe WCS, and 3+1 / 3+2 tool-axi
 | Probe Geometry, Inspect Surface, Part Alignment, Live Part Alignment, Live Connection | Manufacturing Extension | Probe WCS (base), a control probing cycle via a Drill "Probing" op, inspection at the machine |
 | Batch process simulation | Manufacturing Extension | Simulate setup by setup |
 | PMI Hole / Thread authoring | Manufacturing or Design Extension | 2D drawing callouts |
-| Design Advice (manufacturability checks), Configuration Rules | Design Extension | Claude's own review against CAM-CAD-005 |
+| Design Advice (manufacturability checks), Configuration Rules | Design Extension | The agent's own review against CAM-CAD-005 |
 | Simulation Extension | No CAM-prep features found | Not needed for CAM |
 
 **From 28 January 2027** extensions are retired into plans: Starter (free, non-commercial), Standard (commercial CAD and
@@ -64,8 +64,8 @@ table above as Enterprise-only until it does.
 - **Status:** provisional
 - **Source:** owner:2026-12-11 (T200A rotary, CNC-C00); repo:cam_rules/sources/BROTHER_S500X2_T200A.md; repo:machines/speedio_s500x2.json (`rotary_axes`)
 - **Applies when:** planning 4th-axis work on the Speedio
-- **Rule:** The rotary is a Brother T-200A on the A axis, parallel to X. Indexed (3+1) work with Tool Orientation is base Fusion. Simultaneous 4-axis and rotary strategies need the extension (Enterprise after January 2027); the C00 accepts XYZ + A per block, but whether the option is enabled on this machine is unconfirmed (CAM-MACH-007). Either kind needs the shop's Speedio machine model with the A axis (rotary on the right side, CAM-MACH-011) and the post's A axis enabled. Plan indexed work only until the owner confirms the simultaneous 4-axis option, and say so.
-- **Check:** Machine definition or post settings show the A axis; posted code follows CAM-MACH-006; simulation passes.
+- **Rule:** The rotary is a Brother T-200A on the A axis, parallel to X. Indexed (3+1) work with Tool Orientation is base Fusion. Simultaneous 4-axis and rotary strategies need the extension (Enterprise after January 2027); the C00's simultaneous 4-axis option is on (owner, 2026-12-14; limits in CAM-MACH-007). Either kind needs the Speedio Machine Definition with the A axis (CAM-MACH-011, CAM-MACH-013); without one, plan indexed work only and say so.
+- **Check:** The Machine Definition shows the A axis (post `hasAAxis` off); posted code follows CAM-MACH-006; simulation passes.
 
 ### CAM-EXT-005: Ops built with gated features are locked on a lower seat
 - **Status:** provisional

@@ -1,6 +1,6 @@
 # 15 CAD for manufacture
 
-Modeling work Claude does in the Design workspace to make CAM reliable: selections that survive edits, geometry that
+Modeling work the agent does in the Design workspace to make CAM reliable: selections that survive edits, geometry that
 gives toolpaths clean boundaries, and fixture models for simulation. Techniques from Autodesk's manuals go in
 `sources/FUSION_DOCS.md` first and are promoted here.
 
@@ -39,3 +39,11 @@ gives toolpaths clean boundaries, and fixture models for simulation. Techniques 
 - **Applies when:** reviewing a part for machinability
 - **Rule:** The smallest internal corner radius sets the largest tool that can finish it (diameter <= 2 x radius, a little less for a smooth path). Report corners that force a micro tool, so the owner can decide whether the design can open them up.
 - **Check:** The plan lists the smallest internal radius per pocket and the tool chosen for it.
+
+### CAM-CAD-006: Leftover workholding and joints in the design
+- **Status:** vetted
+- **Source:** owner:2026-12-14 ("Fusion can take a long time to process CAM regenerations ... We should be conscious of trimming older manufacturing models and setups that are no longer being used ... the CAD design file ... might have workholding and joints that are no longer needed ... You can review and then ask me if things need to be removed")
+- **Applies when:** working in the design behind a manufacturing document, or when CAM regeneration is slow
+- **Rule:** List workholding components, fixtures, joints and helper bodies in the linked design that no current setup uses (by Setup > Fixture, Stock, Model and op selections), components hidden or suppressed for a long time, and broken joints (they stay in the timeline and cost compute). Ask the owner before removing any of them; never remove on your own. Removing a component a setup still references breaks that setup, so check references first.
+- **Check:** The hand-off lists the unused items with the setups checked, and the owner's answer.
+

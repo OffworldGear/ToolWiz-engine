@@ -11,7 +11,7 @@ geometry it is given; ToolWiz computes deflection and feeds from the same geomet
 - **Applies when:** any tool used in a setup
 - **Rule:** Diameter, flute count, flute length, shank diameter, neck / shoulder length and diameter, corner radius, overall length, stickout (length below holder), holder, coating and brand match the real tool in the holder it will run in. Pick tools from the master library; do not edit a tool inside one document only.
 - **Why:** Deflection scales with the cube of stickout: 0.75 in real stickout against 0.50 in in Fusion bends 3.4 times more than calculated.
-- **Check:** Spot-check each tool's geometry against the master library and the owner's tool list; ask the owner for any stickout Claude cannot confirm.
+- **Check:** Spot-check each tool's geometry against the master library and the owner's tool list; ask the owner for any stickout the agent cannot confirm.
 
 ### CAM-TOOL-002: Micro tools have a real shank and taper
 - **Status:** vetted
@@ -101,3 +101,14 @@ geometry it is given; ToolWiz computes deflection and feeds from the same geomet
 - **Applies when:** a chamfer mill or spot drill in 3D Adaptive, Parallel or other 3D strategies
 - **Rule:** A tip diameter of 0 gives "Invalid tool type for milling". Set a small real tip (for example 0.025 mm) that is no larger than the real tool's tip. Avoid near-zero tips on tapered mills: calculation becomes very slow.
 - **Check:** The declared tip is <= the real tip; the op generates.
+
+## Choosing a faster tool
+
+### CAM-TOOL-040: Ask ToolWiz whether another tool is much faster
+- **Status:** provisional
+- **Source:** repo:docs/TOOL_RECOMMENDER.md; owner:2026-12-12 (production: speed up the process as much as possible)
+- **Applies when:** every roughing op, and the three longest ops of a setup by cycle time
+- **Rule:** Run `toolwiz_alternative_tools` (HTTP: `POST /api/advice/alternative_tools`) for the cut with the feature's limits (`max_diameter_in`, `min_reach_in`, full slot or not) and sources `library` then `catalog`. Report any alternative it returns (gains of 30 % or more) with its "why". A library tool may be proposed for the plan; a catalog tool is a purchase suggestion only. A brand gain is that vendor's chart, not a test: it enters at CAM-FEED-013 like any other tool.
+- **Why:** The largest gains in cycle time usually come from the tool choice (diameter, flute count, reach), not from the feed on the tool already picked.
+- **Check:** The hand-off lists the ops checked and the alternatives found, or "none over 30 %".
+

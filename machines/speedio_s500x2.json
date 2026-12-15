@@ -134,7 +134,7 @@
   "rotary_axes": [
     {
       "model": "Brother T-200A NC rotary table",
-      "status": "Installed (owner, 2026-12-11). A axis parallel to X, mounted on the right side of the table facing the machine (owner). G54.2 rotary fixture offset option is on (owner). Simultaneous 4-axis option not yet confirmed.",
+      "status": "Installed (owner). A axis parallel to X, right side of the table facing the machine. Simultaneous 4-axis and G54.2 options ON (owner, 2026-12-14).",
       "source": "https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad (retrieved 2026-12-11); T-200A catalog and NC Programming manual 12.5 on the shop PC (cam_rules/sources/BROTHER_S500X2_T200A.md)",
       "type": "single rotary axis (4th axis), right-hand mounting",
       "max_rpm": 100,
@@ -205,9 +205,9 @@
     "source": "SX2 advanced manual p.3-24 (21-tool spec)"
   },
   "controller_notes": {
-    "units": "G21 metric",
+    "units": "metric only (G21); the owner's tool library is usually in inches, so convert every tool value (owner, 2026-12-14)",
     "tool_memory": "Type C, tools 1-99; diameter wear stored as diameter in #12000+T, geometry diameter #13000+T kept 0 (Fusion wear-mode compensation)",
-    "g01_axes": "3 linear + 1 additional axis per block (simultaneous XYZA supported by the control; option enablement unconfirmed)",
+    "g01_axes": "3 linear + 1 additional axis per block; simultaneous 4-axis option is ON (owner, 2026-12-14)",
     "g93": "inverse-time feed available; helical, spiral, conical and circle-cutting commands alarm under G93, so arcs must be linearised",
     "required_user_params_for_post": [
       "0039 (allow G49 without Z)",
@@ -215,19 +215,33 @@
     ],
     "source": "NC Programming manual 3.3.1, 3.3.2.5, 9.1.3; MACRO_VARIABLES_REFERENCE.md; OWG post header"
   },
-  "fusion_machine_definition": "Exists in the owner's Fusion with the rotary on the right side (owner, 2026-12-11). Not modelled: the Blum laser tool setter in the back-left corner of the table. Older programs on the control were posted from 'Generic 3-axis'.",
-  "post_processor": "v3_8_6 (owner's current post, 2026-12-11; Blum laser tool-setting still being tuned). The older OWGMods v3_3 sits in PostProcessors\\LatestOWGPost-USE THIS on the shop PC.",
-  "spindle_installed": "optional_16k (16k, non-dual-contact; owner 2026-12-11; a dual-contact spindle may come later)",
+  "fusion_machine_definition": {
+    "reference": "Speedio S500X2 T200A (owner's cloud machine library; chosen by the owner 2026-12-14)",
+    "design": "SpeedioWithRotary (T200A right, A on the table Y centreline 220 mm above the table top; S500X1 CAD; no motion joints)",
+    "pending_fixes": [
+      "spindle max 16000 rpm",
+      "21 tools, L1 <= 160 mm, L2 <= 145 mm, D2 <= 55 mm",
+      "multi-axis feed mode: inverse time (not programmed feedrate)",
+      "post: one current post (v3_8_6) for all setups and programs (six different posts in use as of 2026-12-14), with hasAAxis off while this definition is on the setup",
+      "riser parts attached so they do not rotate with A"
+    ],
+    "not_modelled": [
+      "Blum laser tool setter, back-left corner"
+    ],
+    "other_definitions": "Other Brother definitions in the cloud library are not to be used (see cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md).",
+    "source": "cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md, cam_rules/sources/MACHINE_DEFINITION_FIXES.md",
+    "in_use": "All 15 production setups use a document copy of this definition; its A pivot (Y 432.98, Z 978.61 mm) matches its own simulation model (2026-12-14)."
+  },
+  "post_processor": "v3_8_6 is the post in use (owner, 2026-12-14). Owner named CNC\\Brother\\PostProcessors; the v3_8_6 file was found in C:\\Users\\matti\\OneDrive\\SoftwareDevelopment\\fusion-360-post-processors-EdWildgoose- next to a newer v3_8_7 (2026-12-13); which is current is to be confirmed. Blum laser and Z-Nano tool-measurement updates untested.",
+  "spindle_installed": "optional_16k (16,000 rpm max, non-dual-contact; owner 2026-12-11, max rpm reconfirmed 2026-12-14)",
   "controller_options": {
     "installed": [
+      "simultaneous 4-axis",
       "G54.2 rotary fixture offset",
       "High Accuracy",
       "Sub-micron"
     ],
-    "unconfirmed": [
-      "simultaneous 4-axis"
-    ],
-    "source": "owner 2026-12-11"
+    "source": "owner 2026-12-11 and 2026-12-14"
   },
   "fixed_obstacles": [
     {

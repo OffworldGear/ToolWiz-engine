@@ -1,6 +1,6 @@
 # Shop entitlements (what this Fusion seat can do)
 
-Filled in by Claude under CAM-EXT-001, from the shop's own Fusion, and confirmed by the owner. Update it after any
+Filled in by the agent under CAM-EXT-001, from the shop's own Fusion, and confirmed by the owner. Update it after any
 licence change or Fusion update.
 
 Last checked: _not yet_ (Fusion version: _unknown_)
@@ -20,8 +20,8 @@ Last checked: _not yet_ (Fusion version: _unknown_)
 | Design Extension features (AutoTimeline, configurations) | unknown | | |
 | Simulation Extension studies | unknown | | |
 | Machine with rotary axis on the Speedio | yes: Brother T-200A on A, parallel to X, right side of the table facing the machine | owner; shop calibration macros | 2026-12-11 |
-| C00 simultaneous 4-axis option | supported by the control; enabled on this machine unknown | NC Programming manual 3.3.1 | 2026-12-11 |
+| C00 simultaneous 4-axis option | yes | owner | 2026-12-14 |
 | C00 rotary fixture offset (G54.2) option | yes | owner | 2026-12-11 |
 | C00 High Accuracy and Sub-micron options | yes | owner | 2026-12-11 |
 | Spindle | 16k, non-dual-contact | owner | 2026-12-11 |
-| Fusion machine definition for S500X2 + T-200A | yes, rotary on the right; Blum laser tool setter (back-left) not modelled | owner | 2026-12-11 |
+| Fusion machine model for S500X2 + T-200A | design "SpeedioWithRotary", rotary on the right; Blum laser tool setter (back-left) not modelled; reference definition "Speedio S500X2 T200A" (cloud library), fixes pending (sources/MACHINE_DEFINITION_FIXES.md) | owner; MCP read | 2026-12-14 |

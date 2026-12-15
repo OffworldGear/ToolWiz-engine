@@ -99,6 +99,45 @@ they are confirmed.
 - **Rule:** Prefer drilling a pilot and finishing with Bore or Circular. Helical bore roughing from solid is allowed at a 1 to 3 deg helix with the feed corrected for the bore: programmed feed = edge feed x (bore D - tool D) / bore D.
 - **Check:** The op's helix angle and feed are stated in the hand-off with this formula.
 
+### CAM-SETUP-025: Calculation tolerance no tighter than the operation needs
+- **Status:** provisional
+- **Source:** repo:cam_rules/sources/FILE_REVIEW_2026-12-14.md (adaptives at 0.005 mm slow calculation); practice
+- **Applies when:** setting an op's tolerance
+- **Rule:** Roughing and adaptive ops use a tolerance of about 0.01 mm or coarser; finishing ops use what the surface needs (the shop's finishing passes run 0.005 mm). A roughing tolerance tighter than about 0.01 mm is flagged, because it slows calculation without improving the part.
+- **Check:** No roughing op below about 0.01 mm tolerance, or the reason is stated.
+
+## From tolerance to pass plan
+
+### CAM-SETUP-030: The feature's tolerance sets the number of passes
+- **Status:** provisional
+- **Source:** practice; repo:cam_rules/00_PROCESS.md (step 1 collects each feature's tolerance and finish); fusion-docs:docs/fusion-reference/06-common-passes-linking.md PAS-08; owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
+- **Applies when:** planning any feature with a tolerance or finish requirement
+- **Rule:** Classify each feature in the plan and give it the matching pass plan. **Open** (no tolerance given, clearance features): rough to size where the rougher's predicted error allows, else one finishing pass. **Standard** (the drawing's general tolerance): rough, then one finishing pass at the stock CAM-STOCK-010 and CAM-STOCK-012 give. **Tight** (anything the owner or drawing calls out tighter than general, fits, bearing bores, sealing faces): rough, semi-finish to an even stock, finish with wear compensation (CAM-TOOL-009), and a repeat finishing pass only where the material allows it (not a rubbing pass in stainless or titanium, CAM-MAT-012). Until measured parts say otherwise, "tight" starts at a total tolerance band of 0.002 in (0.05 mm, that is +-0.001 in) or narrower, and includes any fit, bearing bore or sealing face whatever its band (set by the agent under the owner's delegation, 2026-12-13; the owner may change it).
+- **Why:** Extra passes on open features waste cycle time; a single pass on a tight feature leaves the rougher's uneven stock and deflection in the result.
+- **Check:** The plan's feature table has class, tolerance and pass plan for every feature.
+
+### CAM-SETUP-031: Predicted deflection on the finishing pass fits inside the tolerance
+- **Status:** provisional
+- **Source:** repo:mcp_server.py (`toolwiz_predict_stock_compensation`, `toolwiz_calculate_cut` deflection output); practice; owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
+- **Applies when:** finishing walls and bores with a tolerance
+- **Rule:** Get ToolWiz's predicted wall error for the finishing pass at its real engagement (CAM-FEED-002). It must use no more than the share of the tolerance band allotted to deflection: 25 % by default, alongside 25 % for wear (CAM-LIFE-003), which leaves half the band for the machine, temperature, workholding and measurement. Both shares are starting values set by the agent under the owner's delegation (2026-12-13) and are tuned from measured parts. If it does not fit: shorten stickout, use a larger or stiffer tool, reduce the finishing stock with a semi-finish pass, or reduce axial depth per pass, in that order, before lowering the feed (CAM-FEED-003).
+- **Check:** The plan shows predicted wall error against the allotted share for each toleranced wall.
+
+### CAM-SETUP-032: Toolpath tolerance and smoothing match the operation
+- **Status:** provisional
+- **Source:** fusion-docs:docs/fusion-reference/06-common-passes-linking.md PAS-01, PAS-02; repo:cam_rules/sources/BROTHER_S500X2_T200A.md (M298 smoothing level chosen by the post from stock to leave); owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
+- **Applies when:** every op, most of all 3D finishing
+- **Rule:** Roughing uses a loose toolpath tolerance with smoothing on; finishing uses a tolerance several times tighter than the feature tolerance, never tighter than needed (very tight tolerance at high feed makes short moves that starve the control and lengthens calculation and code). Take the values from the owner's templates or presets, not from memory. Keep stock to leave set so the post picks the matching M298 level, and check the M298 line in the posted code for finishing ops (CAM-VER-030).
+- **Why:** Tolerance and smoothing decide both surface accuracy and whether the machine can hold its programmed feed.
+- **Check:** The plan lists toolpath tolerance and smoothing per finishing op with their source.
+
+### CAM-SETUP-033: Probe critical features in process
+- **Status:** provisional
+- **Source:** fusion-docs:docs/fusion-reference/09-probing-inspection.md (Probe WCS, Probe Geometry); repo:cam_rules/05_EXTENSIONS_AND_ENTITLEMENTS.md (gated features need a fallback); owner:2026-12-13 (review delegated to the agent; promoted as sound practice, LESSONS-013)
+- **Applies when:** production runs with tight features, and second setups located from first-setup features
+- **Rule:** Where the seat and post support it, probe the WCS on each part or fixture load and measure tight features after semi-finishing so the finishing pass can be adjusted, at an interval the owner agrees (every part, or every Nth). Where probing ops are not available, say so and state how the owner checks the feature.
+- **Check:** The plan names each probing step, or the manual check that replaces it.
+
 ## Slots for imported techniques
 
 Rules confirmed from Autodesk documentation go here (from `sources/FUSION_DOCS.md`) with `fusion-docs:` sources, for

@@ -35,7 +35,7 @@ the ToolWiz add-in, and after every Fusion update.
 ### CAM-API-005: Use the running server's MCP endpoint, not a stdio copy
 - **Status:** vetted
 - **Source:** repo:docs/HANDOFF.md ("A stdio `python mcp_server.py` has its own bridge queue that Fusion never polls")
-- **Applies when:** connecting Claude to ToolWiz
+- **Applies when:** connecting the agent to ToolWiz
 - **Rule:** Connect to `http://127.0.0.1:5000/api/mcp` on the running ToolWiz server (`.mcp.json`), never to a separately started stdio server.
 - **Check:** `fusion_get_setup_summary` returns the open document.
 
@@ -66,6 +66,14 @@ the ToolWiz add-in, and after every Fusion update.
 - **Applies when:** creating or editing operations through MCP scripts
 - **Rule:** Create ops with `setup.operations.createInput('<strategy>')` after checking `compatibleStrategies` / `isGenerationAllowed`. Set parameters by name through `.expression` with units ("0.25 in"), not `.value` (internal lengths are cm). Generation is asynchronous: wait on the `GenerateToolpathFuture` before reading results or simulating.
 - **Check:** Read-back of each written parameter shows the intended value in the document's units.
+
+### CAM-API-010: Check units on every tool, op and post value
+- **Status:** vetted
+- **Source:** owner:2026-12-14 ("Fusion documents mostly metric; tool library usually in inch"); repo:cam_rules/sources/POST_GUIDE_AND_UNITS.md (guide 3.3.1, 5.1.7, 5.11)
+- **Applies when:** reading or writing tool geometry, feeds, speeds, stock, heights or post properties
+- **Rule:** The machine is metric, documents are mostly metric, and the tool library is usually inch. Read each tool's own `unit` and each parameter's expression unit; never assume the document's unit, and never infer a tool's unit from its number or its neighbours (one shop setup mixes inch tools with a metric T99 and tools whose unit varies by copy). Write values as expressions with explicit units ("0.25 in", "6.35 mm"). Convert at exactly 25.4 mm/in. ToolWiz works in inches (CAM-FEED inputs and outputs): convert at the boundary and say so in the hand-off. Maker data comes in either unit; record which.
+- **Why:** A wrong unit is a factor of 25.4: a feed or depth error no simulation flags as a collision.
+- **Check:** The hand-off's numbers table (CAM-VER-021) states the unit of every value and its source unit.
 
 ## After a Fusion update
 

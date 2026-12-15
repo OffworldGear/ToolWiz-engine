@@ -85,3 +85,40 @@ Format:
 - **What happened:** Current post is v3_8_6 (Blum laser settings still being tuned). Rotary is on the right side of the table facing the machine, and correct in the owner's Fusion machine model. The Blum laser tool setter in the back-left corner is not modelled. Spindle is 16k non-dual-contact (dual contact may come later). G54.2, High Accuracy and Sub-micron are installed. Simultaneous 4-axis still unconfirmed.
 - **Rule change:** CAM-MACH-011 rewritten (use the shop model, vetted), CAM-MACH-012 added (laser setter not modelled), CAM-MACH-008 to provisional, CAM-MACH-020 and CAM-EXT-004 updated; machine profile and SHOP_ENTITLEMENTS updated.
 - **Evidence:** owner:2026-12-11.
+
+### LESSONS-012 (2026-12-12): Production pace, 65 % starting point, step-ups, rules usable by any AI
+- **Where:** owner's answers to the critical review of the rule book, in the project thread
+- **What happened:** The review found no tool life rules and a feeds default that never wrote above the middle of the maker's range. The owner decided: production is the primary use case (as fast as possible, but no unpredictable breakage and no wear that ruins accuracy; the Blum Laser NT measures wear but should not be needed constantly); 65 % of the maker's range is the starting point because tools are mostly 1/4 in and under, so the BT30 spindle is not the limit; the agent may propose a step up after a clean run; makers differ, so compare with other vendors of similar tools and coating and with ToolWiz; the rules must be usable by other AIs and tools.
+- **Cause:** The book was written as guards against mistakes, not as a way to reach the best setting.
+- **Rule change:** CAM-FEED-011 retired; CAM-FEED-013, CAM-FEED-014 (vetted) and CAM-FEED-015 (provisional) added; CAM-FEED-010 and CAM-FEED-005 reworded; new `75_TOOL_LIFE.md` (CAM-LIFE-001 vetted, CAM-LIFE-002 to 008 provisional or proposed) and `TOOL_LIFE_LOG.md`; CAM-TOOL-040 added; "Claude" replaced by "the agent" throughout; `rules.json` export and `AGENTS.md` added. Remaining review gaps drafted as proposed or provisional rules: `45_MATERIAL_STRATEGY.md` (CAM-MAT-001 to 030), `65_HOLES_AND_THREADS.md` (CAM-HOLE-001 to 012), CAM-SETUP-030 to 033 (tolerance to pass plan), CAM-VER-050 (first-run prove-out); CAM-VER-040 now reviews the three longest ops.
+- **Evidence:** project thread, 2026-12-12.
+
+### LESSONS-013 (2026-12-13): Owner delegated the review of unvetted rules
+- **Where:** project thread, after PR 5 listed 97 rules not yet vetted
+- **What happened:** The owner said: "I need to trust you on this one. You are more of an expert than me."
+- **Cause:** The owner cannot judge each machining-practice rule himself; evidence has to come from cuts, not from a read-through.
+- **Rule change:** The agent reviewed the 30 proposed rules. 20 promoted to `provisional` (followed, and named in each hand-off). 10 stay `proposed` because they need a test in the shop's Fusion or on the machine, or an owner decision that is still open: CAM-SUB-101 to 105, CAM-API-008, CAM-SETUP-024, CAM-FEED-008, CAM-CAD-003, CAM-LIFE-004. No rule was promoted to `vetted`: that status still means the owner confirmed the specific rule or a logged cut proved it. Defaults set under the delegation: wear and deflection each get 25 % of a tolerance band (CAM-LIFE-003, CAM-SETUP-031); "tight" starts at a 0.002 in total band (CAM-SETUP-030). Unbranded tools stay at 50 % (CAM-FEED-005, the owner's own earlier decision).
+- **Evidence:** project thread, 2026-12-13.
+### LESSONS-014 (2026-12-14): Post guide, units and the 4-axis option
+- **Where:** owner's answers and the Autodesk Post Processor Training Guide he uploaded
+- **What happened:** Spindle max 16,000 rpm; simultaneous 4-axis option ON; machine metric only while the tool library is usually inch; "SpeedioWithRotary" is the intended simulation model. The guide says a rotary from a post property cannot be machine-simulated, a received Machine Definition sets the multi-axis feed mode, numeric post properties are unitless, and `toUnit()` converts at 25 mm/in.
+- **Rule change:** CAM-MACH-011 rewritten, CAM-MACH-013, 014, 015 and CAM-API-010 added (015 from a read-only MCP read of the owner's machine definitions: none fully matches, all use programmed-feedrate multi-axis feed), CAM-MACH-007, 020 and CAM-EXT-004 updated; machine profile and SHOP_ENTITLEMENTS updated.
+- **Evidence:** cam_rules/sources/POST_GUIDE_AND_UNITS.md.
+
+### LESSONS-015 (2026-12-14): Reference machine definition chosen
+- **Where:** owner's answer in the project thread
+- **What happened:** The owner picked "Speedio S500X2 T200A" (cloud library) as the real definition. Fixes proposed: 16,000 rpm, 21-tool limits, inverse-time multi-axis feed, v3_8_6 post with hasAAxis off, A pivot Z check, riser not rotating with A.
+- **Rule change:** CAM-MACH-011 and 015 updated; CAM-MACH-016 added (older 4axisTest rotary programs had no machine and hasAAxis on, so were never machine-simulated; six posts in use); CAM-API-010 notes mixed tool units within one setup. Pivot concern dropped: the 15 production setups' document copy has a pivot matching its own model. Machine profile `fusion_machine_definition` records the reference and pending fixes.
+- **Evidence:** cam_rules/sources/MACHINE_DEFINITION_FIXES.md.
+
+### LESSONS-016 (2026-12-14): Slow regeneration and document hygiene; post status
+- **Where:** owner's message in the project thread
+- **What happened:** The owner noted Fusion can take a long time to regenerate CAM after design changes or for no clear reason, and asked that stale setups, manufacturing models, workholding and joints be reviewed and raised with him before removal. Current post is v3_8_6 (PostProcessors folder on the shop PC); its Blum laser and Z-Nano tool-measurement updates are untested.
+- **Rule change:** CAM-PROC-008 and CAM-CAD-006 added (review, ask, never delete alone); CAM-MACH-020 updated.
+- **Evidence:** owner:2026-12-14.
+
+### LESSONS-017 (2026-12-14): Cleanup review of FLSHSliderPawlsManufacture
+- **Where:** FLSHSliderPawlsManufacture and 4axisTest (read-only review)
+- **What happened:** Three O-numbers (0095, 0098, 0099) shared with another job in the same output folder, with the files on disk belonging to the other job; 30 empty NC programs; 2 unused models and 2 unused machines; 508 document tool entries for 41 distinct tools; broken joints; some adaptives at 0.005 mm tolerance. The v3_8_6 post file sits in a different folder than the owner named, next to a newer v3_8_7.
+- **Rule change:** CAM-VER-031 added (unique O-numbers, STOP); CAM-SETUP-025 added (tolerance); CAM-PROC-008 and CAM-CAD-006 lists extended; CAM-MACH-020 post location to confirm.
+- **Evidence:** cam_rules/sources/FILE_REVIEW_2026-12-14.md.
