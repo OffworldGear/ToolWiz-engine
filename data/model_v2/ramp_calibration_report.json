@@ -1,0 +1,2641 @@
+{
+ "version": "2026-11-13.1",
+ "generated_by": "tools/calibrate_v2_ramp.py",
+ "date": "2026-11-13",
+ "rows": 568,
+ "vendor_groups": [
+  "Emuge-Franken",
+  "Harvey Performance",
+  "Kennametal",
+  "Kyocera",
+  "OSG",
+  "Sandvik",
+  "YG-1"
+ ],
+ "rows_by_vendor": {
+  "Emuge-Franken": 39,
+  "Harvey Performance": 77,
+  "Kennametal": 140,
+  "Kyocera": 114,
+  "OSG": 62,
+  "Sandvik": 130,
+  "YG-1": 6
+ },
+ "rows_by_family": {
+  "Stainless - PH Series (17-4)": 136,
+  "Steel - Medium Carbon Alloy (4130)": 109,
+  "Steel - Tool (H13)": 81,
+  "Titanium Alloy": 42,
+  "High Temp Nickel Alloy": 22,
+  "Stainless - 300 Series (316)": 56,
+  "Aluminum - Wrought (6061)": 24,
+  "Steel - Low Carbon (1020)": 26,
+  "Steel - Medium Carbon (1045)": 8,
+  "Cast Iron - Gray": 18,
+  "Cast Iron - Ductile": 14,
+  "Nickel Alloy": 5,
+  "Aluminum - Cast": 11,
+  "Copper Alloy - Wrought": 8,
+  "Graphite": 8
+ },
+ "rows_by_band": {
+  "1/16-3/32": 31,
+  "1/8-3/16": 90,
+  "1/4-3/8": 193,
+  "1/2-3/4": 216,
+  "1 and up": 32,
+  "1/64-3/64": 6
+ },
+ "end_chip_basis": {
+  "assumed": 161,
+  "none": 336,
+  "stated": 32,
+  "rule": 39
+ },
+ "end_chip_bands_R2_plunge": [
+  {
+   "band": "1/64-3/64",
+   "d_min": 0.0,
+   "d_max": 0.05,
+   "h_a_over_D": 0.0017313,
+   "group_medians": {
+    "OSG": 0.0020133,
+    "Sandvik": 0.0014493
+   },
+   "groups": [
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 20,
+   "widening": "+ two bands either side",
+   "p10": 0.0013333,
+   "p90": 0.003016
+  },
+  {
+   "band": "1/16-3/32",
+   "d_min": 0.05,
+   "d_max": 0.1,
+   "h_a_over_D": 0.0017313,
+   "group_medians": {
+    "OSG": 0.0020133,
+    "Sandvik": 0.0014493
+   },
+   "groups": [
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 20,
+   "widening": "+ neighbouring bands",
+   "p10": 0.0013333,
+   "p90": 0.003016
+  },
+  {
+   "band": "1/8-3/16",
+   "d_min": 0.1,
+   "d_max": 0.2,
+   "h_a_over_D": 0.0017313,
+   "group_medians": {
+    "OSG": 0.0020133,
+    "Sandvik": 0.0014493
+   },
+   "groups": [
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 20,
+   "widening": "band",
+   "p10": 0.0013333,
+   "p90": 0.003016
+  },
+  {
+   "band": "1/4-3/8",
+   "d_min": 0.2,
+   "d_max": 0.4,
+   "h_a_over_D": 0.0017067,
+   "group_medians": {
+    "Kennametal": 0.0011333,
+    "Kyocera": 0.0038667,
+    "OSG": 0.00228,
+    "Sandvik": 0.00055563
+   },
+   "groups": [
+    "Kennametal",
+    "Kyocera",
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 55,
+   "widening": "band",
+   "p10": 0.00073333,
+   "p90": 0.0046933
+  },
+  {
+   "band": "1/2-3/4",
+   "d_min": 0.4,
+   "d_max": 0.8,
+   "h_a_over_D": 0.001645,
+   "group_medians": {
+    "Kennametal": 0.00095,
+    "Kyocera": 0.00444,
+    "OSG": 0.00234,
+    "Sandvik": 0.00052917
+   },
+   "groups": [
+    "Kennametal",
+    "Kyocera",
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 64,
+   "widening": "band",
+   "p10": 0.0007,
+   "p90": 0.004942
+  },
+  {
+   "band": "1 and up",
+   "d_min": 0.8,
+   "d_max": 1000000000.0,
+   "h_a_over_D": 0.0016825,
+   "group_medians": {
+    "Kennametal": 0.001025,
+    "Kyocera": 0.00444,
+    "OSG": 0.00234,
+    "Sandvik": 0.00052917
+   },
+   "groups": [
+    "Kennametal",
+    "Kyocera",
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 77,
+   "widening": "+ neighbouring bands",
+   "p10": 0.0007,
+   "p90": 0.0049
+  }
+ ],
+ "ramp_end_chip_bands_reported": [
+  {
+   "band": "1/64-3/64",
+   "d_min": 0.0,
+   "d_max": 0.05,
+   "h_a_over_D": 0.00018119,
+   "group_medians": {
+    "Kyocera": 4.0123e-05,
+    "Sandvik": 0.00032226
+   },
+   "groups": [
+    "Kyocera",
+    "Sandvik"
+   ],
+   "n": 9,
+   "widening": "+ neighbouring bands",
+   "p10": 3.7241e-05,
+   "p90": 0.00044447
+  },
+  {
+   "band": "1/16-3/32",
+   "d_min": 0.05,
+   "d_max": 0.1,
+   "h_a_over_D": 0.00018155,
+   "group_medians": {
+    "Kyocera": 4.0847e-05,
+    "Sandvik": 0.00032226
+   },
+   "groups": [
+    "Kyocera",
+    "Sandvik"
+   ],
+   "n": 5,
+   "widening": "band",
+   "p10": 4.0185e-05,
+   "p90": 0.0006889
+  },
+  {
+   "band": "1/8-3/16",
+   "d_min": 0.1,
+   "d_max": 0.2,
+   "h_a_over_D": 0.00029337,
+   "group_medians": {
+    "Kyocera": 0.00018826,
+    "Sandvik": 0.00039848
+   },
+   "groups": [
+    "Kyocera",
+    "Sandvik"
+   ],
+   "n": 8,
+   "widening": "band",
+   "p10": 6.6582e-05,
+   "p90": 0.00046378
+  },
+  {
+   "band": "1/4-3/8",
+   "d_min": 0.2,
+   "d_max": 0.4,
+   "h_a_over_D": 0.00032067,
+   "group_medians": {
+    "Kyocera": 0.00029268,
+    "Sandvik": 0.00034867
+   },
+   "groups": [
+    "Kyocera",
+    "Sandvik"
+   ],
+   "n": 24,
+   "widening": "band",
+   "p10": 9.9805e-05,
+   "p90": 0.00041444
+  },
+  {
+   "band": "1/2-3/4",
+   "d_min": 0.4,
+   "d_max": 0.8,
+   "h_a_over_D": 0.00035549,
+   "group_medians": {
+    "Kyocera": 0.00036237,
+    "Sandvik": 0.00034862
+   },
+   "groups": [
+    "Kyocera",
+    "Sandvik"
+   ],
+   "n": 30,
+   "widening": "band",
+   "p10": 0.00013189,
+   "p90": 0.00043902
+  },
+  {
+   "band": "1 and up",
+   "d_min": 0.8,
+   "d_max": 1000000000.0,
+   "h_a_over_D": 0.00035549,
+   "group_medians": {
+    "Kyocera": 0.00036237,
+    "Sandvik": 0.00034862
+   },
+   "groups": [
+    "Kyocera",
+    "Sandvik"
+   ],
+   "n": 30,
+   "widening": "+ neighbouring bands",
+   "p10": 0.00013189,
+   "p90": 0.00043902
+  }
+ ],
+ "end_chip_bands_holdout_train": [
+  {
+   "band": "1/16-3/32",
+   "d_min": 0.05,
+   "d_max": 0.1,
+   "h_a_over_D": 0.0015667,
+   "group_medians": {
+    "Kennametal": 0.0011333,
+    "Kyocera": 0.0038667,
+    "OSG": 0.002,
+    "Sandvik": 0.00055563
+   },
+   "groups": [
+    "Kennametal",
+    "Kyocera",
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 55,
+   "widening": "+ two bands either side",
+   "p10": 0.00073333,
+   "p90": 0.0046933
+  },
+  {
+   "band": "1/8-3/16",
+   "d_min": 0.1,
+   "d_max": 0.2,
+   "h_a_over_D": 0.0015667,
+   "group_medians": {
+    "Kennametal": 0.0011333,
+    "Kyocera": 0.0038667,
+    "OSG": 0.002,
+    "Sandvik": 0.00055563
+   },
+   "groups": [
+    "Kennametal",
+    "Kyocera",
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 55,
+   "widening": "+ neighbouring bands",
+   "p10": 0.00073333,
+   "p90": 0.0046933
+  },
+  {
+   "band": "1/4-3/8",
+   "d_min": 0.2,
+   "d_max": 0.4,
+   "h_a_over_D": 0.0015667,
+   "group_medians": {
+    "Kennametal": 0.0011333,
+    "Kyocera": 0.0038667,
+    "OSG": 0.002,
+    "Sandvik": 0.00055563
+   },
+   "groups": [
+    "Kennametal",
+    "Kyocera",
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 42,
+   "widening": "band",
+   "p10": 0.00073333,
+   "p90": 0.004896
+  },
+  {
+   "band": "1/2-3/4",
+   "d_min": 0.4,
+   "d_max": 0.8,
+   "h_a_over_D": 0.00139,
+   "group_medians": {
+    "Kennametal": 0.00095,
+    "Kyocera": 0.00444,
+    "OSG": 0.00183,
+    "Sandvik": 0.00052917
+   },
+   "groups": [
+    "Kennametal",
+    "Kyocera",
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 52,
+   "widening": "band",
+   "p10": 0.0007,
+   "p90": 0.004996
+  },
+  {
+   "band": "1 and up",
+   "d_min": 0.8,
+   "d_max": 1000000000.0,
+   "h_a_over_D": 0.00139,
+   "group_medians": {
+    "Kennametal": 0.00095,
+    "Kyocera": 0.00444,
+    "OSG": 0.00183,
+    "Sandvik": 0.00052917
+   },
+   "groups": [
+    "Kennametal",
+    "Kyocera",
+    "OSG",
+    "Sandvik"
+   ],
+   "n": 62,
+   "widening": "+ neighbouring bands",
+   "p10": 0.0007,
+   "p90": 0.004954
+  }
+ ],
+ "ramp_end_chip_bands_with_assumed_rows": [
+  {
+   "band": "1/64-3/64",
+   "d_min": 0.0,
+   "d_max": 0.05,
+   "h_a_over_D": 0.00017504,
+   "group_medians": {
+    "Emuge-Franken": 0.00026216,
+    "Harvey Performance": 8.7924e-05,
+    "Kyocera": 4.0123e-05,
+    "Sandvik": 0.00032226
+   },
+   "groups": [
+    "Emuge-Franken",
+    "Harvey Performance",
+    "Kyocera",
+    "Sandvik"
+   ],
+   "n": 18,
+   "widening": "+ neighbouring bands",
+   "p10": 3.7518e-05,
+   "p90": 0.00033017
+  },
+  {
+   "band": "1/16-3/32",
+   "d_min": 0.05,
+   "d_max": 0.1,
+   "h_a_over_D": 0.00017504,
+   "group_medians": {
+    "Emuge-Franken": 0.00026216,
+    "Harvey Performance": 8.7924e-05,
+    "Kyocera": 4.0847e-05,
+    "Sandvik": 0.00032226
+   },
+   "groups": [
+    "Emuge-Franken",
+    "Harvey Performance",
+    "Kyocera",
+    "Sandvik"
+   ],
+   "n": 14,
+   "widening": "band",
+   "p10": 5.2189e-05,
+   "p90": 0.00034071
+  },
+  {
+   "band": "1/8-3/16",
+   "d_min": 0.1,
+   "d_max": 0.2,
+   "h_a_over_D": 0.00026147,
+   "group_medians": {
+    "Emuge-Franken": 0.00026147,
+    "Harvey Performance": 0.00016957,
+    "Kyocera": 0.00021615,
+    "Sandvik": 0.00070504,
+    "YG-1": 0.0027362
+   },
+   "groups": [
+    "Emuge-Franken",
+    "Harvey Performance",
+    "Kyocera",
+    "Sandvik",
+    "YG-1"
+   ],
+   "n": 38,
+   "widening": "band",
+   "p10": 8.7093e-05,
+   "p90": 0.0015637
+  },
+  {
+   "band": "1/4-3/8",
+   "d_min": 0.2,
+   "d_max": 0.4,
+   "h_a_over_D": 0.00025275,
+   "group_medians": {
+    "Emuge-Franken": 0.00026147,
+    "Harvey Performance": 0.00017376,
+    "Kennametal": 0.0001489,
+    "Kyocera": 0.00024404,
+    "Sandvik": 0.00052592,
+    "YG-1": 0.0041042
+   },
+   "groups": [
+    "Emuge-Franken",
+    "Harvey Performance",
+    "Kennametal",
+    "Kyocera",
+    "Sandvik",
+    "YG-1"
+   ],
+   "n": 80,
+   "widening": "band",
+   "p10": 9.4999e-05,
+   "p90": 0.0015927
+  },
+  {
+   "band": "1/2-3/4",
+   "d_min": 0.4,
+   "d_max": 0.8,
+   "h_a_over_D": 0.00030114,
+   "group_medians": {
+    "Emuge-Franken": 0.00026147,
+    "Harvey Performance": 0.00018108,
+    "Kennametal": 0.00013867,
+    "Kyocera": 0.00034081,
+    "Sandvik": 0.00052592,
+    "YG-1": 0.0041042
+   },
+   "groups": [
+    "Emuge-Franken",
+    "Harvey Performance",
+    "Kennametal",
+    "Kyocera",
+    "Sandvik",
+    "YG-1"
+   ],
+   "n": 91,
+   "widening": "band",
+   "p10": 0.0001154,
+   "p90": 0.0013202
+  },
+  {
+   "band": "1 and up",
+   "d_min": 0.8,
+   "d_max": 1000000000.0,
+   "h_a_over_D": 0.00030114,
+   "group_medians": {
+    "Emuge-Franken": 0.00026147,
+    "Harvey Performance": 0.00018108,
+    "Kennametal": 0.00013774,
+    "Kyocera": 0.00034081,
+    "Sandvik": 0.00052592,
+    "YG-1": 0.0041042
+   },
+   "groups": [
+    "Emuge-Franken",
+    "Harvey Performance",
+    "Kennametal",
+    "Kyocera",
+    "Sandvik",
+    "YG-1"
+   ],
+   "n": 96,
+   "widening": "+ neighbouring bands",
+   "p10": 0.00010907,
+   "p90": 0.0012158
+  }
+ ],
+ "plunge_chips": {
+  "n": 152,
+  "median_h_over_D": 0.0015223,
+  "groups": [
+   "Kennametal",
+   "Kyocera",
+   "OSG",
+   "Sandvik"
+  ]
+ },
+ "consensus_17_4_h1025": {
+  "0.0625": {
+   "angle_deg": {
+    "median": 3.0,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kyocera": 2.0,
+     "Sandvik": 7.5,
+     "Harvey Performance": 3.0
+    }
+   },
+   "hole_min_over_D": {
+    "median": 1.375,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Sandvik": 1.65,
+     "Harvey Performance": 1.1
+    }
+   },
+   "ramp_feed_factor": {
+    "median": 1.0,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kyocera": 1.0,
+     "Sandvik": 1.0
+    }
+   },
+   "plunge_feed_factor": {
+    "median": 0.198,
+    "widening": "family-wide",
+    "groups": {
+     "OSG": 0.207,
+     "Kennametal": 0.189
+    }
+   }
+  },
+  "0.125": {
+   "angle_deg": {
+    "median": 3.0,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kyocera": 5.0,
+     "Sandvik": 5.0,
+     "Harvey Performance": 3.0,
+     "Kennametal": 2.0,
+     "Emuge-Franken": 2.0
+    }
+   },
+   "hole_min_over_D": {
+    "median": 1.2,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Sandvik": 1.3,
+     "Harvey Performance": 1.1
+    }
+   },
+   "ramp_feed_factor": {
+    "median": 1.0,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kyocera": 1.0,
+     "Sandvik": 1.0,
+     "Kennametal": 0.8165
+    }
+   },
+   "plunge_feed_factor": {
+    "median": 0.1875,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "OSG": 0.207,
+     "Kennametal": 0.168
+    }
+   }
+  },
+  "0.25": {
+   "angle_deg": {
+    "median": 3.0,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kyocera": 6.0,
+     "Harvey Performance": 3.0,
+     "Sandvik": 5.0,
+     "Kennametal": 2.0,
+     "Emuge-Franken": 2.0
+    }
+   },
+   "hole_min_over_D": {
+    "median": 1.2,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Harvey Performance": 1.1,
+     "Sandvik": 1.3
+    }
+   },
+   "ramp_feed_factor": {
+    "median": 0.905,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kyocera": 0.905,
+     "Sandvik": 1.0,
+     "Kennametal": 0.787
+    }
+   },
+   "plunge_feed_factor": {
+    "median": 0.19525,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "OSG": 0.207,
+     "Kennametal": 0.1835
+    }
+   }
+  },
+  "0.5": {
+   "angle_deg": {
+    "median": 3.0,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kennametal": 2.0,
+     "Kyocera": 6,
+     "Emuge-Franken": 2.0,
+     "Harvey Performance": 3.0,
+     "Sandvik": 5.0
+    }
+   },
+   "hole_min_over_D": {
+    "median": 1.2,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Harvey Performance": 1.1,
+     "Sandvik": 1.3
+    }
+   },
+   "ramp_feed_factor": {
+    "median": 0.897,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kennametal": 0.782,
+     "Kyocera": 0.897,
+     "Sandvik": 1.0
+    }
+   },
+   "plunge_feed_factor": {
+    "median": 0.2025,
+    "widening": "+ neighbouring hardness bin",
+    "groups": {
+     "Kennametal": 0.189,
+     "OSG": 0.216
+    }
+   }
+  }
+ },
+ "t1_t12": [
+  {
+   "tool": "T1",
+   "aggressiveness": 0.5,
+   "adaptive": {
+    "ap_in": 0.25,
+    "ae_in": 0.0090573,
+    "rpm": 8119.9,
+    "feed_ipm": 19.949,
+    "fz_in": 0.0006142
+   },
+   "v2_ramp": {
+    "feasible": true,
+    "ramp_angle_deg": 0.99006,
+    "helix_diameter_over_D": 1.0,
+    "helix_diameter_in": 0.125,
+    "helix_min_diameter_in": 0.025,
+    "bore_diameter_in": 0.25,
+    "pitch_in": 0.0067865,
+    "rpm": 3055.8,
+    "sfm": 100.0,
+    "spindle_rpm": 8119.9,
+    "fz_in": 0.00036498,
+    "ramp_feed_ipm": 11.854,
+    "ramp_feed_at_c7_rpm_ipm": 4.4612,
+    "descent_ipm": 0.20483,
+    "plunge_feed_ipm": 2.0449,
+    "end_chip_in": 6.3065e-06,
+    "end_chip_floor_in": 1.4173e-05,
+    "end_chip_cap_in": 0.0001991,
+    "edge_radius_mm": 0.0012,
+    "edge_radius_basis": "micro end mill, AlTiN/TiAlN: 1.2 µm (Liang et al. 2018, D 0.5 mm, ~1 µm coating)",
+    "r1_warning": true,
+    "binding": [
+     "C14v",
+     "C14f",
+     "C14m",
+     "R14a",
+     "R14p"
+    ],
+    "warned": [
+     "R1"
+    ],
+    "conflicts": [
+     "R1: no angle under the vendor cap 1.00° (R14a) gives the end teeth λ·r_β = 0.36 µm with fz under C2/C14f; the vendor cap wins (user decision 2026-10-18) and the end teeth run under the minimum chip (rubbing warning)"
+    ],
+    "warnings": [
+     "C3 includes the spindle/holder compliance in series with the tool: k 31.4 N/µm, k_θ 0.126 N·m/µrad (PROVISIONAL (user to measure: dial indicator + push-load test). Spindle radial >=80 N/um (NK Enginex ATC-BT30 spindle spec, vendor minimum, not Brother) in series with a holder-tool joint 51.6 N/um and 0.126 N*m/urad (Ozsahin, Erturk, Ozguven, Budak 2009, IJMTM 49:25, Table 2: BT40, 16 mm carbide tool))",
+     "WARNING: the end teeth run under the minimum chip: h_a 0.16 µm < λ·r_β 0.36 µm (rubbing; the vendor angle cap wins)",
+     "R1: no angle under the vendor cap 1.00° (R14a) gives the end teeth λ·r_β = 0.36 µm with fz under C2/C14f; the vendor cap wins (user decision 2026-10-18) and the end teeth run under the minimum chip (rubbing warning)",
+     "the ramp runs at the operation's 8120 rpm (266 SFM), above C7's slot-engagement speed 3056 rpm (100 SFM); fz and the chips are as designed, tool life in the entry is shorter"
+    ]
+   },
+   "v2_ramp_checks": {
+    "C1": {
+     "value": 0.0095055,
+     "limit": 0.00036,
+     "ok": true
+    },
+    "C2": {
+     "value": 0.012863,
+     "limit": 0.017396,
+     "ok": true
+    },
+    "C3": {
+     "value": 0.00033393,
+     "limit": 0.00125,
+     "ok": true
+    },
+    "C4": {
+     "value": 110.68,
+     "limit": 1339.5,
+     "ok": true
+    },
+    "C5": {
+     "value": 0.0036265,
+     "limit": 0.9,
+     "ok": true
+    },
+    "C7": {
+     "value": 4567.0,
+     "limit": 16000.0,
+     "ok": true
+    },
+    "C11": {
+     "value": 11.854,
+     "limit": 1181.1,
+     "ok": true
+    },
+    "C14v": {
+     "value": 100.0,
+     "limit": 100.0,
+     "ok": true
+    },
+    "C14f": {
+     "value": 0.00036498,
+     "limit": 0.000365,
+     "ok": true
+    },
+    "C14m": {
+     "value": 0.0037845,
+     "limit": 0.0038365,
+     "ok": true
+    },
+    "C15": {
+     "value": 0.20274,
+     "limit": 0.83636,
+     "ok": true
+    },
+    "R1": {
+     "value": 0.00016019,
+     "limit": 0.00036,
+     "ok": false
+    },
+    "R2": {
+     "value": 0.00016019,
+     "limit": 0.0050572,
+     "ok": true
+    },
+    "R6": {
+     "value": 1.0,
+     "limit": 0.2,
+     "ok": true
+    },
+    "R14a": {
+     "value": 0.99006,
+     "limit": 1.0,
+     "ok": true
+    },
+    "R14p": {
+     "value": 2.0449,
+     "limit": 2.0449,
+     "ok": true
+    },
+    "R1p": {
+     "value": 0.0015992,
+     "limit": 0.00036,
+     "ok": true
+    },
+    "R2p": {
+     "value": 0.0015992,
+     "limit": 0.0050572,
+     "ok": true
+    }
+   },
+   "v1": {
+    "ramp_angle_deg": 2.0,
+    "ramp_feed_ipm_v1_rule_on_v2_feed": 11.969,
+    "plunge_feed_ipm_v1_rule_on_v2_feed": 6.9821,
+    "end_chip_in_at_v2_ramp_fz": 1.2738e-05
+   }
+  },
+  {
+   "tool": "T1",
+   "aggressiveness": 0.75,
+   "adaptive": {
+    "ap_in": 0.29055,
+    "ae_in": 0.0085266,
+    "rpm": 8942.0,
+    "feed_ipm": 34.652,
+    "fz_in": 0.0009688
+   },
+   "v2_ramp": {
+    "feasible": true,
+    "ramp_angle_deg": 0.99006,
+    "helix_diameter_over_D": 1.0,
+    "helix_diameter_in": 0.125,
+    "helix_min_diameter_in": 0.025,
+    "bore_diameter_in": 0.25,
+    "pitch_in": 0.0067865,
+    "rpm": 3964.9,
+    "sfm": 129.75,
+    "spindle_rpm": 8942.0,
+    "fz_in": 0.00041302,
+    "ramp_feed_ipm": 14.773,
+    "ramp_feed_at_c7_rpm_ipm": 6.5502,
+    "descent_ipm": 0.25526,
+    "plunge_feed_ipm": 2.7699,
+    "end_chip_in": 7.1365e-06,
+    "end_chip_floor_in": 1.4173e-05,
+    "end_chip_cap_in": 0.00021641,
+    "edge_radius_mm": 0.0012,
+    "edge_radius_basis": "micro end mill, AlTiN/TiAlN: 1.2 µm (Liang et al. 2018, D 0.5 mm, ~1 µm coating)",
+    "r1_warning": true,
+    "binding": [
+     "C14v",
+     "C14m",
+     "R14a",
+     "R14p"
+    ],
+    "warned": [
+     "R1"
+    ],
+    "conflicts": [
+     "R1: no angle under the vendor cap 1.00° (R14a) gives the end teeth λ·r_β = 0.36 µm with fz under C2/C14f; the vendor cap wins (user decision 2026-10-18) and the end teeth run under the minimum chip (rubbing warning)"
+    ],
+    "warnings": [
+     "C3 includes the spindle/holder compliance in series with the tool: k 31.4 N/µm, k_θ 0.126 N·m/µrad (PROVISIONAL (user to measure: dial indicator + push-load test). Spindle radial >=80 N/um (NK Enginex ATC-BT30 spindle spec, vendor minimum, not Brother) in series with a holder-tool joint 51.6 N/um and 0.126 N*m/urad (Ozsahin, Erturk, Ozguven, Budak 2009, IJMTM 49:25, Table 2: BT40, 16 mm carbide tool))",
+     "WARNING: the end teeth run under the minimum chip: h_a 0.181 µm < λ·r_β 0.36 µm (rubbing; the vendor angle cap wins)",
+     "R1: no angle under the vendor cap 1.00° (R14a) gives the end teeth λ·r_β = 0.36 µm with fz under C2/C14f; the vendor cap wins (user decision 2026-10-18) and the end teeth run under the minimum chip (rubbing warning)",
+     "the ramp runs at the operation's 8942 rpm (293 SFM), above C7's slot-engagement speed 3965 rpm (130 SFM); fz and the chips are as designed, tool life in the entry is shorter"
+    ]
+   },
+   "v2_ramp_checks": {
+    "C1": {
+     "value": 0.010726,
+     "limit": 0.00036,
+     "ok": true
+    },
+    "C2": {
+     "value": 0.014083,
+     "limit": 0.018908,
+     "ok": true
+    },
+    "C3": {
+     "value": 0.00035863,
+     "limit": 0.0015625,
+     "ok": true
+    },
+    "C4": {
+     "value": 119.1,
+     "limit": 1382.2,
+     "ok": true
+    },
+    "C5": {
+     "value": 0.0044103,
+     "limit": 0.95,
+     "ok": true
+    },
+    "C7": {
+     "value": 4964.1,
+     "limit": 16000.0,
+     "ok": true
+    },
+    "C11": {
+     "value": 14.773,
+     "limit": 1181.1,
+     "ok": true
+    },
+    "C14v": {
+     "value": 129.75,
+     "limit": 129.75,
+     "ok": true
+    },
+    "C14f": {
+     "value": 0.00041302,
+     "limit": 0.00043,
+     "ok": true
+    },
+    "C14m": {
+     "value": 0.0055566,
+     "limit": 0.0055567,
+     "ok": true
+    },
+    "C15": {
+     "value": 0.22942,
+     "limit": 0.90909,
+     "ok": true
+    },
+    "R1": {
+     "value": 0.00018127,
+     "limit": 0.00036,
+     "ok": false
+    },
+    "R2": {
+     "value": 0.00018127,
+     "limit": 0.0054969,
+     "ok": true
+    },
+    "R6": {
+     "value": 1.0,
+     "limit": 0.2,
+     "ok": true
+    },
+    "R14a": {
+     "value": 0.99006,
+     "limit": 1.0,
+     "ok": true
+    },
+    "R14p": {
+     "value": 2.7699,
+     "limit": 2.7699,
+     "ok": true
+    },
+    "R1p": {
+     "value": 0.001967,
+     "limit": 0.00036,
+     "ok": true
+    },
+    "R2p": {
+     "value": 0.001967,
+     "limit": 0.0054969,
+     "ok": true
+    }
+   },
+   "v1": {
+    "ramp_angle_deg": 2.3,
+    "ramp_feed_ipm_v1_rule_on_v2_feed": 20.791,
+    "plunge_feed_ipm_v1_rule_on_v2_feed": 12.128,
+    "end_chip_in_at_v2_ramp_fz": 1.6575e-05
+   }
+  },
+  {
+   "tool": "T12",
+   "aggressiveness": 0.5,
+   "adaptive": {
+    "ap_in": 0.125,
+    "ae_in": 0.00937,
+    "rpm": 14765.0,
+    "feed_ipm": 13.443,
+    "fz_in": 0.00022762
+   },
+   "v2_ramp": {
+    "feasible": true,
+    "ramp_angle_deg": 1.9802,
+    "helix_diameter_over_D": 1.0,
+    "helix_diameter_in": 0.0625,
+    "helix_min_diameter_in": 0.023438,
+    "bore_diameter_in": 0.125,
+    "pitch_in": 0.0067886,
+    "rpm": 6111.5,
+    "sfm": 100.0,
+    "spindle_rpm": 14765.0,
+    "fz_in": 0.00018649,
+    "ramp_feed_ipm": 11.014,
+    "ramp_feed_at_c7_rpm_ipm": 4.5589,
+    "descent_ipm": 0.38058,
+    "plunge_feed_ipm": 2.0063,
+    "end_chip_in": 6.4438e-06,
+    "end_chip_floor_in": 1.4173e-05,
+    "end_chip_cap_in": 9.955e-05,
+    "edge_radius_mm": 0.0012,
+    "edge_radius_basis": "micro end mill, AlTiN/TiAlN: 1.2 µm (Liang et al. 2018, D 0.5 mm, ~1 µm coating)",
+    "r1_warning": true,
+    "binding": [
+     "C14v",
+     "C14f",
+     "C14m",
+     "R14a",
+     "R14p"
+    ],
+    "warned": [
+     "R1"
+    ],
+    "conflicts": [
+     "R1: no angle under the vendor cap 2.00° (R14a) gives the end teeth λ·r_β = 0.36 µm with fz under C2/C14f; the vendor cap wins (user decision 2026-10-18) and the end teeth run under the minimum chip (rubbing warning)"
+    ],
+    "warnings": [
+     "C3 includes the spindle/holder compliance in series with the tool: k 31.4 N/µm, k_θ 0.126 N·m/µrad (PROVISIONAL (user to measure: dial indicator + push-load test). Spindle radial >=80 N/um (NK Enginex ATC-BT30 spindle spec, vendor minimum, not Brother) in series with a holder-tool joint 51.6 N/um and 0.126 N*m/urad (Ozsahin, Erturk, Ozguven, Budak 2009, IJMTM 49:25, Table 2: BT40, 16 mm carbide tool))",
+     "WARNING: the end teeth run under the minimum chip: h_a 0.164 µm < λ·r_β 0.36 µm (rubbing; the vendor angle cap wins)",
+     "R1: no angle under the vendor cap 2.00° (R14a) gives the end teeth λ·r_β = 0.36 µm with fz under C2/C14f; the vendor cap wins (user decision 2026-10-18) and the end teeth run under the minimum chip (rubbing warning)",
+     "the ramp runs at the operation's 14765 rpm (242 SFM), above C7's slot-engagement speed 6112 rpm (100 SFM); fz and the chips are as designed, tool life in the entry is shorter"
+    ]
+   },
+   "v2_ramp_checks": {
+    "C1": {
+     "value": 0.0049718,
+     "limit": 0.00036,
+     "ok": true
+    },
+    "C2": {
+     "value": 0.0083289,
+     "limit": 0.011381,
+     "ok": true
+    },
+    "C3": {
+     "value": 0.00022396,
+     "limit": 0.000625,
+     "ok": true
+    },
+    "C4": {
+     "value": 232.1,
+     "limit": 1339.5,
+     "ok": true
+    },
+    "C5": {
+     "value": 0.0017933,
+     "limit": 0.9,
+     "ok": true
+    },
+    "C7": {
+     "value": 9719.2,
+     "limit": 16000.0,
+     "ok": true
+    },
+    "C8": {
+     "value": 0.0067886,
+     "limit": 0.021875,
+     "ok": true
+    },
+    "C11": {
+     "value": 11.014,
+     "limit": 1181.1,
+     "ok": true
+    },
+    "C14v": {
+     "value": 100.0,
+     "limit": 100.0,
+     "ok": true
+    },
+    "C14f": {
+     "value": 0.00018649,
+     "limit": 0.00018649,
+     "ok": true
+    },
+    "C14m": {
+     "value": 0.0019343,
+     "limit": 0.0019343,
+     "ok": true
+    },
+    "C15": {
+     "value": 0.20718,
+     "limit": 0.83636,
+     "ok": true
+    },
+    "R1": {
+     "value": 0.00016367,
+     "limit": 0.00036,
+     "ok": false
+    },
+    "R2": {
+     "value": 0.00016367,
+     "limit": 0.0025286,
+     "ok": true
+    },
+    "R6": {
+     "value": 1.0,
+     "limit": 0.375,
+     "ok": true
+    },
+    "R14a": {
+     "value": 1.9802,
+     "limit": 2.0,
+     "ok": true
+    },
+    "R14p": {
+     "value": 2.0063,
+     "limit": 2.0063,
+     "ok": true
+    },
+    "R1p": {
+     "value": 0.00086286,
+     "limit": 0.00036,
+     "ok": true
+    },
+    "R2p": {
+     "value": 0.00086286,
+     "limit": 0.0025286,
+     "ok": true
+    }
+   },
+   "v1": {
+    "ramp_angle_deg": 1.0,
+    "ramp_feed_ipm_v1_rule_on_v2_feed": 8.066,
+    "plunge_feed_ipm_v1_rule_on_v2_feed": 4.7052,
+    "end_chip_in_at_v2_ramp_fz": 3.2547e-06
+   }
+  },
+  {
+   "tool": "T12",
+   "aggressiveness": 0.75,
+   "adaptive": {
+    "ap_in": 0.125,
+    "ae_in": 0.00937,
+    "rpm": 16000.0,
+    "feed_ipm": 21.107,
+    "fz_in": 0.0003298
+   },
+   "v2_ramp": {
+    "feasible": true,
+    "ramp_angle_deg": 2.4751,
+    "helix_diameter_over_D": 1.0,
+    "helix_diameter_in": 0.0625,
+    "helix_min_diameter_in": 0.023438,
+    "bore_diameter_in": 0.125,
+    "pitch_in": 0.0084874,
+    "rpm": 6417.1,
+    "sfm": 105.0,
+    "spindle_rpm": 16000.0,
+    "fz_in": 0.00022076,
+    "ramp_feed_ipm": 14.129,
+    "ramp_feed_at_c7_rpm_ipm": 5.6665,
+    "descent_ipm": 0.61015,
+    "plunge_feed_ipm": 2.7975,
+    "end_chip_in": 9.5336e-06,
+    "end_chip_floor_in": 1.4173e-05,
+    "end_chip_cap_in": 0.00010821,
+    "edge_radius_mm": 0.0012,
+    "edge_radius_basis": "micro end mill, AlTiN/TiAlN: 1.2 µm (Liang et al. 2018, D 0.5 mm, ~1 µm coating)",
+    "r1_warning": true,
+    "binding": [
+     "C14v",
+     "C14f",
+     "C14m",
+     "R14a",
+     "R14p"
+    ],
+    "warned": [
+     "R1"
+    ],
+    "conflicts": [
+     "R1: no angle under the vendor cap 2.50° (R14a) gives the end teeth λ·r_β = 0.36 µm with fz under C2/C14f; the vendor cap wins (user decision 2026-10-18) and the end teeth run under the minimum chip (rubbing warning)"
+    ],
+    "warnings": [
+     "C3 includes the spindle/holder compliance in series with the tool: k 31.4 N/µm, k_θ 0.126 N·m/µrad (PROVISIONAL (user to measure: dial indicator + push-load test). Spindle radial >=80 N/um (NK Enginex ATC-BT30 spindle spec, vendor minimum, not Brother) in series with a holder-tool joint 51.6 N/um and 0.126 N*m/urad (Ozsahin, Erturk, Ozguven, Budak 2009, IJMTM 49:25, Table 2: BT40, 16 mm carbide tool))",
+     "WARNING: the end teeth run under the minimum chip: h_a 0.242 µm < λ·r_β 0.36 µm (rubbing; the vendor angle cap wins)",
+     "R1: no angle under the vendor cap 2.50° (R14a) gives the end teeth λ·r_β = 0.36 µm with fz under C2/C14f; the vendor cap wins (user decision 2026-10-18) and the end teeth run under the minimum chip (rubbing warning)",
+     "the ramp runs at the operation's 16000 rpm (262 SFM), above C7's slot-engagement speed 6417 rpm (105 SFM); fz and the chips are as designed, tool life in the entry is shorter"
+    ]
+   },
+   "v2_ramp_checks": {
+    "C1": {
+     "value": 0.0058422,
+     "limit": 0.00036,
+     "ok": true
+    },
+    "C2": {
+     "value": 0.0091994,
+     "limit": 0.01237,
+     "ok": true
+    },
+    "C3": {
+     "value": 0.00030058,
+     "limit": 0.00078125,
+     "ok": true
+    },
+    "C4": {
+     "value": 312.69,
+     "limit": 1382.2,
+     "ok": true
+    },
+    "C5": {
+     "value": 0.0027494,
+     "limit": 0.95,
+     "ok": true
+    },
+    "C7": {
+     "value": 10564.0,
+     "limit": 16000.0,
+     "ok": true
+    },
+    "C8": {
+     "value": 0.0084874,
+     "limit": 0.021875,
+     "ok": true
+    },
+    "C11": {
+     "value": 14.129,
+     "limit": 1181.1,
+     "ok": true
+    },
+    "C14v": {
+     "value": 105.0,
+     "limit": 105.0,
+     "ok": true
+    },
+    "C14f": {
+     "value": 0.00022076,
+     "limit": 0.00022076,
+     "ok": true
+    },
+    "C14m": {
+     "value": 0.0030059,
+     "limit": 0.0030282,
+     "ok": true
+    },
+    "C15": {
+     "value": 0.24525,
+     "limit": 0.90909,
+     "ok": true
+    },
+    "R1": {
+     "value": 0.00024215,
+     "limit": 0.00036,
+     "ok": false
+    },
+    "R2": {
+     "value": 0.00024215,
+     "limit": 0.0027485,
+     "ok": true
+    },
+    "R6": {
+     "value": 1.0,
+     "limit": 0.375,
+     "ok": true
+    },
+    "R14a": {
+     "value": 2.4751,
+     "limit": 2.5,
+     "ok": true
+    },
+    "R14p": {
+     "value": 2.7975,
+     "limit": 2.7975,
+     "ok": true
+    },
+    "R1p": {
+     "value": 0.0011102,
+     "limit": 0.00036,
+     "ok": true
+    },
+    "R2p": {
+     "value": 0.0011102,
+     "limit": 0.0027485,
+     "ok": true
+    }
+   },
+   "v1": {
+    "ramp_angle_deg": 1.15,
+    "ramp_feed_ipm_v1_rule_on_v2_feed": 12.664,
+    "plunge_feed_ipm_v1_rule_on_v2_feed": 7.3875,
+    "end_chip_in_at_v2_ramp_fz": 4.4306e-06
+   }
+  }
+ ],
+ "end_chip_rows": [
+  {
+   "id": "sgs_ramp_zrxpr_ssdiff_1-4",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - 300 Series (316)",
+   "D": 0.25,
+   "angle_hi": 6,
+   "h_a": 7.317e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssdiff_3-8",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - 300 Series (316)",
+   "D": 0.375,
+   "angle_hi": 6,
+   "h_a": 0.00014634,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssdiff_1-2",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - 300 Series (316)",
+   "D": 0.5,
+   "angle_hi": 6,
+   "h_a": 0.00021951,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssdiff_5-8",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - 300 Series (316)",
+   "D": 0.625,
+   "angle_hi": 6,
+   "h_a": 0.00024042,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssdiff_3-4",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - 300 Series (316)",
+   "D": 0.75,
+   "angle_hi": 6,
+   "h_a": 0.00027177,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssph_1-4",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.25,
+   "angle_hi": 6,
+   "h_a": 7.317e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssph_3-8",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.375,
+   "angle_hi": 6,
+   "h_a": 0.00014634,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssph_1-2",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.5,
+   "angle_hi": 6,
+   "h_a": 0.00021951,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssph_5-8",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.625,
+   "angle_hi": 6,
+   "h_a": 0.00024042,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ssph_3-4",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.75,
+   "angle_hi": 6,
+   "h_a": 0.00027177,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa1_1-4",
+   "vendor_group": "Kyocera",
+   "family": "Nickel Alloy",
+   "D": 0.25,
+   "angle_hi": 3,
+   "h_a": 2.6168e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa1_3-8",
+   "vendor_group": "Kyocera",
+   "family": "Nickel Alloy",
+   "D": 0.375,
+   "angle_hi": 3,
+   "h_a": 5.2336e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa1_1-2",
+   "vendor_group": "Kyocera",
+   "family": "Nickel Alloy",
+   "D": 0.5,
+   "angle_hi": 3,
+   "h_a": 7.8504e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa1_5-8",
+   "vendor_group": "Kyocera",
+   "family": "Nickel Alloy",
+   "D": 0.625,
+   "angle_hi": 3,
+   "h_a": 9.4205e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa1_3-4",
+   "vendor_group": "Kyocera",
+   "family": "Nickel Alloy",
+   "D": 0.75,
+   "angle_hi": 3,
+   "h_a": 0.00010467,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa2_1-4",
+   "vendor_group": "Kyocera",
+   "family": "High Temp Nickel Alloy",
+   "D": 0.25,
+   "angle_hi": 3,
+   "h_a": 2.6168e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa2_3-8",
+   "vendor_group": "Kyocera",
+   "family": "High Temp Nickel Alloy",
+   "D": 0.375,
+   "angle_hi": 3,
+   "h_a": 4.7102e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa2_1-2",
+   "vendor_group": "Kyocera",
+   "family": "High Temp Nickel Alloy",
+   "D": 0.5,
+   "angle_hi": 3,
+   "h_a": 6.8037e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa2_5-8",
+   "vendor_group": "Kyocera",
+   "family": "High Temp Nickel Alloy",
+   "D": 0.625,
+   "angle_hi": 3,
+   "h_a": 8.3738e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_sa2_3-4",
+   "vendor_group": "Kyocera",
+   "family": "High Temp Nickel Alloy",
+   "D": 0.75,
+   "angle_hi": 3,
+   "h_a": 9.9438e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti1_1-4",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.25,
+   "angle_hi": 6,
+   "h_a": 8.3623e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti1_3-8",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.375,
+   "angle_hi": 6,
+   "h_a": 0.00015679,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti1_1-2",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.5,
+   "angle_hi": 6,
+   "h_a": 0.00022996,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti1_5-8",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.625,
+   "angle_hi": 6,
+   "h_a": 0.00026132,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti1_3-4",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.75,
+   "angle_hi": 6,
+   "h_a": 0.00029268,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti2_1-4",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.25,
+   "angle_hi": 6,
+   "h_a": 7.317e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti2_3-8",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.375,
+   "angle_hi": 6,
+   "h_a": 0.00014634,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti2_1-2",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.5,
+   "angle_hi": 6,
+   "h_a": 0.00020906,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti2_5-8",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.625,
+   "angle_hi": 6,
+   "h_a": 0.00024042,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_zrxpr_ti2_3-4",
+   "vendor_group": "Kyocera",
+   "family": "Titanium Alloy",
+   "D": 0.75,
+   "angle_hi": 6,
+   "h_a": 0.00028223,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_ph_0p125",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.125,
+   "angle_hi": 5.0,
+   "h_a": 2.3532e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_alloy_0p125",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Medium Carbon Alloy (4130)",
+   "D": 0.125,
+   "angle_hi": 5.0,
+   "h_a": 2.9633e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_tool_0p125",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Tool (H13)",
+   "D": 0.125,
+   "angle_hi": 5.0,
+   "h_a": 2.4404e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_ph_0p25",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.25,
+   "angle_hi": 5.0,
+   "h_a": 6.1009e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_alloy_0p25",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Medium Carbon Alloy (4130)",
+   "D": 0.25,
+   "angle_hi": 5.0,
+   "h_a": 7.844e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_tool_0p25",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Tool (H13)",
+   "D": 0.25,
+   "angle_hi": 5.0,
+   "h_a": 6.1009e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_ph_0p5",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.5,
+   "angle_hi": 5.0,
+   "h_a": 0.00015688,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_alloy_0p5",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Medium Carbon Alloy (4130)",
+   "D": 0.5,
+   "angle_hi": 5.0,
+   "h_a": 0.00020046,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z5_footnote_tool_0p5",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Tool (H13)",
+   "D": 0.5,
+   "angle_hi": 5.0,
+   "h_a": 0.00015688,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z1p_general_lo_0p125",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.125,
+   "angle_hi": 2.0,
+   "h_a": 9.4229e-06,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z1p_general_hi_0p125",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.125,
+   "angle_hi": 6.0,
+   "h_a": 7.0557e-06,
+   "h_basis": "rule (factor 0.25 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z1p_general_lo_0p25",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.25,
+   "angle_hi": 2.0,
+   "h_a": 2.443e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z1p_general_hi_0p25",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.25,
+   "angle_hi": 6.0,
+   "h_a": 1.8292e-05,
+   "h_basis": "rule (factor 0.25 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z1p_general_lo_0p5",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.5,
+   "angle_hi": 2.0,
+   "h_a": 6.2819e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_z1p_general_hi_0p5",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.5,
+   "angle_hi": 6.0,
+   "h_a": 4.7038e-05,
+   "h_basis": "rule (factor 0.25 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_m4_micro_ph_0p016",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.016,
+   "angle_hi": 1.0,
+   "h_a": 5.8087e-07,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_m4_micro_tool_0p016",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Tool (H13)",
+   "D": 0.016,
+   "angle_hi": 1.0,
+   "h_a": 6.8337e-07,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_m4_micro_ph_0p031",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.031,
+   "angle_hi": 1.0,
+   "h_a": 1.1617e-06,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_m4_micro_tool_0p031",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Tool (H13)",
+   "D": 0.031,
+   "angle_hi": 1.0,
+   "h_a": 1.3667e-06,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_m4_micro_ph_0p062",
+   "vendor_group": "Kyocera",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.062,
+   "angle_hi": 1.0,
+   "h_a": 2.3272e-06,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sgs_ramp_m4_micro_tool_0p062",
+   "vendor_group": "Kyocera",
+   "family": "Steel - Tool (H13)",
+   "D": 0.062,
+   "angle_hi": 1.0,
+   "h_a": 2.7378e-06,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "sv_ramp_toolguide_1K344_0200_174ph_200hb",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.07874,
+   "angle_hi": 14.18,
+   "h_a": 7.3491e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "sv_ramp_toolguide_1K344_0200_174ph_345hb",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.07874,
+   "angle_hi": 4.852,
+   "h_a": 2.5375e-05,
+   "h_basis": "stated"
+  },
+  {
+   "id": "seco_ramp_JS554_LV2_linear_174_0.2500",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.25,
+   "angle_hi": 5,
+   "h_a": 8.7156e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JS554_LV2_linear_174_0.5000",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.5,
+   "angle_hi": 5,
+   "h_a": 0.00017431,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JS554_LV2_linear_174_0.1181",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.11811,
+   "angle_hi": 5,
+   "h_a": 4.7064e-05,
+   "h_basis": "rule (factor 1 × slot fz, same vendor, diameter and family)"
+  },
+  {
+   "id": "seco_ramp_JS554_LV1_linear_174_0.2362",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.23622,
+   "angle_hi": 5,
+   "h_a": 9.5871e-05,
+   "h_basis": "rule (factor 1 × slot fz, same vendor, diameter and family)"
+  },
+  {
+   "id": "seco_ramp_JS554_LV1_linear_174_0.4724",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - PH Series (17-4)",
+   "D": 0.47244,
+   "angle_hi": 5,
+   "h_a": 0.00017431,
+   "h_basis": "rule (factor 1 × slot fz, same vendor, diameter and family)"
+  },
+  {
+   "id": "seco_ramp_JHP760_LV2_linear_316_0.2362",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - 300 Series (316)",
+   "D": 0.23622,
+   "angle_hi": 5,
+   "h_a": 8.2362e-05,
+   "h_basis": "rule (factor 1 × slot fz, same vendor, diameter and family)"
+  },
+  {
+   "id": "seco_ramp_JHP760_LV2_linear_316_0.4724",
+   "vendor_group": "Sandvik",
+   "family": "Stainless - 300 Series (316)",
+   "D": 0.47244,
+   "angle_hi": 5,
+   "h_a": 0.00013073,
+   "h_basis": "rule (factor 1 × slot fz, same vendor, diameter and family)"
+  },
+  {
+   "id": "seco_ramp_JHP770_LV2_linear_Ti6Al4V_0.2362",
+   "vendor_group": "Sandvik",
+   "family": "Titanium Alloy",
+   "D": 0.23622,
+   "angle_hi": 15,
+   "h_a": 0.00012423,
+   "h_basis": "rule (factor 0.4 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JHP770_LV2_linear_Ti6Al4V_0.4724",
+   "vendor_group": "Sandvik",
+   "family": "Titanium Alloy",
+   "D": 0.47244,
+   "angle_hi": 15,
+   "h_a": 0.00024847,
+   "h_basis": "rule (factor 0.4 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JHP780_LV2_linear_Inconel_0.2362",
+   "vendor_group": "Sandvik",
+   "family": "High Temp Nickel Alloy",
+   "D": 0.23622,
+   "angle_hi": 5,
+   "h_a": 4.1835e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JHP780_LV2_linear_Inconel_0.4724",
+   "vendor_group": "Sandvik",
+   "family": "High Temp Nickel Alloy",
+   "D": 0.47244,
+   "angle_hi": 5,
+   "h_a": 8.7156e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JHP170_LV2_linear_H13_0.0787",
+   "vendor_group": "Sandvik",
+   "family": "Steel - Tool (H13)",
+   "D": 0.07874,
+   "angle_hi": 1,
+   "h_a": 5.5848e-06,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JHP170_LV2_linear_H13_0.1181",
+   "vendor_group": "Sandvik",
+   "family": "Steel - Tool (H13)",
+   "D": 0.11811,
+   "angle_hi": 1,
+   "h_a": 8.3772e-06,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JHP170_LV2_linear_H13_0.2362",
+   "vendor_group": "Sandvik",
+   "family": "Steel - Tool (H13)",
+   "D": 0.23622,
+   "angle_hi": 1,
+   "h_a": 1.7452e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JHP170_LV2_linear_H13_0.4724",
+   "vendor_group": "Sandvik",
+   "family": "Steel - Tool (H13)",
+   "D": 0.47244,
+   "angle_hi": 1,
+   "h_a": 3.4905e-05,
+   "h_basis": "rule (factor 1 × slot fz, same part number)"
+  },
+  {
+   "id": "seco_ramp_JHP951_LV2_linear_4130_0.1181",
+   "vendor_group": "Sandvik",
+   "family": "Steel - Medium Carbon Alloy (4130)",
+   "D": 0.11811,
+   "angle_hi": 5,
+   "h_a": 7.2775e-05,
+   "h_basis": "rule (factor 1 × slot fz, same vendor, diameter and family)"
+  },
+  {
+   "id": "seco_ramp_JHP951_LV2_linear_4130_0.2362",
+   "vendor_group": "Sandvik",
+   "family": "Steel - Medium Carbon Alloy (4130)",
+   "D": 0.23622,
+   "angle_hi": 5,
+   "h_a": 9.9358e-05,
+   "h_basis": "rule (factor 1 × slot fz, same vendor, diameter and family)"
+  },
+  {
+   "id": "seco_ramp_JHP951_LV2_linear_4130_0.4724",
+   "vendor_group": "Sandvik",
+   "family": "Steel - Medium Carbon Alloy (4130)",
+   "D": 0.47244,
+   "angle_hi": 5,
+   "h_a": 0.00018564,
+   "h_basis": "rule (factor 1 × slot fz, same vendor, diameter and family)"
+  }
+ ],
+ "search_check_fast_vs_exhaustive": {
+  "rows": 24,
+  "worst_difference": {
+   "angle_deg": 0.00076909,
+   "helix_over_D": 0.0,
+   "fz_rel": 6.2105e-05,
+   "ramp_feed_rel": 6.2105e-05,
+   "plunge_rel": 6.2105e-05
+  },
+  "binding_or_feasibility_mismatch": [],
+  "median_s_fast": 0.058599,
+  "max_s_fast": 0.11292,
+  "median_s_exhaustive": 2.3296
+ },
+ "residuals": {
+  "all_0.75": {
+   "label": "all rows, tables from all rows, 75%",
+   "aggressiveness": 0.75,
+   "overall": {
+    "n": 255,
+    "r1_warning_share": 0.18431,
+    "median_log_ratio": -0.14357,
+    "median_abs_log": 0.14357,
+    "inside_vendor_range": 0.3098
+   },
+   "skipped": {
+    "no calibrated v2 family 'Nickel Alloy'": 5,
+    "no calibrated v2 family 'Graphite'": 8,
+    "no calibrated v2 family 'Aluminum - Cast'": 3
+   },
+   "by_vendor": {
+    "Emuge-Franken": {
+     "n": 39,
+     "r1_warning_share": 0.17949,
+     "median_log_ratio": -0.11543,
+     "median_abs_log": 0.11543,
+     "inside_vendor_range": 0.97436
+    },
+    "Harvey Performance": {
+     "n": 41,
+     "r1_warning_share": 0.41463,
+     "median_log_ratio": -0.19232,
+     "median_abs_log": 0.19232,
+     "inside_vendor_range": 1.0
+    },
+    "Kennametal": {
+     "n": 20,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.14357,
+     "median_abs_log": 0.14357,
+     "inside_vendor_range": 0.0
+    },
+    "Kyocera": {
+     "n": 70,
+     "r1_warning_share": 0.27143,
+     "median_log_ratio": -0.14352,
+     "median_abs_log": 0.14352,
+     "inside_vendor_range": 0.0
+    },
+    "Sandvik": {
+     "n": 82,
+     "r1_warning_share": 0.04878,
+     "median_log_ratio": -0.14362,
+     "median_abs_log": 0.14362,
+     "inside_vendor_range": 0.0
+    },
+    "YG-1": {
+     "n": 3,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.15585,
+     "median_abs_log": 0.15585,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "by_band": {
+    "1/64-3/64": {
+     "n": 6,
+     "r1_warning_share": 1.0,
+     "median_log_ratio": -0.14357,
+     "median_abs_log": 0.14357,
+     "inside_vendor_range": 0.0
+    },
+    "1/16-3/32": {
+     "n": 19,
+     "r1_warning_share": 0.63158,
+     "median_log_ratio": -0.18566,
+     "median_abs_log": 0.18566,
+     "inside_vendor_range": 0.63158
+    },
+    "1/8-3/16": {
+     "n": 45,
+     "r1_warning_share": 0.022222,
+     "median_log_ratio": -0.14383,
+     "median_abs_log": 0.19232,
+     "inside_vendor_range": 0.33333
+    },
+    "1/4-3/8": {
+     "n": 90,
+     "r1_warning_share": 0.24444,
+     "median_log_ratio": -0.14357,
+     "median_abs_log": 0.14357,
+     "inside_vendor_range": 0.33333
+    },
+    "1/2-3/4": {
+     "n": 90,
+     "r1_warning_share": 0.066667,
+     "median_log_ratio": -0.14355,
+     "median_abs_log": 0.14357,
+     "inside_vendor_range": 0.24444
+    },
+    "1 and up": {
+     "n": 5,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.39882,
+     "median_abs_log": 0.39882,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "by_family": {
+    "Aluminum - Wrought (6061)": {
+     "n": 16,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.20243,
+     "median_abs_log": 0.20243,
+     "inside_vendor_range": 0.3125
+    },
+    "High Temp Nickel Alloy": {
+     "n": 10,
+     "r1_warning_share": 0.3,
+     "median_log_ratio": -0.14348,
+     "median_abs_log": 0.14348,
+     "inside_vendor_range": 0.3
+    },
+    "Stainless - 300 Series (316)": {
+     "n": 20,
+     "r1_warning_share": 0.05,
+     "median_log_ratio": -0.14357,
+     "median_abs_log": 0.14357,
+     "inside_vendor_range": 0.15
+    },
+    "Stainless - PH Series (17-4)": {
+     "n": 94,
+     "r1_warning_share": 0.14894,
+     "median_log_ratio": -0.14357,
+     "median_abs_log": 0.14357,
+     "inside_vendor_range": 0.23404
+    },
+    "Steel - Medium Carbon Alloy (4130)": {
+     "n": 50,
+     "r1_warning_share": 0.16,
+     "median_log_ratio": -0.14383,
+     "median_abs_log": 0.14383,
+     "inside_vendor_range": 0.38
+    },
+    "Steel - Tool (H13)": {
+     "n": 40,
+     "r1_warning_share": 0.45,
+     "median_log_ratio": -0.14357,
+     "median_abs_log": 0.14357,
+     "inside_vendor_range": 0.475
+    },
+    "Titanium Alloy": {
+     "n": 25,
+     "r1_warning_share": 0.12,
+     "median_log_ratio": -0.14346,
+     "median_abs_log": 0.14357,
+     "inside_vendor_range": 0.32
+    }
+   },
+   "binding": {
+    "C7": 44,
+    "C14f": 210,
+    "R14a": 246,
+    "R14p": 239,
+    "C14v": 119,
+    "C14m": 115,
+    "C2": 49,
+    "R2p": 16,
+    "C5": 9,
+    "R6": 11,
+    "C15": 3,
+    "R1": 1,
+    "R2": 7,
+    "C3": 1
+   }
+  },
+  "all_0.5": {
+   "label": "all rows, tables from all rows, 50%",
+   "aggressiveness": 0.5,
+   "overall": {
+    "n": 255,
+    "r1_warning_share": 0.25098,
+    "median_log_ratio": -0.2977,
+    "median_abs_log": 0.2977,
+    "inside_vendor_range": 0.30588
+   },
+   "skipped": {
+    "no calibrated v2 family 'Nickel Alloy'": 5,
+    "no calibrated v2 family 'Graphite'": 8,
+    "no calibrated v2 family 'Aluminum - Cast'": 3
+   },
+   "by_vendor": {
+    "Emuge-Franken": {
+     "n": 39,
+     "r1_warning_share": 0.30769,
+     "median_log_ratio": -0.23319,
+     "median_abs_log": 0.23319,
+     "inside_vendor_range": 0.94872
+    },
+    "Harvey Performance": {
+     "n": 41,
+     "r1_warning_share": 0.56098,
+     "median_log_ratio": -0.41544,
+     "median_abs_log": 0.41544,
+     "inside_vendor_range": 1.0
+    },
+    "Kennametal": {
+     "n": 20,
+     "r1_warning_share": 0.1,
+     "median_log_ratio": -0.29764,
+     "median_abs_log": 0.29764,
+     "inside_vendor_range": 0.0
+    },
+    "Kyocera": {
+     "n": 70,
+     "r1_warning_share": 0.31429,
+     "median_log_ratio": -0.29763,
+     "median_abs_log": 0.29769,
+     "inside_vendor_range": 0.0
+    },
+    "Sandvik": {
+     "n": 82,
+     "r1_warning_share": 0.060976,
+     "median_log_ratio": -0.2977,
+     "median_abs_log": 0.2977,
+     "inside_vendor_range": 0.0
+    },
+    "YG-1": {
+     "n": 3,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.29794,
+     "median_abs_log": 0.29794,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "by_band": {
+    "1/64-3/64": {
+     "n": 6,
+     "r1_warning_share": 1.0,
+     "median_log_ratio": -0.29763,
+     "median_abs_log": 0.29763,
+     "inside_vendor_range": 0.0
+    },
+    "1/16-3/32": {
+     "n": 19,
+     "r1_warning_share": 0.68421,
+     "median_log_ratio": -0.29794,
+     "median_abs_log": 0.29794,
+     "inside_vendor_range": 0.63158
+    },
+    "1/8-3/16": {
+     "n": 45,
+     "r1_warning_share": 0.17778,
+     "median_log_ratio": -0.29794,
+     "median_abs_log": 0.41544,
+     "inside_vendor_range": 0.33333
+    },
+    "1/4-3/8": {
+     "n": 90,
+     "r1_warning_share": 0.31111,
+     "median_log_ratio": -0.29767,
+     "median_abs_log": 0.29768,
+     "inside_vendor_range": 0.32222
+    },
+    "1/2-3/4": {
+     "n": 90,
+     "r1_warning_share": 0.088889,
+     "median_log_ratio": -0.29768,
+     "median_abs_log": 0.29769,
+     "inside_vendor_range": 0.24444
+    },
+    "1 and up": {
+     "n": 5,
+     "r1_warning_share": 0.2,
+     "median_log_ratio": -0.41263,
+     "median_abs_log": 0.41263,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "by_family": {
+    "Aluminum - Wrought (6061)": {
+     "n": 16,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.29794,
+     "median_abs_log": 0.29794,
+     "inside_vendor_range": 0.3125
+    },
+    "High Temp Nickel Alloy": {
+     "n": 10,
+     "r1_warning_share": 0.3,
+     "median_log_ratio": -0.29758,
+     "median_abs_log": 0.29758,
+     "inside_vendor_range": 0.3
+    },
+    "Stainless - 300 Series (316)": {
+     "n": 20,
+     "r1_warning_share": 0.1,
+     "median_log_ratio": -0.2977,
+     "median_abs_log": 0.2977,
+     "inside_vendor_range": 0.15
+    },
+    "Stainless - PH Series (17-4)": {
+     "n": 94,
+     "r1_warning_share": 0.21277,
+     "median_log_ratio": -0.29769,
+     "median_abs_log": 0.2977,
+     "inside_vendor_range": 0.23404
+    },
+    "Steel - Medium Carbon Alloy (4130)": {
+     "n": 50,
+     "r1_warning_share": 0.24,
+     "median_log_ratio": -0.29794,
+     "median_abs_log": 0.29794,
+     "inside_vendor_range": 0.38
+    },
+    "Steel - Tool (H13)": {
+     "n": 40,
+     "r1_warning_share": 0.5,
+     "median_log_ratio": -0.29763,
+     "median_abs_log": 0.29763,
+     "inside_vendor_range": 0.475
+    },
+    "Titanium Alloy": {
+     "n": 25,
+     "r1_warning_share": 0.28,
+     "median_log_ratio": -0.29775,
+     "median_abs_log": 0.29775,
+     "inside_vendor_range": 0.28
+    }
+   },
+   "binding": {
+    "C7": 30,
+    "C14f": 202,
+    "R14a": 251,
+    "R14p": 239,
+    "C14v": 127,
+    "C14m": 116,
+    "C2": 49,
+    "R1": 2,
+    "R2p": 16,
+    "C5": 10,
+    "R6": 5,
+    "C15": 4
+   }
+  },
+  "holdout_0.75": {
+   "label": "hold-out rows, tables from training rows, 75%",
+   "aggressiveness": 0.75,
+   "overall": {
+    "n": 54,
+    "r1_warning_share": 0.18519,
+    "median_log_ratio": -0.70314,
+    "median_abs_log": 0.70314,
+    "inside_vendor_range": 0.11111
+   },
+   "skipped": {
+    "no calibrated v2 family 'Graphite'": 8
+   },
+   "by_vendor": {
+    "Emuge-Franken": {
+     "n": 3,
+     "r1_warning_share": 0.33333,
+     "median_log_ratio": -0.36667,
+     "median_abs_log": 0.36667,
+     "inside_vendor_range": 1.0
+    },
+    "Harvey Performance": {
+     "n": 5,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.010085,
+     "median_abs_log": 0.010085,
+     "inside_vendor_range": 0.6
+    },
+    "Kennametal": {
+     "n": 8,
+     "r1_warning_share": 0.25,
+     "median_log_ratio": -0.70313,
+     "median_abs_log": 0.70313,
+     "inside_vendor_range": 0.0
+    },
+    "Kyocera": {
+     "n": 18,
+     "r1_warning_share": 0.38889,
+     "median_log_ratio": -0.70314,
+     "median_abs_log": 0.76991,
+     "inside_vendor_range": 0.0
+    },
+    "Sandvik": {
+     "n": 20,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -2.0894,
+     "median_abs_log": 2.0894,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "by_band": {
+    "1/64-3/64": {
+     "n": 2,
+     "r1_warning_share": 1.0,
+     "median_log_ratio": 0.9063,
+     "median_abs_log": 0.9063,
+     "inside_vendor_range": 0.0
+    },
+    "1/16-3/32": {
+     "n": 2,
+     "r1_warning_share": 0.5,
+     "median_log_ratio": -0.59157,
+     "median_abs_log": 1.4979,
+     "inside_vendor_range": 0.0
+    },
+    "1/8-3/16": {
+     "n": 10,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -1.5645,
+     "median_abs_log": 1.5645,
+     "inside_vendor_range": 0.1
+    },
+    "1/4-3/8": {
+     "n": 19,
+     "r1_warning_share": 0.26316,
+     "median_log_ratio": -0.70314,
+     "median_abs_log": 0.70314,
+     "inside_vendor_range": 0.15789
+    },
+    "1/2-3/4": {
+     "n": 19,
+     "r1_warning_share": 0.10526,
+     "median_log_ratio": -0.70313,
+     "median_abs_log": 0.70313,
+     "inside_vendor_range": 0.10526
+    },
+    "1 and up": {
+     "n": 2,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.70313,
+     "median_abs_log": 0.70313,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "by_family": {
+    "Aluminum - Wrought (6061)": {
+     "n": 5,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.010085,
+     "median_abs_log": 0.010085,
+     "inside_vendor_range": 0.6
+    },
+    "High Temp Nickel Alloy": {
+     "n": 3,
+     "r1_warning_share": 0.33333,
+     "median_log_ratio": -0.36667,
+     "median_abs_log": 0.36667,
+     "inside_vendor_range": 1.0
+    },
+    "Stainless - 300 Series (316)": {
+     "n": 4,
+     "r1_warning_share": 0.25,
+     "median_log_ratio": -0.70313,
+     "median_abs_log": 0.70313,
+     "inside_vendor_range": 0.0
+    },
+    "Stainless - PH Series (17-4)": {
+     "n": 11,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.70314,
+     "median_abs_log": 0.70314,
+     "inside_vendor_range": 0.0
+    },
+    "Steel - Medium Carbon Alloy (4130)": {
+     "n": 28,
+     "r1_warning_share": 0.17857,
+     "median_log_ratio": -1.0396,
+     "median_abs_log": 1.0396,
+     "inside_vendor_range": 0.0
+    },
+    "Steel - Tool (H13)": {
+     "n": 3,
+     "r1_warning_share": 1.0,
+     "median_log_ratio": 0.9063,
+     "median_abs_log": 0.9063,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "binding": {
+    "C14v": 20,
+    "C14f": 30,
+    "C14m": 15,
+    "R14a": 52,
+    "R14p": 49,
+    "C2": 27,
+    "C7": 8,
+    "R2p": 5,
+    "R2": 1,
+    "R6": 2,
+    "C15": 3,
+    "R1": 1,
+    "C5": 1
+   }
+  },
+  "physics_only_0.75": {
+   "label": "physics only (R14 off), 75%",
+   "aggressiveness": 0.75,
+   "overall": {
+    "n": 254,
+    "r1_warning_share": 0.0,
+    "median_log_ratio": 1.7287,
+    "median_abs_log": 1.7287,
+    "inside_vendor_range": 0.0
+   },
+   "skipped": {
+    "infeasible": 1
+   },
+   "by_vendor": {
+    "Emuge-Franken": {
+     "n": 39,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.7808,
+     "median_abs_log": 1.7808,
+     "inside_vendor_range": 0.0
+    },
+    "Harvey Performance": {
+     "n": 41,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 2.2395,
+     "median_abs_log": 2.2395,
+     "inside_vendor_range": 0.0
+    },
+    "Kennametal": {
+     "n": 20,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.1248,
+     "median_abs_log": 1.1248,
+     "inside_vendor_range": 0.0
+    },
+    "Kyocera": {
+     "n": 69,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.5984,
+     "median_abs_log": 1.5984,
+     "inside_vendor_range": 0.0
+    },
+    "Sandvik": {
+     "n": 82,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.0433,
+     "median_abs_log": 1.0433,
+     "inside_vendor_range": 0.0
+    },
+    "YG-1": {
+     "n": 3,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.15587,
+     "median_abs_log": 0.15587,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "by_band": {
+    "1/64-3/64": {
+     "n": 5,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 3.0716,
+     "median_abs_log": 3.0716,
+     "inside_vendor_range": 0.0
+    },
+    "1/16-3/32": {
+     "n": 19,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 2.2916,
+     "median_abs_log": 2.2916,
+     "inside_vendor_range": 0.0
+    },
+    "1/8-3/16": {
+     "n": 45,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.7442,
+     "median_abs_log": 1.7442,
+     "inside_vendor_range": 0.0
+    },
+    "1/4-3/8": {
+     "n": 90,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.7808,
+     "median_abs_log": 1.7808,
+     "inside_vendor_range": 0.0
+    },
+    "1/2-3/4": {
+     "n": 90,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.4544,
+     "median_abs_log": 1.4544,
+     "inside_vendor_range": 0.0
+    },
+    "1 and up": {
+     "n": 5,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.26869,
+     "median_abs_log": 0.26869,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "by_family": {
+    "Aluminum - Wrought (6061)": {
+     "n": 16,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": -0.048318,
+     "median_abs_log": 0.21468,
+     "inside_vendor_range": 0.0
+    },
+    "High Temp Nickel Alloy": {
+     "n": 10,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.7808,
+     "median_abs_log": 1.7808,
+     "inside_vendor_range": 0.0
+    },
+    "Stainless - 300 Series (316)": {
+     "n": 20,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.4511,
+     "median_abs_log": 1.4511,
+     "inside_vendor_range": 0.0
+    },
+    "Stainless - PH Series (17-4)": {
+     "n": 93,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.7287,
+     "median_abs_log": 1.7287,
+     "inside_vendor_range": 0.0
+    },
+    "Steel - Medium Carbon Alloy (4130)": {
+     "n": 50,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.5647,
+     "median_abs_log": 1.5647,
+     "inside_vendor_range": 0.0
+    },
+    "Steel - Tool (H13)": {
+     "n": 40,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 2.1883,
+     "median_abs_log": 2.1883,
+     "inside_vendor_range": 0.0
+    },
+    "Titanium Alloy": {
+     "n": 25,
+     "r1_warning_share": 0.0,
+     "median_log_ratio": 1.5464,
+     "median_abs_log": 1.5464,
+     "inside_vendor_range": 0.0
+    }
+   },
+   "binding": {
+    "C7": 43,
+    "C14f": 209,
+    "R6": 125,
+    "R2p": 254,
+    "R2": 141,
+    "C3": 10,
+    "C5": 37,
+    "C14v": 119,
+    "C14m": 115,
+    "C2": 49,
+    "C15": 3,
+    "C4": 1
+   }
+  }
+ }
+}

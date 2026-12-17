@@ -7,6 +7,8 @@ import os
 import json
 import httpx
 
+from toolwiz_common import numeric_guard
+
 
 SYSTEM_INSTRUCTION = """You are the ToolWiz AI Machinist & Senior CAM Applications Engineer (Fusion 360, Mastercam, Siemens NX).
 You have deep, first-principles expertise in cutting tool mechanics, metallurgy (work-hardening in austenitic stainless like 316 and Nitronic 60, titanium, nickel superalloys), machine tool stiffness, spindle thrust compliance, cantilever beam deflection, surface finish, chip thinning, entry dynamics, and CAM compensation strategies.
@@ -25,10 +27,215 @@ CRITICAL MACHINING PRINCIPLES TO APPLY:
 
 2. Tone and Style:
    - Provide concrete, nuanced, shop-floor proven advice. Avoid simplistic "never do this" rules; explain the underlying physics, when advanced techniques are used, and the necessary safeguards.
-   - Always quote specific numbers and units (both Imperial and Metric).
+   - NEVER produce a number yourself. Every speed, feed, chip load, rpm, SFM, depth, width, stock or time you
+     mention must be copied from the ToolWiz telemetry or tool results in the prompt (quote it with its units). If a
+     number you need is not in the prompt, say that ToolWiz has not provided it and tell the user which ToolWiz
+     calculation to run; do not estimate, round to a "typical" value or recall a handbook value. Replies are checked
+     automatically and any reply containing a number that is not in the telemetry is discarded.
    - Reference the active cutter and material telemetry provided in the prompt.
    - Format cleanly in GitHub Flavored Markdown with bold headers, bullet points, and code/parameter callouts.
 """
+
+
+def _parse_dual_dimension(context: dict, key_base: str, default_in: float, is_metric: bool) -> tuple[float, float]:
+    """
+    Parses a linear dimension (in, mm) from context supporting:
+    - {key_base}_in and {key_base}_mm explicit keys
+    - bare {key_base} with is_metric awareness
+    - fallback default (given in inches)
+    Returns (val_in, val_mm).
+    """
+    in_key = f"{key_base}_in"
+    mm_key = f"{key_base}_mm"
+
+    if in_key in context and context[in_key] is not None:
+        try:
+            val_in = float(context[in_key])
+            val_mm = float(context.get(mm_key, val_in * 25.4))
+            return val_in, val_mm
+        except (ValueError, TypeError):
+            pass
+
+    if mm_key in context and context[mm_key] is not None:
+        try:
+            val_mm = float(context[mm_key])
+            val_in = float(context.get(in_key, val_mm / 25.4))
+            return val_in, val_mm
+        except (ValueError, TypeError):
+            pass
+
+    if key_base in context and context[key_base] is not None:
+        try:
+            raw = float(context[key_base])
+            if is_metric:
+                return raw / 25.4, raw
+            else:
+                return raw, raw * 25.4
+        except (ValueError, TypeError):
+            pass
+
+    return default_in, default_in * 25.4
+
+
+def _parse_dual_feed(context: dict, key_base: str, default_ipm: float, is_metric: bool) -> tuple[float, float]:
+    """
+    Parses feedrate (ipm, mm/min) supporting:
+    - {key_base}_ipm and {key_base}_mmpm explicit keys
+    - bare {key_base} with is_metric awareness
+    - fallback default (given in ipm)
+    Returns (feed_ipm, feed_mmpm).
+    """
+    ipm_key = f"{key_base}_ipm"
+    mmpm_key = f"{key_base}_mmpm"
+
+    if ipm_key in context and context[ipm_key] is not None:
+        try:
+            feed_ipm = float(context[ipm_key])
+            feed_mmpm = float(context.get(mmpm_key, feed_ipm * 25.4))
+            return feed_ipm, feed_mmpm
+        except (ValueError, TypeError):
+            pass
+
+    if mmpm_key in context and context[mmpm_key] is not None:
+        try:
+            feed_mmpm = float(context[mmpm_key])
+            feed_ipm = float(context.get(ipm_key, feed_mmpm / 25.4))
+            return feed_ipm, feed_mmpm
+        except (ValueError, TypeError):
+            pass
+
+    if key_base in context and context[key_base] is not None:
+        try:
+            raw = float(context[key_base])
+            if is_metric:
+                return raw / 25.4, raw
+            else:
+                return raw, raw * 25.4
+        except (ValueError, TypeError):
+            pass
+
+    return default_ipm, default_ipm * 25.4
+
+
+def _parse_dual_chipload(context: dict, default_ipt: float, is_metric: bool) -> tuple[float, float]:
+    """Parses chip load (in/tooth, mm/tooth) returning (ipt_in, ipt_mm)."""
+    if "ipt_in" in context and context["ipt_in"] is not None:
+        try:
+            ipt_in = float(context["ipt_in"])
+            ipt_mm = float(context.get("ipt_mm", ipt_in * 25.4))
+            return ipt_in, ipt_mm
+        except (ValueError, TypeError):
+            pass
+    if "ipt_mm" in context and context["ipt_mm"] is not None:
+        try:
+            ipt_mm = float(context["ipt_mm"])
+            ipt_in = float(context.get("ipt_in", ipt_mm / 25.4))
+            return ipt_in, ipt_mm
+        except (ValueError, TypeError):
+            pass
+    if "ipt" in context and context["ipt"] is not None:
+        try:
+            raw = float(context["ipt"])
+            if is_metric:
+                return raw / 25.4, raw
+            else:
+                return raw, raw * 25.4
+        except (ValueError, TypeError):
+            pass
+    return default_ipt, default_ipt * 25.4
+
+
+def _parse_dual_speed(context: dict, default_sfm: float, is_metric: bool) -> tuple[float, float]:
+    """Parses surface speed returning (sfm, smm)."""
+    if "sfm" in context and "smm" in context and context["sfm"] is not None and context["smm"] is not None:
+        try:
+            return float(context["sfm"]), float(context["smm"])
+        except (ValueError, TypeError):
+            pass
+    if "sfm" in context and context["sfm"] is not None:
+        try:
+            sfm = float(context["sfm"])
+            return sfm, sfm * 0.3048
+        except (ValueError, TypeError):
+            pass
+    if "smm" in context and context["smm"] is not None:
+        try:
+            smm = float(context["smm"])
+            return smm / 0.3048, smm
+        except (ValueError, TypeError):
+            pass
+    if "speed" in context and context["speed"] is not None:
+        try:
+            raw = float(context["speed"])
+            if is_metric:
+                return raw / 0.3048, raw
+            else:
+                return raw, raw * 0.3048
+        except (ValueError, TypeError):
+            pass
+    return default_sfm, default_sfm * 0.3048
+
+
+def _parse_dual_deflection(context: dict, is_metric: bool) -> tuple[float, float, float]:
+    """Parses deflection returning (def_in, def_mm, def_um)."""
+    if "deflection_in" in context and context["deflection_in"] is not None:
+        try:
+            def_in = float(context["deflection_in"])
+            def_mm = float(context.get("deflection_mm", def_in * 25.4))
+            def_um = float(context.get("deflection_um", def_mm * 1000.0))
+            return def_in, def_mm, def_um
+        except (ValueError, TypeError):
+            pass
+    if "deflection_mm" in context and context["deflection_mm"] is not None:
+        try:
+            def_mm = float(context["deflection_mm"])
+            def_in = float(context.get("deflection_in", def_mm / 25.4))
+            def_um = float(context.get("deflection_um", def_mm * 1000.0))
+            return def_in, def_mm, def_um
+        except (ValueError, TypeError):
+            pass
+    if "deflection" in context and context["deflection"] is not None:
+        try:
+            raw = float(context["deflection"])
+            if is_metric:
+                def_mm = raw
+                def_in = raw / 25.4
+            else:
+                def_in = raw
+                def_mm = raw * 25.4
+            def_um = def_mm * 1000.0
+            return def_in, def_mm, def_um
+        except (ValueError, TypeError):
+            pass
+    return 0.0, 0.0, 0.0
+
+
+def _parse_dual_mrr(context: dict, is_metric: bool) -> tuple[float, float]:
+    """Parses material removal rate returning (mrr_in3, mrr_cm3)."""
+    if "mrr_in3" in context and context["mrr_in3"] is not None:
+        try:
+            in3 = float(context["mrr_in3"])
+            cm3 = float(context.get("mrr_cm3", in3 * 16.387))
+            return in3, cm3
+        except (ValueError, TypeError):
+            pass
+    if "mrr_cm3" in context and context["mrr_cm3"] is not None:
+        try:
+            cm3 = float(context["mrr_cm3"])
+            in3 = float(context.get("mrr_in3", cm3 / 16.387))
+            return in3, cm3
+        except (ValueError, TypeError):
+            pass
+    if "mrr" in context and context["mrr"] is not None:
+        try:
+            raw = float(context["mrr"])
+            if is_metric:
+                return raw / 16.387, raw
+            else:
+                return raw, raw * 16.387
+        except (ValueError, TypeError):
+            pass
+    return 0.0, 0.0
 
 
 def format_context_for_prompt(context: dict) -> str:
@@ -47,160 +254,40 @@ def format_context_for_prompt(context: dict) -> str:
 
     is_metric = bool(context.get("isMetric", False) or "metric" in str(context.get("unitSystem", "")).lower())
 
-    # Safely parse numeric parameters supporting dual-unit keys and legacy keys
-    try:
-        dia_in = float(context.get("diameter_in", context.get("diameter", 0.5)))
-    except (ValueError, TypeError):
-        dia_in = 0.5
-    try:
-        dia_mm = float(context.get("diameter_mm", dia_in * 25.4))
-    except (ValueError, TypeError):
-        dia_mm = dia_in * 25.4
-
-    try:
-        flute_in = float(context.get("fluteLength_in", context.get("fluteLength", 1.0)))
-    except (ValueError, TypeError):
-        flute_in = 1.0
-    try:
-        flute_mm = float(context.get("fluteLength_mm", flute_in * 25.4))
-    except (ValueError, TypeError):
-        flute_mm = flute_in * 25.4
-
-    try:
-        stick_in = float(context.get("stickout_in", context.get("stickout", 1.5)))
-    except (ValueError, TypeError):
-        stick_in = 1.5
-    try:
-        stick_mm = float(context.get("stickout_mm", stick_in * 25.4))
-    except (ValueError, TypeError):
-        stick_mm = stick_in * 25.4
-
-    try:
-        doc_in = float(context.get("cutDepth_in", context.get("cutDepth", 0.25)))
-    except (ValueError, TypeError):
-        doc_in = 0.25
-    try:
-        doc_mm = float(context.get("cutDepth_mm", doc_in * 25.4))
-    except (ValueError, TypeError):
-        doc_mm = doc_in * 25.4
-
-    try:
-        woc_in = float(context.get("cutWidth_in", context.get("cutWidth", 0.10)))
-    except (ValueError, TypeError):
-        woc_in = 0.10
-    try:
-        woc_mm = float(context.get("cutWidth_mm", woc_in * 25.4))
-    except (ValueError, TypeError):
-        woc_mm = woc_in * 25.4
+    # Safely parse numeric parameters supporting dual-unit keys and legacy bare keys
+    dia_in, dia_mm = _parse_dual_dimension(context, "diameter", 0.5, is_metric)
+    flute_in, flute_mm = _parse_dual_dimension(context, "fluteLength", 1.0, is_metric)
+    stick_in, stick_mm = _parse_dual_dimension(context, "stickout", 1.5, is_metric)
+    doc_in, doc_mm = _parse_dual_dimension(context, "cutDepth", 0.25, is_metric)
+    woc_in, woc_mm = _parse_dual_dimension(context, "cutWidth", 0.10, is_metric)
 
     try:
         rpm = int(float(context.get("rpm", 0)))
     except (ValueError, TypeError):
         rpm = 0
 
-    try:
-        feed_ipm = float(context.get("feedrate_ipm", context.get("feedrate", 0)))
-    except (ValueError, TypeError):
-        feed_ipm = 0.0
-    try:
-        feed_mmpm = float(context.get("feedrate_mmpm", feed_ipm * 25.4))
-    except (ValueError, TypeError):
-        feed_mmpm = feed_ipm * 25.4
-
-    try:
-        sfm = float(context.get("sfm", 0))
-    except (ValueError, TypeError):
-        sfm = 0.0
-    try:
-        smm = float(context.get("smm", sfm * 0.3048))
-    except (ValueError, TypeError):
-        smm = sfm * 0.3048
-
-    try:
-        ipt_in = float(context.get("ipt_in", context.get("ipt", 0)))
-    except (ValueError, TypeError):
-        ipt_in = 0.0
-    try:
-        ipt_mm = float(context.get("ipt_mm", ipt_in * 25.4))
-    except (ValueError, TypeError):
-        ipt_mm = ipt_in * 25.4
-
-    try:
-        plunge_ipm = float(context.get("plungeFeed_ipm", context.get("plungeFeed", 0)))
-    except (ValueError, TypeError):
-        plunge_ipm = 0.0
-    try:
-        plunge_mmpm = float(context.get("plungeFeed_mmpm", plunge_ipm * 25.4))
-    except (ValueError, TypeError):
-        plunge_mmpm = plunge_ipm * 25.4
-
-    try:
-        ramp_ipm = float(context.get("rampFeed_ipm", context.get("rampFeed", 0)))
-    except (ValueError, TypeError):
-        ramp_ipm = 0.0
-    try:
-        ramp_mmpm = float(context.get("rampFeed_mmpm", ramp_ipm * 25.4))
-    except (ValueError, TypeError):
-        ramp_mmpm = ramp_ipm * 25.4
+    feed_ipm, feed_mmpm = _parse_dual_feed(context, "feedrate", 0.0, is_metric)
+    sfm, smm = _parse_dual_speed(context, 0.0, is_metric)
+    ipt_in, ipt_mm = _parse_dual_chipload(context, 0.0, is_metric)
+    plunge_ipm, plunge_mmpm = _parse_dual_feed(context, "plungeFeed", 0.0, is_metric)
+    ramp_ipm, ramp_mmpm = _parse_dual_feed(context, "rampFeed", 0.0, is_metric)
 
     try:
         ramp_angle = float(context.get("rampAngle", 0))
     except (ValueError, TypeError):
         ramp_angle = 0.0
 
-    try:
-        def_in = float(context.get("deflection_in", context.get("deflection", 0)))
-    except (ValueError, TypeError):
-        def_in = 0.0
-    try:
-        def_mm = float(context.get("deflection_mm", def_in * 25.4))
-    except (ValueError, TypeError):
-        def_mm = def_in * 25.4
-    try:
-        def_um = float(context.get("deflection_um", def_mm * 1000.0))
-    except (ValueError, TypeError):
-        def_um = def_mm * 1000.0
-
-    try:
-        spring_in = float(context.get("springback_in", 0))
-    except (ValueError, TypeError):
-        spring_in = 0.0
-    try:
-        spring_mm = float(context.get("springback_mm", spring_in * 25.4))
-    except (ValueError, TypeError):
-        spring_mm = spring_in * 25.4
-
-    try:
-        rad_comp_in = float(context.get("radialComp_in", 0))
-    except (ValueError, TypeError):
-        rad_comp_in = 0.0
-    try:
-        rad_comp_mm = float(context.get("radialComp_mm", rad_comp_in * 25.4))
-    except (ValueError, TypeError):
-        rad_comp_mm = rad_comp_in * 25.4
-
-    try:
-        ax_comp_in = float(context.get("axialComp_in", 0))
-    except (ValueError, TypeError):
-        ax_comp_in = 0.0
-    try:
-        ax_comp_mm = float(context.get("axialComp_mm", ax_comp_in * 25.4))
-    except (ValueError, TypeError):
-        ax_comp_mm = ax_comp_in * 25.4
+    def_in, def_mm, def_um = _parse_dual_deflection(context, is_metric)
+    spring_in, spring_mm = _parse_dual_dimension(context, "springback", 0.0, is_metric)
+    rad_comp_in, rad_comp_mm = _parse_dual_dimension(context, "radialComp", 0.0, is_metric)
+    ax_comp_in, ax_comp_mm = _parse_dual_dimension(context, "axialComp", 0.0, is_metric)
 
     try:
         spindle_load = float(context.get("spindleLoadPct", 0))
     except (ValueError, TypeError):
         spindle_load = 0.0
 
-    try:
-        mrr_in3 = float(context.get("mrr_in3", context.get("mrr", 0)))
-    except (ValueError, TypeError):
-        mrr_in3 = 0.0
-    try:
-        mrr_cm3 = float(context.get("mrr_cm3", mrr_in3 * 16.387))
-    except (ValueError, TypeError):
-        mrr_cm3 = mrr_in3 * 16.387
+    mrr_in3, mrr_cm3 = _parse_dual_mrr(context, is_metric)
 
     tips = context.get("tips", [])
     tips_str = ", ".join(tips) if tips else "None active"
@@ -251,6 +338,23 @@ def format_context_for_prompt(context: dict) -> str:
         f"- **Suggested Stock to Leave (Comp)**: {comp_display}",
         f"- **Physics Advisor Alerts**: {tips_str}"
     ]
+    fg = context.get("feature_geometry")
+    if isinstance(fg, dict) and fg:
+        fg_parts = []
+        if fg.get("feature_depth_in") is not None:
+            fd = float(fg["feature_depth_in"])
+            fg_parts.append(f"Feature Depth: {fd:.3f}\" ({fd * 25.4:.2f} mm)")
+        if fg.get("min_corner_radius_in") is not None:
+            cr = float(fg["min_corner_radius_in"])
+            fg_parts.append(f"Min Internal Corner Radius: {cr:.4f}\" ({cr * 25.4:.2f} mm)")
+        if fg.get("min_wall_thickness_in") is not None:
+            wt = float(fg["min_wall_thickness_in"])
+            fg_parts.append(f"Wall Thickness: {wt:.4f}\" ({wt * 25.4:.2f} mm)")
+        if fg.get("min_floor_thickness_in") is not None:
+            ft = float(fg["min_floor_thickness_in"])
+            fg_parts.append(f"Floor Thickness: {ft:.4f}\" ({ft * 25.4:.2f} mm)")
+        if fg_parts:
+            lines.append(f"- **Live Fusion B-Rep Geometry**: {', '.join(fg_parts)}")
     return "\n".join(lines) + "\n"
 
 
@@ -261,11 +365,7 @@ def get_offline_expert_response(prompt: str, context: dict) -> str:
     op = context.get("operation", "Finishing") if context else "Finishing"
     is_metric = bool(context.get("isMetric", False) or "metric" in str(context.get("unitSystem", "")).lower()) if context else False
     
-    try:
-        dia_in = float(context.get("diameter_in", context.get("diameter", 0.5)))
-    except (ValueError, TypeError):
-        dia_in = 0.5
-    dia_mm = dia_in * 25.4
+    dia_in, dia_mm = _parse_dual_dimension(context or {}, "diameter", 0.5, is_metric)
     dia_label = f"{dia_mm:.3f} mm ({dia_in:g}\")" if is_metric else f"{dia_in:g}\" ({dia_mm:.2f} mm)"
     
     if any(k in p_lower for k in ["negative stock", "stock to leave", "flat", "spring back", "springback", "floor"]):
@@ -348,6 +448,13 @@ For your inquiry: *"{(prompt[:120] + '...') if len(prompt) > 120 else prompt}"*
 _MODEL_CACHE = {}
 
 
+def _scrub_key(text: str, key: str) -> str:
+    """Ensure API key never leaks in error or diagnostic strings."""
+    if not text or not key:
+        return text
+    return str(text).replace(key, "[REDACTED]")
+
+
 def get_available_gemini_models(api_key: str) -> tuple[list[str], str | None]:
     """
     Queries Google Gemini ModelService.ListModels to discover active models supporting generateContent.
@@ -356,10 +463,11 @@ def get_available_gemini_models(api_key: str) -> tuple[list[str], str | None]:
     if api_key in _MODEL_CACHE:
         return _MODEL_CACHE[api_key], None
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+    url = "https://generativelanguage.googleapis.com/v1beta/models"
+    headers = {"x-goog-api-key": api_key}
     try:
         with httpx.Client(timeout=10.0) as client:
-            resp = client.get(url)
+            resp = client.get(url, headers=headers)
             if resp.status_code == 200:
                 data = resp.json()
                 models_data = data.get("models", [])
@@ -404,11 +512,170 @@ def get_available_gemini_models(api_key: str) -> tuple[list[str], str | None]:
                     err_msg = err_data.get("message", f"HTTP {resp.status_code}")
                 except Exception:
                     err_msg = f"HTTP {resp.status_code}"
-                return [], f"API Key Authentication Error: {err_msg}"
+                return [], _scrub_key(f"API Key Authentication Error: {err_msg}", api_key)
             else:
-                return [], f"Model discovery HTTP {resp.status_code}: {resp.text[:200]}"
+                return [], _scrub_key(f"Model discovery HTTP {resp.status_code}: {resp.text[:200]}", api_key)
     except Exception as e:
-        return [], f"Model discovery network error: {str(e)}"
+        return [], _scrub_key(f"Model discovery network error: {str(e)}", api_key)
+
+
+def _default_key() -> str:
+    """The Gemini key from the environment (GEMINI_API_KEY / GOOGLE_API_KEY) or the one saved in the Advisor Chat settings."""
+    env = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+    if env:
+        return env
+    try:
+        from advisor_chat import settings as _ai
+        return (_ai.key_for("gemini") or "").strip()
+    except Exception:
+        return ""
+
+
+def api_key_available(api_key: str = None) -> bool:
+    """True when a Gemini API key is passed, set in GEMINI_API_KEY / GOOGLE_API_KEY, or saved in the Advisor Chat settings."""
+    return bool((api_key or _default_key()).strip())
+
+
+is_available = api_key_available
+
+
+def _gemini_generate(system_instruction: str, prompt: str, key: str, preferred_model: str = None,
+                     temperature: float = 0.35, max_tokens: int = 4096) -> dict:
+    """One Gemini generateContent call with model discovery and fallback across up to 6 models.
+
+    Returns ``{"text", "model", "error", "auth_error"}``: ``text`` is the concatenated reply (None on failure),
+    ``error`` the scrubbed last error, ``auth_error`` True when Google rejected the key."""
+    discovered_models, discovery_err = get_available_gemini_models(key)
+    if discovery_err and "Authentication Error" in discovery_err:
+        return {"text": None, "model": None, "error": discovery_err, "auth_error": True}
+
+    pref = (preferred_model or "").strip()
+    candidates = []
+    if pref and pref.lower() != "auto":
+        candidates.append(pref)
+    if discovered_models:
+        for m in discovered_models:
+            if m not in candidates:
+                candidates.append(m)
+    else:
+        for m in ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-pro"]:
+            if m not in candidates:
+                candidates.append(m)
+
+    last_err = discovery_err or "No response"
+    for model in candidates[:6]:
+        clean_model = model.replace("models/", "").strip()
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_model}:generateContent"
+        headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+        payload = {
+            "system_instruction": {"parts": [{"text": system_instruction}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+        }
+        try:
+            with httpx.Client(timeout=30.0) as client:
+                resp = client.post(url, json=payload, headers=headers)
+                if resp.status_code == 200:
+                    cands = resp.json().get("candidates", [])
+                    if cands:
+                        parts = (cands[0].get("content") or {}).get("parts", [])
+                        text = "".join(p.get("text", "") for p in parts if "text" in p).strip()
+                        if text:
+                            return {"text": text, "model": clean_model, "error": None, "auth_error": False}
+                else:
+                    try:
+                        err_msg = resp.json().get("error", {}).get("message", resp.text[:150])
+                    except Exception:
+                        err_msg = resp.text[:150]
+                    last_err = _scrub_key(f"HTTP {resp.status_code} ({clean_model}): {err_msg}", key)
+        except Exception as e:
+            last_err = _scrub_key(f"Network exception ({clean_model}): {str(e)}", key)
+    return {"text": None, "model": None, "error": last_err, "auth_error": False}
+
+
+def generate_text(system_instruction: str, prompt: str, api_key: str = None, preferred_model: str = None,
+                  temperature: float = 0.2, max_tokens: int = 2048) -> dict:
+    """Plain LLM completion for the setup advisor: ``{"success", "text", "model", "error"}``.
+
+    No key -> ``success`` False with ``error`` "no API key". Never raises."""
+    key = (api_key or _default_key()).strip()
+    if not key:
+        return {"success": False, "text": None, "model": None, "error": "no API key"}
+    try:
+        r = _gemini_generate(system_instruction, prompt, key, preferred_model, temperature, max_tokens)
+    except Exception as e:      # defensive: callers must always get a dict
+        return {"success": False, "text": None, "model": None, "error": _scrub_key(str(e), key)}
+    return {"success": bool(r["text"]), "text": r["text"], "model": r["model"], "error": r["error"]}
+
+
+def ask_machinist(question: str, context: dict = None, api_key: str = None) -> dict:
+    """Short Q&A used by the oversight engine and library curator: ``{"success", "answer"}``.
+
+    The answer passes the numeric guard against ``context`` (numbers must come from it); a reply with an
+    unsupported number is dropped (``success`` False)."""
+    ctx = context or {}
+    key = (api_key or "").strip() or None
+    if not api_key_available(key):
+        return {"success": False, "answer": None, "error": "no API key"}
+    ctx_text = format_context_for_prompt(ctx)
+    res = generate_text(SYSTEM_INSTRUCTION, f"{ctx_text}\n\n### Question:\n{question}", api_key=key)
+    if not res["success"]:
+        return {"success": False, "answer": None, "error": res["error"]}
+    chk = numeric_guard.check_numbers(res["text"], ctx, extra_texts=[question, ctx_text])
+    if not chk["ok"]:
+        return {"success": False, "answer": None, "error": "reply rejected: numbers not from ToolWiz",
+                "rejected_numbers": chk["rejected_numbers"]}
+    return {"success": True, "answer": res["text"], "model": res["model"]}
+
+
+_SPEED_FEED_WORDS = ("speed", "feed", "rpm", "sfm", "chip load", "chipload", "ipt", "stepover", "stepdown", "step over",
+                     "step down", "depth of cut", "doc", "woc", "engagement", "stock to leave", "how fast", "how deep",
+                     "mrr", "cycle time", "how long")
+
+
+def is_speed_feed_question(prompt: str) -> bool:
+    """True when the question asks about speeds, feeds, depths, widths, stock or times (needs ToolWiz numbers)."""
+    p = (prompt or "").lower()
+    return any(w in p for w in _SPEED_FEED_WORDS)
+
+
+def toolwiz_numbers_for(context: dict) -> dict:
+    """ToolWiz numbers for the chat context when it names a material family and a tool diameter but carries no
+    result yet: runs ``pipeline.run_cut`` (v2 when the saved model says so) and returns the headline numbers
+    (``{}`` when the context is too thin or the engine is not importable). Inches, IPM, rpm, SFM."""
+    ctx = context or {}
+    fam = ctx.get("materialFamily") or ctx.get("family")
+    try:
+        dia = float(ctx.get("diameter_in") if ctx.get("diameter_in") is not None else ctx.get("diameter"))
+    except (TypeError, ValueError):
+        return {}
+    if not fam or dia <= 0 or ctx.get("isMetric"):
+        return {}
+    try:
+        import app as _app
+        from pipeline import CutRequest, run_cut
+        lim = _app.machine_limits()
+        req = CutRequest(
+            family=str(fam), alloy=str(ctx.get("material") or ""), operation=str(ctx.get("operation") or "Roughing"),
+            coating=str(ctx.get("coating") or "Uncoated"), diameter=dia, flutes=int(float(ctx.get("flutes") or 4)),
+            flute_length=float(ctx.get("fluteLength") or 3.0 * dia), shank_diameter=None,
+            stickout=float(ctx["stickout"]) if ctx.get("stickout") else None,
+            max_rpm=lim["max_rpm"], max_hp=lim["max_hp"], runout=lim["runout"], machine_profile=_app.active_machine(),
+            model=ctx.get("model"))
+        r = run_cut(_app.physics, req)
+    except Exception:
+        return {}
+    return {"source": "ToolWiz pipeline.run_cut", "rpm": round(r.rpm), "feed_ipm": round(r.feed_ipm, 2),
+            "sfm": round(r.sfm, 1), "chip_load_ipt": round(r.adj_ipt, 5), "doc_in": round(r.doc, 4),
+            "woc_in": round(r.woc, 4), "feasible": r.feasible}
+
+
+def _deterministic_numbers_reply(context: dict, extra: dict = None) -> str:
+    """Reply made only of ToolWiz numbers (the live telemetry block plus any computed results)."""
+    parts = [format_context_for_prompt(context or {})]
+    if extra:
+        parts.append("ToolWiz calculation: " + ", ".join(f"{k} = {v}" for k, v in extra.items() if k != "source"))
+    return "\n\n".join(parts)
 
 
 def query_ai_machinist(prompt: str, context: dict = None, api_key: str = None, preferred_model: str = None) -> dict:
@@ -418,7 +685,7 @@ def query_ai_machinist(prompt: str, context: dict = None, api_key: str = None, p
     Concatenates all response parts to prevent truncation.
     Falls back gracefully to the built-in offline machining knowledge engine if no key is configured or API errors occur.
     """
-    key = (api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+    key = (api_key or _default_key()).strip()
     context_str = format_context_for_prompt(context or {})
 
     if not key:
@@ -431,92 +698,44 @@ def query_ai_machinist(prompt: str, context: dict = None, api_key: str = None, p
             "apiKeyConfigured": False
         }
 
+    tw_numbers = {}
+    if is_speed_feed_question(prompt) and not (context or {}).get("rpm"):
+        tw_numbers = toolwiz_numbers_for(context or {})
+        if tw_numbers:
+            context_str += "\n\n### ToolWiz calculation (the only numbers you may quote)\n" + json.dumps(tw_numbers)
     full_prompt = f"{context_str}\n\n### Machinist Question:\n{prompt}"
 
-    # 1. Dynamically discover models supported by this specific API key
-    discovered_models, discovery_err = get_available_gemini_models(key)
-    
-    # If the key was rejected by Google as invalid (400/403), warn immediately
-    if discovery_err and "Authentication Error" in discovery_err:
+    gen = _gemini_generate(SYSTEM_INSTRUCTION, full_prompt, key, preferred_model)
+    if gen["auth_error"]:
         offline_reply = get_offline_expert_response(prompt, context or {})
         return {
             "success": True,
-            "reply": f"{offline_reply}\n\n> [!WARNING]\n> **Google API Key Error**: {discovery_err}. Please verify your API key in the settings (⚙️).",
+            "reply": f"{offline_reply}\n\n> [!WARNING]\n> **Google API Key Error**: {gen['error']}. Please verify your API key in the settings (⚙️).",
             "mode": "fallback_offline",
             "model": "toolwiz-machining-expert",
             "apiKeyConfigured": True,
-            "warning": discovery_err
+            "warning": gen["error"]
+        }
+    if gen["text"]:
+        # Numeric guard: every number must come from the ToolWiz telemetry / calculation or the user's own question.
+        chk = numeric_guard.check_numbers(gen["text"], {"context": context or {}, "toolwiz": tw_numbers},
+                                          extra_texts=[prompt, context_str])
+        if chk["ok"]:
+            return {"success": True, "reply": gen["text"], "mode": "gemini_live", "model": gen["model"],
+                    "apiKeyConfigured": True, "numeric_check": chk}
+        bad = ", ".join(chk["rejected_numbers"][:8])
+        return {
+            "success": True,
+            "reply": (_deterministic_numbers_reply(context, tw_numbers) +
+                      f"\n\n> [!NOTE]\n> The AI reply was withheld because it contained numbers that did not come from "
+                      f"ToolWiz ({bad}). The ToolWiz numbers above are the ones to use."),
+            "mode": "guard_fallback",
+            "model": gen["model"],
+            "apiKeyConfigured": True,
+            "numeric_check": chk,
         }
 
-    # If user selected a specific model (e.g. gemini-2.5-pro), prioritize it first
-    pref = (preferred_model or "").strip()
-    candidates = []
-    if pref and pref.lower() != "auto":
-        candidates.append(pref)
-
-    # Add discovered models
-    if discovered_models:
-        for m in discovered_models:
-            if m not in candidates:
-                candidates.append(m)
-    else:
-        for m in ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-pro"]:
-            if m not in candidates:
-                candidates.append(m)
-
-    candidate_models = candidates[:6]
-    last_err = discovery_err or "No response"
-
-    # 2. Query Gemini with the candidate models
-    for model in candidate_models:
-        clean_model = model.replace("models/", "").strip()
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_model}:generateContent?key={key}"
-        payload = {
-            "system_instruction": {
-                "parts": [{"text": SYSTEM_INSTRUCTION}]
-            },
-            "contents": [
-                {
-                    "role": "user",
-                    "parts": [{"text": full_prompt}]
-                }
-            ],
-            "generationConfig": {
-                "temperature": 0.35,
-                "maxOutputTokens": 4096,
-            }
-        }
-
-        try:
-            with httpx.Client(timeout=30.0) as client:
-                resp = client.post(url, json=payload)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    candidates_list = data.get("candidates", [])
-                    if candidates_list:
-                        candidate = candidates_list[0]
-                        content = candidate.get("content", {})
-                        parts = content.get("parts", [])
-                        # Concatenate all text parts to guarantee complete, untruncated answers
-                        text_chunks = [p.get("text", "") for p in parts if "text" in p]
-                        text = "".join(text_chunks).strip()
-                        if text:
-                            return {
-                                "success": True,
-                                "reply": text,
-                                "mode": "gemini_live",
-                                "model": clean_model,
-                                "apiKeyConfigured": True
-                            }
-                else:
-                    try:
-                        err_msg = resp.json().get("error", {}).get("message", resp.text[:150])
-                    except Exception:
-                        err_msg = resp.text[:150]
-                    last_err = f"HTTP {resp.status_code} ({clean_model}): {err_msg}"
-        except Exception as e:
-            last_err = f"Network exception ({clean_model}): {str(e)}"
-
+    last_err = gen["error"]
     # If all live attempts failed, fall back cleanly to knowledge engine with diagnostic message
     offline_reply = get_offline_expert_response(prompt, context or {})
     return {
@@ -527,4 +746,3 @@ def query_ai_machinist(prompt: str, context: dict = None, api_key: str = None, p
         "apiKeyConfigured": True,
         "warning": last_err
     }
-

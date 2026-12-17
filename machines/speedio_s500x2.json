@@ -1,0 +1,254 @@
+{
+  "machine": "Brother Speedio S500X2",
+  "brand": "Brother",
+  "model": "Speedio S500X2",
+  "controller": "CNC-C00",
+  "spindle_taper": "BT30",
+  "dual_contact": false,
+  "source": "https://machinetool.global.brother/en-ap/all-products/sx2/s500x2 (retrieved 2026-09-30)",
+  "taper": "BT30 (7/24 No.30)",
+  "max_cutting_feed_mm_min": 30000,
+  "rapid_m_min": {
+    "x": 50,
+    "y": 50,
+    "z": 56
+  },
+  "holder_stiffness": {
+    "k_n_um": 31.4,
+    "ktheta_nm_urad": 0.126,
+    "status": "PROVISIONAL (user to measure: dial indicator + push-load test). Spindle radial >=80 N/um (NK Enginex ATC-BT30 spindle spec, vendor minimum, not Brother) in series with a holder-tool joint 51.6 N/um and 0.126 N*m/urad (Ozsahin, Erturk, Ozguven, Budak 2009, IJMTM 49:25, Table 2: BT40, 16 mm carbide tool)",
+    "used_by": "physics_v2 C3 (spindle/holder compliance in series with the tool); replace with the measured values"
+  },
+  "spindle_options": {
+    "standard_10k": {
+      "label": "10k standard",
+      "max_rpm": 10000,
+      "power_kw_10min": 10.1,
+      "power_kw_continuous": 7.1,
+      "max_torque_nm_momentary": 40
+    },
+    "high_torque_10k": {
+      "label": "10k high torque",
+      "max_rpm": 10000,
+      "power_kw_10min": 12.8,
+      "power_kw_continuous": 9.2,
+      "max_torque_nm_momentary": 92
+    },
+    "optional_16k": {
+      "label": "16k (non-dual-contact)",
+      "max_rpm": 16000,
+      "power_kw_10min": 7.4,
+      "power_kw_continuous": 5.1,
+      "max_torque_nm_momentary": 40,
+      "base_rpm": 4500,
+      "power_kw_peak": 18.9,
+      "torque_curve": {
+        "source": "User-supplied 2026-10-15 (pasted summary of the 16k spindle's power/torque characteristics). Not yet checked against the Brother spindle output chart.",
+        "format": "Per duty rating: [rpm, torque N\u00b7m] points. Interpolate POWER (T\u00b7omega) linearly in rpm between points; that is exact for both constant-torque and constant-power segments (interpolating torque linearly overstates it by up to ~8% in a constant-power segment). 'derived': true means the points were computed from the stated power (T = P/omega) rather than quoted.",
+        "quoted": "Rated at 5.1 kW (6.8 HP) continuous and 7.4 kW (9.9 HP) for 10-minute/15% ED; peak instantaneous 18.9 kW (25.3 HP). Maximum instantaneous torque 40 N\u00b7m from 0 up to base speed (~4,500 RPM). From base speed to 16,000 RPM power remains flat while torque decays inversely with speed (~8.8 N\u00b7m at 8,000 RPM, ~5.9 N\u00b7m at 12,000 RPM, ~4.4 N\u00b7m at 16,000 RPM).",
+        "ratings": {
+          "continuous": {
+            "power_kw": 5.1,
+            "points": [
+              [
+                0,
+                10.82
+              ],
+              [
+                4500,
+                10.82
+              ],
+              [
+                8000,
+                6.09
+              ],
+              [
+                12000,
+                4.06
+              ],
+              [
+                16000,
+                3.04
+              ]
+            ],
+            "derived": true,
+            "note": "Constant power 5.1 kW above base speed; constant torque below it is assumed (only the momentary curve is stated to be constant-torque)."
+          },
+          "s3_15pct_10min": {
+            "power_kw": 7.4,
+            "points": [
+              [
+                0,
+                15.7
+              ],
+              [
+                4500,
+                15.7
+              ],
+              [
+                8000,
+                8.8
+              ],
+              [
+                12000,
+                5.9
+              ],
+              [
+                16000,
+                4.4
+              ]
+            ],
+            "derived": false,
+            "note": "The 8k/12k/16k torques are given and equal 7.4 kW; the 0-4500 rpm segment is derived and assumed constant-torque."
+          },
+          "momentary": {
+            "power_kw": 18.9,
+            "points": [
+              [
+                0,
+                40.0
+              ],
+              [
+                4500,
+                40.0
+              ]
+            ],
+            "derived": false,
+            "note": "Given up to base speed only. Above 4500 rpm the momentary curve is not stated."
+          }
+        }
+      },
+      "dual_contact": false
+    },
+    "optional_27k": {
+      "label": "27k",
+      "max_rpm": 27000,
+      "power_kw_10min": 8.9,
+      "power_kw_continuous": 6.3,
+      "max_torque_nm_momentary": null
+    }
+  },
+  "active_spindle": "optional_16k",
+  "notes": "The 16k torque curve is user-supplied (2026-10-15); confirm against the Brother spindle output chart. Torque for the 27k option is not published on the product page. active_spindle confirmed by the owner (16k non-dual-contact). Brand/model/controller: Brother product page above; controller name CNC-C00 is from Brother's SX2 series documentation as remembered by the author, confirm on the machine. Taper class BT30, non-dual-contact on the 16k option (owner confirmed).",
+  "controller_status": "Confirmed by the owner 2026-12-11 (CNC-C00).",
+  "rotary_axes": [
+    {
+      "model": "Brother T-200A NC rotary table",
+      "status": "Installed (owner). A axis parallel to X, right side of the table facing the machine. Simultaneous 4-axis and G54.2 options ON (owner, 2026-12-14).",
+      "source": "https://machinetool.global.brother/all-products/rotary-table-t-200a-t200ad (retrieved 2026-12-11); T-200A catalog and NC Programming manual 12.5 on the shop PC (cam_rules/sources/BROTHER_S500X2_T200A.md)",
+      "type": "single rotary axis (4th axis), right-hand mounting",
+      "max_rpm": 100,
+      "max_rpm_high_inertia": 50,
+      "clamp_torque_nm": 280,
+      "clamp_torque_nm_with_clamped_support_table": 330,
+      "max_workpiece_kg": 100,
+      "max_workpiece_kg_with_support_table": 200,
+      "indexing_accuracy_arcsec": 10,
+      "center_height_mm": 170,
+      "through_hole_mm": 70,
+      "axis": "A",
+      "axis_parallel_to": "X",
+      "mounting_side": "right side of the table when facing the machine (owner, 2026-12-11)",
+      "gear": "roller gear cam, ratio 1/20",
+      "indexing_repeatability_arcsec": 4,
+      "clamp_torque_note": "Brother web spec page: 280 N m at 0.5 MPa (330 with clamped support table); the T-200A catalog PDF on the shop PC says 480 N m at 0.5 MPa, max momentary 720. Using the lower value until resolved.",
+      "allowable_inertia_kg_m2": 1.0,
+      "allowable_inertia_kg_m2_high_inertia": 4.0,
+      "allowable_unbalance_kg_m": 5.0,
+      "index_time_0_180_s": {
+        "clamped": 1.02,
+        "unclamped": 0.45
+      },
+      "clamp_codes": {
+        "unclamp": "M442",
+        "clamp": "M443",
+        "note": "M442 turns automatic clamping off until M443; no A move in the same block as M442/M443"
+      },
+      "rotary_fixture_offset": "G54.2 P1-P8 (option installed, owner 2026-12-11); shop stores the centre of rotation in G58 and puts G54.2 Pn on its own line; post cancels with G54.2 P0"
+    }
+  ],
+  "travel_mm": {
+    "x": 500,
+    "y": 400,
+    "z": 300,
+    "x_range": [
+      -250,
+      250
+    ],
+    "y_range": [
+      -200,
+      200
+    ],
+    "table_length_mm": 600,
+    "source": "SX2 operation manual for advanced personnel 2.3.2 (shop PC, Brother folder); see cam_rules/sources/BROTHER_S500X2_T200A.md"
+  },
+  "tool_magazine": {
+    "pockets": 21,
+    "reserved": {
+      "20": "probe T99/H99",
+      "21": "master gauge T98"
+    },
+    "max_tool_length_L1_mm": 160,
+    "max_tool_length_L2_mm": 145,
+    "max_tool_diameter_D1_mm": 40,
+    "max_adjacent_tool_diameter_D2_mm": {
+      "10k": 110,
+      "16k": 55,
+      "27k": 50
+    },
+    "max_tool_mass_kg": {
+      "10k": 3,
+      "16k": 2,
+      "27k": 2
+    },
+    "magazine_total_kg": 35,
+    "source": "SX2 advanced manual p.3-24 (21-tool spec)"
+  },
+  "controller_notes": {
+    "units": "metric only (G21); the owner's tool library is usually in inches, so convert every tool value (owner, 2026-12-14)",
+    "tool_memory": "Type C, tools 1-99; diameter wear stored as diameter in #12000+T, geometry diameter #13000+T kept 0 (Fusion wear-mode compensation)",
+    "g01_axes": "3 linear + 1 additional axis per block; simultaneous 4-axis option is ON (owner, 2026-12-14)",
+    "g93": "inverse-time feed available; helical, spiral, conical and circle-cutting commands alarm under G93, so arcs must be linearised",
+    "required_user_params_for_post": [
+      "0039 (allow G49 without Z)",
+      "0053 (multiple M-codes per block)"
+    ],
+    "source": "NC Programming manual 3.3.1, 3.3.2.5, 9.1.3; MACRO_VARIABLES_REFERENCE.md; OWG post header"
+  },
+  "fusion_machine_definition": {
+    "reference": "Speedio S500X2 T200A (owner's cloud machine library; chosen by the owner 2026-12-14)",
+    "design": "SpeedioWithRotary (T200A right, A on the table Y centreline 220 mm above the table top; S500X1 CAD; no motion joints)",
+    "pending_fixes": [
+      "spindle max 16000 rpm",
+      "21 tools, L1 <= 160 mm, L2 <= 145 mm, D2 <= 55 mm",
+      "multi-axis feed mode: inverse time (not programmed feedrate)",
+      "post: one current post (v3_8_6) for all setups and programs (six different posts in use as of 2026-12-14), with hasAAxis off while this definition is on the setup",
+      "riser parts attached so they do not rotate with A"
+    ],
+    "not_modelled": [
+      "Blum laser tool setter, back-left corner"
+    ],
+    "other_definitions": "Other Brother definitions in the cloud library are not to be used (see cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md).",
+    "source": "cam_rules/sources/FUSION_MACHINE_DEFINITIONS.md, cam_rules/sources/MACHINE_DEFINITION_FIXES.md",
+    "in_use": "All 15 production setups use a document copy of this definition; its A pivot (Y 432.98, Z 978.61 mm) matches its own simulation model (2026-12-14)."
+  },
+  "post_processor": "v3_8_6 is the post in use (owner, 2026-12-14). Owner named CNC\\Brother\\PostProcessors; the v3_8_6 file was found in C:\\Users\\matti\\OneDrive\\SoftwareDevelopment\\fusion-360-post-processors-EdWildgoose- next to a newer v3_8_7 (2026-12-13); which is current is to be confirmed. Blum laser and Z-Nano tool-measurement updates untested.",
+  "spindle_installed": "optional_16k (16,000 rpm max, non-dual-contact; owner 2026-12-11, max rpm reconfirmed 2026-12-14)",
+  "controller_options": {
+    "installed": [
+      "simultaneous 4-axis",
+      "G54.2 rotary fixture offset",
+      "High Accuracy",
+      "Sub-micron"
+    ],
+    "source": "owner 2026-12-11 and 2026-12-14"
+  },
+  "fixed_obstacles": [
+    {
+      "name": "Blum laser tool setter",
+      "location": "back-left corner of the table",
+      "modelled_in_fusion": false,
+      "source": "owner 2026-12-11"
+    }
+  ]
+}

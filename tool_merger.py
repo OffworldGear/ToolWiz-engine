@@ -6,55 +6,21 @@ Supports multi-library consolidation, canonical geometric signatures,
 preset preservation, per-tool aggressiveness overrides, and stale preset cleanup.
 """
 
+import copy
 import json
 import re
 import uuid
 from typing import Dict, List, Tuple, Any, Optional
 
+from toolwiz_common import to_inches, tool_unit as _tool_unit, UnitError, ToolKind, classify
+
 def parse_dimension_in(val: Any, unit: str = "") -> float:
-    """Normalizes any dimension (float, int, or string with units) into inches."""
-    if val is None:
-        return 0.25
-    if isinstance(val, (int, float)):
-        u = str(unit).strip().lower()
-        if u in ["inches", "in", "inch"]:
-            return float(val)
-        elif u in ["millimeters", "mm", "millimeter"]:
-            return float(val) / 25.4
-        else:
-            # Fallback heuristic: values > 1.5 in default metric context are likely mm
-            return float(val) / 25.4 if float(val) > 1.5 else float(val)
-    if isinstance(val, str):
-        v = val.strip().lower()
-        has_in = "in" in v
-        has_mm = "mm" in v
-        if has_in:
-            v = v.replace("in", "").strip()
-        elif has_mm:
-            v = v.replace("mm", "").strip()
+    """Normalizes a dimension (number, or string with optional unit suffix) into inches.
 
-        if "/" in v:
-            try:
-                n, d = v.split("/")
-                f = float(n) / float(d)
-                u = str(unit).strip().lower()
-                if has_mm or u in ["millimeters", "mm", "millimeter"]:
-                    return f / 25.4
-                return f
-            except Exception:
-                return 0.25
-
-        try:
-            f = float(v)
-            u = str(unit).strip().lower()
-            if has_mm or u in ["millimeters", "mm", "millimeter"]:
-                return f / 25.4
-            elif has_in or u in ["inches", "in", "inch"]:
-                return f
-            return f / 25.4 if f > 1.5 else f
-        except Exception:
-            return 0.25
-    return 0.25
+    Deterministic: raises toolwiz_common.UnitError if the unit cannot be determined
+    (no magnitude heuristics).
+    """
+    return to_inches(val, unit)
 
 
 def compute_tool_signature(tool: Any) -> str:
@@ -79,11 +45,22 @@ def compute_tool_signature(tool: Any) -> str:
     vendor = str(t_dict.get("vendor", "")).strip().lower()
     
     geo = t_dict.get("geometry", {})
-    tool_unit = str(t_dict.get("unit", geo.get("unit", ""))).strip().lower()
+    if not isinstance(geo, dict):
+        geo = {}
     tool_type = str(geo.get("type", t_dict.get("type", "end mill"))).strip().lower()
 
-    # Normalize tool type synonyms
-    if "flat" in tool_type or tool_type == "end mill":
+    # Normalize tool type. Exact Fusion types are classified first (a substring test would read "tapered mill"
+    # as a tap and "spot drill" as a twist drill); free text falls back to keyword matching.
+    kind = classify(geo.get("type", t_dict.get("type")))
+    _KIND_NAMES = {ToolKind.FLAT: "flat_endmill", ToolKind.BALL: "ball_endmill", ToolKind.BULL: "bullnose_endmill",
+                   ToolKind.RADIUS: "bullnose_endmill", ToolKind.DRILL: "drill", ToolKind.TAP: "tap",
+                   ToolKind.THREAD_MILL: "thread_mill", ToolKind.CHAMFER: "chamfer_mill",
+                   ToolKind.SLOT: "slot_mill"}
+    if kind in _KIND_NAMES:
+        norm_type = _KIND_NAMES[kind]
+    elif kind is not ToolKind.UNKNOWN:
+        norm_type = kind.value
+    elif "flat" in tool_type or tool_type == "end mill":
         norm_type = "flat_endmill"
     elif "ball" in tool_type:
         norm_type = "ball_endmill"
@@ -91,10 +68,10 @@ def compute_tool_signature(tool: Any) -> str:
         norm_type = "bullnose_endmill"
     elif "drill" in tool_type:
         norm_type = "drill"
-    elif "tap" in tool_type:
-        norm_type = "tap"
     elif "thread" in tool_type:
         norm_type = "thread_mill"
+    elif re.search(r"\btap\b", tool_type):
+        norm_type = "tap"
     elif "chamfer" in tool_type or "engrav" in tool_type:
         norm_type = "chamfer_mill"
     elif "slot" in tool_type or "t-slot" in tool_type or "woodruff" in tool_type:
@@ -102,16 +79,54 @@ def compute_tool_signature(tool: Any) -> str:
     else:
         norm_type = tool_type.replace(" ", "_")
 
-    dc_in = round(parse_dimension_in(geo.get("DC", 0.25), tool_unit), 4)
-    nof = int(geo.get("NOF", 4))
-    lcf_in = round(parse_dimension_in(geo.get("LCF", 0.75), tool_unit), 3)
-    re_in = round(parse_dimension_in(geo.get("RE", 0.0), tool_unit), 4)
-    sf_in = round(parse_dimension_in(geo.get("SF", dc_in), tool_unit), 3)
+    try:
+        unit = _tool_unit(t_dict)
+        if geo.get("DC") in (None, ""):
+            raise ValueError("tool has no DC")     # never guess a diameter: such a tool is never merged
+        dc_in = round(to_inches(geo["DC"], unit), 4)
+        nof = int(geo.get("NOF", 4))
+        lcf_in = round(to_inches(geo.get("LCF", 0.75), unit), 3)
+        re_in = round(to_inches(geo.get("RE", 0.0), unit), 4)
+        sfdm = geo.get("SFDM")
+        if sfdm in (None, ""):
+            sfdm = geo.get("SF", geo.get("DC", 0.25))
+        sf_in = round(to_inches(sfdm, unit), 3)
+    except (UnitError, ValueError, TypeError):
+        # Unit or dimensions unknown: never guess; make the signature unique so it is never merged.
+        return "nosig:" + str(uuid.uuid4())
+
+    # Form-defining fields: two chamfer mills of one diameter and different angles, two drills with different
+    # point angles or two taps of different pitch are different tools. Added only when present, so a plain
+    # end mill keeps its short signature.
+    extra = ""
+    for key, tag in (("TA", "ta"), ("SIG", "sig"), ("tip-diameter", "tip")):
+        try:
+            v = float(geo.get(key) or 0.0) if key != "tip-diameter" else to_inches(geo[key], unit)
+        except (UnitError, ValueError, TypeError, KeyError):
+            v = 0.0
+        if v:
+            extra += f"|{tag}:{v:.4f}"
+    try:
+        tp = to_inches(geo["TP"], unit) if geo.get("TP") not in (None, "", 0) else 0.0
+    except (UnitError, ValueError, TypeError):
+        tp = 0.0
+    if tp:
+        extra += f"|tp:{tp:.5f}"
+    if geo.get("HAND") is False:
+        extra += "|lh"
 
     if prod_id and len(prod_id) > 2:
-        return f"id:{vendor}:{prod_id}|{norm_type}|dia:{dc_in:.4f}|fl:{nof}|lcf:{lcf_in:.3f}|re:{re_in:.4f}"
+        return f"id:{vendor}:{prod_id}|{norm_type}|dia:{dc_in:.4f}|fl:{nof}|lcf:{lcf_in:.3f}|re:{re_in:.4f}{extra}"
 
-    return f"geo:{norm_type}|dia:{dc_in:.4f}|fl:{nof}|lcf:{lcf_in:.3f}|re:{re_in:.4f}|sf:{sf_in:.3f}"
+    return f"geo:{norm_type}|dia:{dc_in:.4f}|fl:{nof}|lcf:{lcf_in:.3f}|re:{re_in:.4f}|sf:{sf_in:.3f}{extra}"
+
+
+def _feed_number(v: Any) -> float:
+    """Numeric value of a preset feed ("60", 60, "60 in/min", "60 ipm"); 0.0 when it cannot be read."""
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return float(v)
+    m = re.match(r"\s*([-+]?(?:\d+\.?\d*|\.\d+))", str(v or ""))
+    return float(m.group(1)) if m else 0.0
 
 
 def normalize_preset_key(preset: Dict[str, Any]) -> str:
@@ -121,30 +136,43 @@ def normalize_preset_key(preset: Dict[str, Any]) -> str:
     return f"{name}|{mat_query}"
 
 
+def _preset_values(p: Dict[str, Any]) -> Tuple[float, ...]:
+    """Cutting numbers of a preset, used to tell a true duplicate from a same-named preset with other values."""
+    return tuple(round(_feed_number(p.get(k)), 4) for k in ("n", "v_f", "f_z", "stepdown", "stepover"))
+
+
 def merge_presets_lists(primary_presets: List[Dict[str, Any]], secondary_presets: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
-    Merges presets from two tools without duplicating identical operations/materials.
-    Preserves all unique presets, preferring presets with rich feeds/speeds.
+    Merges presets from two tools. Every primary preset is kept (including same-named ones within the
+    primary list). A secondary preset is dropped only when it duplicates a kept preset (same name, material
+    and cutting numbers); one with the same name but different numbers is kept under a numbered name
+    ("Roughing (2)") with a fresh guid, so neither copy's data is lost. A secondary preset with real
+    feeds replaces a primary one that has a zero feed.
     """
-    merged_map: Dict[str, Dict[str, Any]] = {}
-
-    for p in primary_presets:
-        key = normalize_preset_key(p)
-        merged_map[key] = dict(p)
+    merged: List[Dict[str, Any]] = [copy.deepcopy(p) for p in primary_presets]
+    by_key: Dict[str, List[int]] = {}
+    for i, p in enumerate(merged):
+        by_key.setdefault(normalize_preset_key(p), []).append(i)
 
     for p in secondary_presets:
         key = normalize_preset_key(p)
-        if key not in merged_map:
-            merged_map[key] = dict(p)
-        else:
-            # If the secondary preset has non-zero feeds/speeds and primary had zeros/defaults, update
-            existing = merged_map[key]
-            existing_vf = float(str(existing.get("v_f", "0")).replace("in/min", "").replace("mm/min", "") or 0)
-            incoming_vf = float(str(p.get("v_f", "0")).replace("in/min", "").replace("mm/min", "") or 0)
-            if incoming_vf > 0 and existing_vf == 0:
-                merged_map[key] = dict(p)
-
-    return list(merged_map.values())
+        idxs = by_key.get(key)
+        if not idxs:
+            merged.append(copy.deepcopy(p))
+            by_key[key] = [len(merged) - 1]
+            continue
+        vals = _preset_values(p)
+        if any(_preset_values(merged[i]) == vals for i in idxs):
+            continue                                              # true duplicate
+        if all(_feed_number(merged[i].get("v_f")) == 0 for i in idxs) and _feed_number(p.get("v_f")) > 0:
+            merged[idxs[0]] = copy.deepcopy(p)
+            continue
+        dup = copy.deepcopy(p)
+        dup["name"] = f"{str(p.get('name', 'Preset')).strip()} ({len(idxs) + 1})"
+        dup["guid"] = str(uuid.uuid4())
+        merged.append(dup)
+        idxs.append(len(merged) - 1)
+    return merged
 
 
 def select_best_tool_metadata(tools_group: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -157,9 +185,12 @@ def select_best_tool_metadata(tools_group: List[Dict[str, Any]]) -> Dict[str, An
         desc = t.get("description", "")
         if desc and "unnamed" not in desc.lower() and "tool" not in desc.lower():
             score += 20
-        num = t.get("postProcess", {}).get("number", t.get("post-process", {}).get("number", 0))
-        if num and int(num) > 0:
-            score += 15
+        post = t.get("post-process") or t.get("postProcess") or {}
+        try:
+            if int((post.get("number") if isinstance(post, dict) else 0) or 0) > 0:
+                score += 15
+        except (TypeError, ValueError):
+            pass
         if t.get("holder"):
             score += 10
         if t.get("vendor"):
@@ -170,38 +201,79 @@ def select_best_tool_metadata(tools_group: List[Dict[str, Any]]) -> Dict[str, An
         score += len(presets)
         return score
 
-    best_tool = dict(max(tools_group, key=score_tool))
-    return best_tool
+    return copy.deepcopy(max(tools_group, key=score_tool))
 
 
 def deduplicate_tools(tools_list: List[Any], preserve_presets: bool = True) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
     Deduplicates a list of tools based on physical geometry signatures.
     Combines presets from duplicate copies into one master tool.
+    Preserves holder objects and prevents merging distinct positive tool numbers or holders.
     
     Returns:
         (deduplicated_tools_list, summary_report)
     """
-    groups: Dict[str, List[Dict[str, Any]]] = {}
-    order: List[str] = []
+    def _get_t_num(t: dict) -> int:
+        post = t.get("post-process") or t.get("postProcess") or {}
+        if isinstance(post, dict) and post.get("number") is not None:
+            try:
+                val = int(post.get("number"))
+                return val if val > 0 else 0
+            except Exception:
+                pass
+        return 0
+
+    def _get_holder_id(t: dict) -> str:
+        h = t.get("holder", {})
+        if isinstance(h, dict):
+            return str(h.get("guid") or h.get("description") or "").strip()
+        return str(h).strip()
+
+    holders: List[Dict[str, Any]] = []
+    clusters: List[List[Dict[str, Any]]] = []
 
     for raw_t in tools_list:
         t_dict = json.loads(raw_t) if isinstance(raw_t, str) else dict(raw_t)
         if t_dict.get("type") == "holder":
+            holders.append(t_dict)
             continue
+
         sig = compute_tool_signature(t_dict)
-        if sig not in groups:
-            groups[sig] = []
-            order.append(sig)
-        groups[sig].append(t_dict)
+        t_num = _get_t_num(t_dict)
+        h_id = _get_holder_id(t_dict)
+
+        # Find existing cluster with identical signature where can_merge is True
+        matched_cluster = None
+        for cluster in clusters:
+            first_t = cluster[0]
+            if compute_tool_signature(first_t) == sig:
+                # Check compatibility with all members in cluster
+                can_merge = True
+                for member in cluster:
+                    m_num = _get_t_num(member)
+                    m_hid = _get_holder_id(member)
+                    if t_num > 0 and m_num > 0 and t_num != m_num:
+                        can_merge = False
+                        break
+                    if h_id and m_hid and h_id != m_hid:
+                        can_merge = False
+                        break
+                if can_merge:
+                    matched_cluster = cluster
+                    break
+
+        if matched_cluster is not None:
+            matched_cluster.append(t_dict)
+        else:
+            clusters.append([t_dict])
 
     master_tools: List[Dict[str, Any]] = []
     total_duplicates_found = 0
     total_presets_consolidated = 0
     merged_details: List[Dict[str, Any]] = []
 
-    for sig in order:
-        group = groups[sig]
+    for group in clusters:
+        sig = compute_tool_signature(group[0])
         if len(group) == 1:
             master_tools.append(group[0])
         else:
@@ -236,10 +308,14 @@ def deduplicate_tools(tools_list: List[Any], preserve_presets: bool = True) -> T
                 "total_presets": len(all_presets)
             })
 
+    # Append preserved holder objects back into master_tools
+    master_tools.extend(holders)
+
     report = {
         "initial_tool_count": len(tools_list),
         "unique_tools_count": len(master_tools),
         "duplicates_removed": total_duplicates_found,
+        "holders_preserved": len(holders),
         "merged_details": merged_details
     }
 
@@ -249,7 +325,7 @@ def deduplicate_tools(tools_list: List[Any], preserve_presets: bool = True) -> T
 def merge_multiple_libraries(
     libraries: List[Dict[str, Any]],
     master_library_name: str = "Master_Shop_Tool_Crib",
-    deduplicate: bool = True
+    deduplicate: bool = False
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """
     Merges multiple library dictionaries (each with 'library_name' and 'tools') into
@@ -335,10 +411,15 @@ def clean_tool_presets(
         if isinstance(p.get("material"), dict):
             mat_query = str(p["material"].get("query", "")).strip().lower()
 
-        # If matching target material to replace:
+        # If matching target material to replace: the preset's material must BE the target (query or the
+        # "<material> - " name prefix, or the material recorded in its toolwiz tag). A substring test would
+        # also delete the owner's own presets whose names merely mention the material ("304" in "6304").
         if target_material_to_replace:
             target_norm = target_material_to_replace.strip().lower()
-            if target_norm in p_name or target_norm in mat_query:
+            tag = p.get("toolwiz") if isinstance(p.get("toolwiz"), dict) else {}
+            tag_mat = str(tag.get("material", "")).strip().lower()
+            if (mat_query == target_norm or p_name == target_norm or p_name.startswith(target_norm + " - ")
+                    or (tag_mat and tag_mat == target_norm)):
                 continue
 
         # If removing non-ToolWiz presets:

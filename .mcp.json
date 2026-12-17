@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "toolwiz": {
+      "type": "http",
+      "url": "http://127.0.0.1:5000/api/mcp",
+      "headers": {
+        "X-ToolWiz-Client": "claude-code"
+      }
+    },
+    "autodesk-fusion": {
+      "type": "http",
+      "url": "http://127.0.0.1:27182/mcp"
+    }
+  }
+}
