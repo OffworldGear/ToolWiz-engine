@@ -2,6 +2,7 @@
 
 Every fact in `docs/fusion-reference/` cites one or more `SRC-xx` IDs from this list.
 Retrieved December 2026, against the Fusion build current at the time (v.2707.1.23, 30 Nov 2026).
+Weekly update check 2026-12-17: no newer build; SRC-67 and SRC-81 added.
 
 Trust tiers used in the catalogue:
 
@@ -80,6 +81,7 @@ Trust tiers used in the catalogue:
 | SRC-64 | Fusion (desktop) MCP Server | https://help.autodesk.com/view/fusion360/ENU/?guid=ADSKMCP_FusionDesktopMcp_autodesk_fusion_mcp_server_html |
 | SRC-65 | Fusion Compute MCP (blog, 15 Sep 2026) | https://www.autodesk.com/products/fusion-360/blog/fusion-compute-mcp/ |
 | SRC-66 | Introducing the Fusion MCP (blog, 7 May 2026) | https://www.autodesk.com/products/fusion-360/blog/introducing-the-fusion-mcp/ |
+| SRC-67 | Fusion API What's New (November 2026 release; retrieved 2026-12-17) | https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/WhatsNew.htm |
 
 ## Autodesk blog / marketing (BLOG)
 
@@ -96,6 +98,7 @@ Trust tiers used in the catalogue:
 | SRC-78 | November 2026 product update | https://www.autodesk.com/products/fusion-360/blog/november-2026-product-update-whats-new/ |
 | SRC-79 | IMTS / AU 2026 manufacturing announcements (6 Oct 2026) | https://www.autodesk.com/products/fusion-360/blog/fusion-manufacturing-innovations-imts-au/ |
 | SRC-80 | Toolpath leads/links modification demo page | https://www.autodesk.com/campaigns/fusion-360/toopath-leads-links-modifications |
+| SRC-81 | Autodesk Fusion MCP Explained (11 Dec 2026; retrieved 2026-12-17) | https://www.autodesk.com/products/fusion-360/blog/autodesk-fusion-mcp-explained-connect-ai-workflows/ |
 
 ## Forums and community (STAFF / COMM)
 

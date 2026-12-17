@@ -75,6 +75,14 @@ the ToolWiz add-in, and after every Fusion update.
 - **Why:** A wrong unit is a factor of 25.4: a feed or depth error no simulation flags as a collision.
 - **Check:** The hand-off's numbers table (CAM-VER-021) states the unit of every value and its source unit.
 
+### CAM-API-011: Use the WithInput hole-recognition calls, not the retired ones
+- **Status:** proposed
+- **Source:** fusion-docs:https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/WhatsNew.htm (November 2026 release, retrieved 2026-12-17; catalogue API-11)
+- **Applies when:** a script or MCP call recognises holes or hole groups (hole templates, drilling automation)
+- **Rule:** Call `RecognizedHole.recognizeHolesWithInput` and `RecognizedHoleGroup.recognizeHoleGroupsWithInput`, with partial-hole filtering set through `RecognizedHolesInput.arePartialHolesFiltered`. Do not write new code on `recognizeHoles`, `recognizeHoleGroups` or `filterPartialHoles`: Autodesk retired them in November 2026, and retired API can be removed in a later build. Where the recognised hole carries chamfer or fillet detail (`RecognizedChamfer`, `RecognizedFillet`), read it rather than inferring the edge break from the model by hand.
+- **Why:** A retired call that disappears after an update breaks the hole workflow silently mid-setup (see CAM-API-001).
+- **Check:** A search of the add-in and scripts finds no call to the three retired names.
+
 ## After a Fusion update
 
 1. Note the Fusion version (Help > About) in `LESSONS_LEARNED.md`.

@@ -17,6 +17,12 @@ Autodesk describes Fusion MCP as building on the existing API, scripting and aut
 - 17 Jul 2026: bulk property editing of components via natural language in the Fusion MCP Server. `[SRC-52 DOC]`
 - Nov 2026: MCP preferences reachable from the application menu. `[SRC-78 BLOG]`
 - Apr 2026: writing and running Fusion API scripts from Autodesk Assistant. `[SRC-52 DOC]`
+- 11 Dec 2026 (overview post, no new build): the desktop server is enabled under Preferences > General > API and needs
+  Fusion running; Fusion shows the local endpoint once enabled; the tool list is dynamic per release. Claude Desktop
+  needs a small local proxy because it does not take direct local HTTP servers (Claude Code connects over HTTP, as in
+  `cam_rules/MCP_SETUP.md`). Compute MCP (still public beta) needs Autodesk OAuth, an active Fusion licence and a Fusion
+  Team hub, and "can work with CAM setups, machining templates, toolpaths, and posted NC code"; beta sessions are
+  temporary, so work must be saved to Fusion Team or exported before the session ends. `[SRC-81 BLOG]`
 
 ## CAM API
 
@@ -52,3 +58,17 @@ Legacy: `PostProcessInput.create(name, postConfig, folder, units)` + `cam.postPr
 
 ### API-11 Recent API additions relevant to CAM
 Mar 2026: selecting reference tools for operations that use them (rest machining). May 2026: UCS support. Sep 2026: TypeScript API fully released (Compute MCP uses it). `[SRC-52 DOC]`
+
+November 2026 release (shipped with v.2707.1.23; captured 2026-12-17): `[SRC-67 DOC]`
+- **Retired** (still callable for now): `RecognizedHole.recognizeHoles` and `RecognizedHoleGroup.recognizeHoleGroups`;
+  use `RecognizedHole.recognizeHolesWithInput` and `RecognizedHoleGroup.recognizeHoleGroupsWithInput`.
+  `RecognizedHolesInput.filterPartialHoles` is retired; use `RecognizedHolesInput.arePartialHolesFiltered`.
+- Hole/pocket recognition reports blends, chamfers and fillets: `RecognizedBlend(s)`, `RecognizedChamfer`,
+  `RecognizedFillet`, `RecognizedPocket.topBlends` / `bottomBlends`.
+- `ToolPreset.supportedStockMaterials` gets/sets the stock materials a preset is associated with.
+- `CAM.activeContainer` (returns null when nothing is active).
+- `MultiAxisMachineElement.toolOrientationRotationPreference`: whether rotation of the tool orientation about the
+  spindle axis is used or ignored (machine definitions, relevant to the T-200A 4-axis setup).
+- `CAMTemplate.createFromOperationBases`: create a CAM template from a list of operations.
+- Tool assembly geometry: `AssemblyComponentGeometryInput`, `AssemblyComponentGeometry.loadGeometryInto` / `setGeometry`.
+- Additive setup/FEA APIs no longer preview.
